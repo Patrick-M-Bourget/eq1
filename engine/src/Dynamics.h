@@ -84,6 +84,7 @@ private:
     int detectionChannelCount = 0; // in the last hear()
     std::vector<std::array<float, runSamples>> detection;
     std::vector<float*> detectionChannels;
+    Cascade freeCascade;
 
     // The levels the run in progress has heard while running, for the gain computer at its end.
     std::array<double, runSamples> runLevels {};
