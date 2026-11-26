@@ -123,6 +123,15 @@ inline std::vector<RenderScene> renderScenes()
         band.detectionHigh = 5000.0;
         scenes.push_back ({ .name = "dynamic-free-range-manual-threshold", .settings = oneBand (band) });
     }
+    // A full 24-band Dynamic scene where the first band uses Free range, exercising the combined
+    // cascade for the Free detection range.
+    {
+        auto settings = dynamicBells();
+        settings.bands[0].detectionRange = DetectionRange::Free;
+        settings.bands[0].detectionLow = 100.0;
+        settings.bands[0].detectionHigh = 5000.0;
+        scenes.push_back ({ .name = "dynamic-free-range-24-bells", .settings = settings });
+    }
     {
         auto band = dynamicBell();
         band.detectionSource = DetectionSource::External;
