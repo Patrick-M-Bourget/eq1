@@ -80,6 +80,7 @@ private:
     BandSettings rangeFilterSettings, highLimitSettings;
     bool auditioned = false;
     bool metered = false;
+    DetectionRange detectionRange = DetectionRange::Band;
     double loudestLevel = nothingHeardDb;
     int detectionChannelCount = 0; // in the last hear()
     std::vector<std::array<float, runSamples>> detection;

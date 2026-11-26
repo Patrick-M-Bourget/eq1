@@ -200,6 +200,7 @@ void Band::prepare (double newSampleRate, int numChannels)
     mix.reset (0.0);
     shapeCrossfade.reset (1.0);
     startedRun = noRun;
+    customCascade = false;
     // A Dynamic Band starts the new session at its Gain, as its detector does.
     dynamicOffset = designedOffset = 0.0;
     skipped.store (0, std::memory_order_relaxed);
@@ -239,6 +240,17 @@ void Band::setSettings (const BandSettings& settings, bool snap)
         mix.setTarget (audible);
 }
 
+void Band::setCascade (const Cascade& cascade, const Structure& structure)
+{
+    customCascade = true;
+    current.cascade = cascade;
+    current.setup.structure = structure;
+    // Make the Band audible and reset crossfade so it immediately applies the
+    // new cascade (analogous to setSettings with snap=true).
+    mix.reset (1.0);
+    shapeCrossfade.reset (1.0);
+}
+
 // The old filter keeps playing while the new one fades in. (Swapping moves the per-channel state
 // without allocating.)
 void Band::crossfadeTo (const Setup& setup)
@@ -266,8 +278,9 @@ void Band::design()
 {
     designedOffset = dynamicOffset;
     runEndGainDb = targetGainDb();
-    current.cascade = designShape ({ current.setup.structure, std::exp (logFrequency.value()), runEndGainDb, std::exp (logQ.value()) },
-                                   sampleRate);
+    if (! customCascade)
+        current.cascade = designShape ({ current.setup.structure, std::exp (logFrequency.value()), runEndGainDb, std::exp (logQ.value()) },
+                                       sampleRate);
 }
 
 void Band::designNow()

@@ -1,6 +1,7 @@
 #include "Dynamics.h"
 
 #include "Placement.h"
+#include "ShapeDesign.h"
 #include "Smoothstep.h"
 #include "Solo.h"
 #include "Units.h"
@@ -98,11 +99,36 @@ void Dynamics::setSettings (const BandSettings& settings, bool snap)
     {
         rangeFilterSettings = freeLimit (Shape::LowCut, settings.detectionLow);
         highLimitSettings = freeLimit (Shape::HighCut, settings.detectionHigh);
+        detectionRange = DetectionRange::Free;
+        // Build a combined LowCut+HighCut cascade so the single Band processes
+        // both filter sections in one pass (Free detection range optimization).
+        const int order = static_cast<int> (freeRangeSlope / 6);  // 24 / 6 = 4
+        const Structure lowStructure { Shape::LowCut, order };
+        const Structure highStructure { Shape::HighCut, order };
+        Cascade lowCutCascade = designShape (
+            ShapeParameters { lowStructure, settings.detectionLow, 0.0, butterworthQ }, sampleRate);
+        Cascade highCutCascade = designShape (
+            ShapeParameters { highStructure, settings.detectionHigh, 0.0, butterworthQ }, sampleRate);
+        freeCascade.count = 0;
+        for (std::size_t i = 0; i < static_cast<std::size_t> (lowCutCascade.count) && freeCascade.count < maxSections; ++i)
+        {
+            freeCascade.sections[freeCascade.count] = lowCutCascade.sections[i];
+            ++freeCascade.count;
+        }
+        for (std::size_t i = 0; i < static_cast<std::size_t> (highCutCascade.count) && freeCascade.count < maxSections; ++i)
+        {
+            freeCascade.sections[freeCascade.count] = highCutCascade.sections[i];
+            ++freeCascade.count;
+        }
+        rangeFilter.setCascade (freeCascade, lowStructure);
     }
     else
     {
         rangeFilterSettings = soloRegionOf (settings);
         highLimitSettings = {}; // not in use: passes everything
+        // Reset so design() will regenerate the cascade for the new range.
+        rangeFilter.resetCascade();
+        detectionRange = DetectionRange::Band;
     }
     if (snap || (! wasRunning && activeTarget > 0.0))
     {
@@ -220,7 +246,8 @@ void Dynamics::hear (const float* const* input, int numChannels, const float* co
         return;
     }
     rangeFilter.process (detectionChannels.data(), detectionCount, run, position, numSamples);
-    highLimit.process (detectionChannels.data(), detectionCount, run, position, numSamples);
+    if (detectionRange != DetectionRange::Free)
+        highLimit.process (detectionChannels.data(), detectionCount, run, position, numSamples);
 
     // The level of each sample: the louder detection channel's power. Metered only, the detector
     // keeps the piece's loudest power and converts it once at the end: the level is monotonic in

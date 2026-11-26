@@ -30,6 +30,14 @@ public:
     // With snap, the new settings take effect at once instead of gliding.
     void setSettings (const BandSettings& settings, bool snap);
 
+    // Replace the current cascade with a pre-built one (used by Dynamics for
+    // the combined LowCut+HighCut Free-range cascade).
+    void setCascade (const Cascade& cascade, const Structure& structure);
+
+    // Reset the cascade so design() will regenerate it (called when switching
+    // from Free back to Band range).
+    void resetCascade() { customCascade = false; }
+
     // Moves the Band's Live Gain away from its Gain by db, from the next run's start: its dynamics.
     void setDynamicOffset (double db) { dynamicOffset = db; }
 
@@ -146,6 +154,7 @@ private:
     std::uint64_t startedRun = noRun;
     bool runGliding = false;
     Cascade runFrom;
+    bool customCascade = false; // true when setCascade() set a pre-built cascade
     int runPosition = 0;
     double runStartGainDb = 0.0, runEndGainDb = 0.0;
 
