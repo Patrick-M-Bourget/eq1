@@ -1,5 +1,6 @@
 #include "EditorHarness.h"
-#include "HeaderBar.h"
+#include "plugkit/ui/HeaderBar.h"
+#include "staple/Wordmark.h"
 #include "plugkit/ui/PresetBar.h"
 #include "staple/Tokens.h"
 
@@ -25,7 +26,7 @@ struct Header : harness::OpenEditor
     }
 
     plugkit::ui::PresetNameButton& presets() { return titled<plugkit::ui::PresetNameButton> ("Presets"); }
-    eq1::CompareButton& compare() { return titled<eq1::CompareButton> ("A/B Compare"); }
+    plugkit::ui::CompareButton& compare() { return titled<plugkit::ui::CompareButton> ("A/B Compare"); }
     juce::Button& copy() { return *findAll<juce::Button> ([] (juce::Button& b) { return b.getName() == "Copy"; }).front(); }
 
     // Where c paints, as runs of columns [start, end) in its own px, from a render at 4x.
@@ -74,7 +75,7 @@ struct Header : harness::OpenEditor
 TEST_CASE ("The header shows the wordmark at its left")
 {
     Header host;
-    auto& header = *harness::findChild<eq1::HeaderBar> (*host.editor);
+    auto& header = *harness::findChild<plugkit::ui::HeaderBar> (*host.editor);
     CHECK (header.wordmarkArea().getX() == 6);
     CHECK (header.wordmarkArea().getRight() < host.titled ("Undo").getX());
     CHECK (juce::String (staple::wordmark) == "eq1");

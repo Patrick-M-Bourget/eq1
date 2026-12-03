@@ -6,9 +6,9 @@
 #include "DisplayRangeChip.h"
 #include "EqDisplay.h"
 #include "FooterBar.h"
-#include "HeaderBar.h"
 #include "plugkit/ui/EditorTick.h"
 #include "plugkit/ui/KeyboardControl.h"
+#include "plugkit/ui/HeaderBar.h"
 #include "plugkit/ui/OutputMeter.h"
 #include "plugkit/ui/staple/CachedLayer.h"
 #include "plugkit/ui/staple/LookAndFeel.h"
@@ -20,6 +20,7 @@ namespace eq1
 {
 using plugkit::ui::EditorTick;
 using plugkit::ui::KeyboardControl;
+using plugkit::ui::HeaderBar;
 using plugkit::ui::OutputMeter;
 
 class PluginProcessor;

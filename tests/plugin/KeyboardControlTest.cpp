@@ -2,7 +2,7 @@
 #include "DetectionRangeBar.h"
 #include "EditorHarness.h"
 #include "FooterBar.h"
-#include "HeaderBar.h"
+#include "plugkit/ui/HeaderBar.h"
 #include "plugkit/ui/OutputMeter.h"
 #include "plugkit/ui/staple/LookAndFeel.h"
 #include "plugkit/ui/staple/controls/Popover.h"
@@ -281,7 +281,7 @@ int groupOf (juce::Component& component)
             return 2;
         if (c->getName() == "Display Range")
             return 1;
-        if (dynamic_cast<eq1::HeaderBar*> (c) != nullptr)
+        if (dynamic_cast<plugkit::ui::HeaderBar*> (c) != nullptr)
             return 0;
     }
     return -1;

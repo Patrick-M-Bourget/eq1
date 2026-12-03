@@ -2,7 +2,7 @@
 #include "BandPanel.h"
 #include "EditorHarness.h"
 #include "FooterBar.h"
-#include "HeaderBar.h"
+#include "plugkit/ui/HeaderBar.h"
 #include "plugkit/ui/OutputMeter.h"
 #include "plugkit/ui/PresetBar.h"
 #include "plugkit/ui/staple/controls/Knob.h"
@@ -149,9 +149,9 @@ TEST_CASE ("The Slope's Knob Readout sits below the Slope button, clear of the S
 TEST_CASE ("A header button's Tooltip sits centred below it, clear of the buttons beside it")
 {
     Tooltips host;
-    auto& header = *harness::findChild<eq1::HeaderBar> (*host.editor);
+    auto& header = *harness::findChild<plugkit::ui::HeaderBar> (*host.editor);
     auto& copy = *host.findAll<juce::Button> ([] (juce::Button& b) { return b.getName() == "Copy"; }).front();
-    for (auto* button : { static_cast<juce::Component*> (&host.showing<eq1::CompareButton> ("A/B Compare")), static_cast<juce::Component*> (&copy) })
+    for (auto* button : { static_cast<juce::Component*> (&host.showing<plugkit::ui::CompareButton> ("A/B Compare")), static_cast<juce::Component*> (&copy) })
     {
         CAPTURE (button->getTitle());
         const auto tip = host.tooltipOf (*button);
@@ -233,7 +233,7 @@ TEST_CASE ("At 150% UI Scale a header button's Tooltip still sits centred below 
     host.showing<eq1::UiScaleMenu>().pick (150);
     host.settle();
     REQUIRE (host.editor->getWidth() == 1800);
-    auto& compare = host.showing<eq1::CompareButton> ("A/B Compare");
+    auto& compare = host.showing<plugkit::ui::CompareButton> ("A/B Compare");
     const auto tip = host.tooltipOf (compare);
     const auto at = host.inEditor (compare);
     CHECK (tip.getY() >= at.getBottom());

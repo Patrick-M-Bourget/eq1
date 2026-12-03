@@ -1,5 +1,5 @@
 #include "EditorHarness.h"
-#include "HeaderBar.h"
+#include "plugkit/ui/HeaderBar.h"
 #include "HoverCard.h"
 #include "Parameters.h"
 #include "plugkit/ui/staple/controls/IconButton.h"
@@ -548,7 +548,7 @@ TEST_CASE ("A click anywhere else in the editor hides the Hover Card, even with 
     clickOn (*card.shapeStrip());
     CHECK (card.shownSlot() == 4);
 
-    auto* header = harness::findChild<eq1::HeaderBar> (*host.editor);
+    auto* header = harness::findChild<plugkit::ui::HeaderBar> (*host.editor);
     REQUIRE (header != nullptr);
     clickOn (*header);
     CHECK (card.shownSlot() == 0);

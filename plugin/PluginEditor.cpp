@@ -2,6 +2,7 @@
 
 #include "PluginProcessor.h"
 #include "staple/Tokens.h"
+#include "staple/Wordmark.h"
 #include "plugkit/ui/staple/WindowBackground.h"
 #include "plugkit/ui/staple/controls/Overlay.h"
 
@@ -13,7 +14,7 @@ namespace eq1
 namespace layout = staple::tokens::layout;
 
 PluginEditor::PluginEditor (PluginProcessor& p)
-    : AudioProcessorEditor (p), EditorTick::Client (static_cast<juce::Component&> (*this)), eqProcessor (p), ticker (p), editing (p, p.editHistory()), display (p, editing), panel (p, editing), detectionRange (p, editing, panel), header (p),
+    : AudioProcessorEditor (p), EditorTick::Client (static_cast<juce::Component&> (*this)), eqProcessor (p), ticker (p), editing (p, p.editHistory()), display (p, editing), panel (p, editing), detectionRange (p, editing, panel), header (p.session(), staple::wordmark),
       footer (p), displayRange (p), meter (p), keyboard (p.editHistory())
 {
     display.onSelectionChanged = [this] (int slot) { panel.show (slot); };
