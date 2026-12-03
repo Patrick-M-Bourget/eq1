@@ -41,12 +41,9 @@ target_sources(eq1 PRIVATE
     DynamicRangeRing.cpp
     DynamicsSection.cpp
     EqDisplay.cpp
-    display/AnalyzerLayer.cpp
     display/CurvesLayer.cpp
     display/DisplayGeometry.cpp
-    display/EdgeFadeLayer.cpp
     display/GhostLayer.cpp
-    display/GridLayer.cpp
     display/HandlesLayer.cpp
     DisplayRange.cpp
     DisplayRangeChip.cpp
