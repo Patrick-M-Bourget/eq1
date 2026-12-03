@@ -22,7 +22,7 @@ struct Footer : harness::OpenEditor
 {
     eq1::FooterBar& footer = *harness::findChild<eq1::FooterBar> (*editor);
     eq1::GainScaleReadout& gainScale = *harness::findChild<eq1::GainScaleReadout> (*editor);
-    eq1::OutputReadout& output = *harness::findChild<eq1::OutputReadout> (*editor);
+    plugkit::ui::OutputReadout& output = *harness::findChild<plugkit::ui::OutputReadout> (*editor);
     eq1::OutputPopover& popover = footer.getOutputPopover();
 
     template <typename T>
@@ -432,7 +432,7 @@ TEST_CASE ("The popover's Output Meter toggle hides and shows the Output Meter, 
 TEST_CASE ("The UI Scale menu, titled UI Scale, offers the five UI Scales, the current one ticked, and sets the one picked")
 {
     Footer host;
-    auto& button = host.titled<eq1::UiScaleMenu> ("UI Scale");
+    auto& button = host.titled<plugkit::ui::UiScaleMenu> ("UI Scale");
     CHECK (button.getIcon() == staple::Icon::uiScale);
     const auto items = [&button] {
         std::vector<std::pair<juce::String, bool>> found;
@@ -458,7 +458,7 @@ TEST_CASE ("A click on the UI Scale button with its menu open closes the menu, a
 {
     Footer host;
     juce::PopupMenu::dismissAllActiveMenus();
-    auto& button = host.titled<eq1::UiScaleMenu> ("UI Scale");
+    auto& button = host.titled<plugkit::ui::UiScaleMenu> ("UI Scale");
     const int before = host.processor.uiScalePercent();
     button.onClick();
     harness::clickOpenerOfOpenMenu (button);
@@ -490,7 +490,7 @@ TEST_CASE ("The UI Scale menu is drawn with the editor's look")
 {
     Footer host;
     juce::PopupMenu::dismissAllActiveMenus();
-    host.titled<eq1::UiScaleMenu> ("UI Scale").onClick();
+    host.titled<plugkit::ui::UiScaleMenu> ("UI Scale").onClick();
     auto* menu = harness::openMenu();
     REQUIRE (menu != nullptr);
     CHECK (&menu->getLookAndFeel() == &host.editor->getLookAndFeel());
@@ -503,7 +503,7 @@ TEST_CASE ("UI Scale menu snapshot", "[.screens]")
 {
     Footer host;
     juce::PopupMenu::dismissAllActiveMenus();
-    host.titled<eq1::UiScaleMenu> ("UI Scale").onClick();
+    host.titled<plugkit::ui::UiScaleMenu> ("UI Scale").onClick();
     auto* menu = harness::openMenu();
     REQUIRE (menu != nullptr);
     harness::writeSnapshot (*menu, "menu-ui-scale");

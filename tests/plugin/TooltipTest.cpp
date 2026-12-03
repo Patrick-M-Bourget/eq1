@@ -180,7 +180,7 @@ TEST_CASE ("A footer control's Tooltip sits centred above it, inside the window"
     Tooltips host;
     auto& footer = *harness::findChild<eq1::FooterBar> (*host.editor);
     juce::Component* controls[] = { &host.showing ("Global Bypass"), &host.showing<eq1::AnalyzerButton>(), &host.showing<eq1::GainScaleReadout>(),
-                                    &host.showing<eq1::OutputReadout>(), &host.showing<eq1::UiScaleMenu>() };
+                                    &host.showing<plugkit::ui::OutputReadout>(), &host.showing<plugkit::ui::UiScaleMenu>() };
     for (auto* control : controls)
     {
         CAPTURE (control->getTitle());
@@ -208,7 +208,7 @@ TEST_CASE ("A Tooltip in the Analyzer or output popover sits centred below its t
     }
     SECTION ("the output popover")
     {
-        host.showing<eq1::OutputReadout>().onClick();
+        host.showing<plugkit::ui::OutputReadout>().onClick();
         host.settleAnimations (300);
         auto& phaseInvert = host.showing ("Phase Invert");
         checkCentredBelow (host.tooltipOf (phaseInvert), host.inEditor (phaseInvert));
@@ -230,7 +230,7 @@ TEST_CASE ("The Output Meter's Tooltip sits left of the meter, centred on the po
 TEST_CASE ("At 150% UI Scale a header button's Tooltip still sits centred below it")
 {
     Tooltips host;
-    host.showing<eq1::UiScaleMenu>().pick (150);
+    host.showing<plugkit::ui::UiScaleMenu>().pick (150);
     host.settle();
     REQUIRE (host.editor->getWidth() == 1800);
     auto& compare = host.showing<plugkit::ui::CompareButton> ("A/B Compare");

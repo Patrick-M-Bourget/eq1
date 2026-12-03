@@ -4,8 +4,6 @@
 #include "PluginProcessor.h"
 #include "plugkit/ui/Accessibility.h"
 #include "plugkit/ui/AssumedSampleRate.h"
-#include "plugkit/ui/ShowMenu.h"
-#include "plugkit/ui/UiScale.h"
 #include "plugkit/ui/ValueText.h"
 #include "plugkit/ui/staple/Fonts.h"
 #include "plugkit/ui/staple/Light.h"
@@ -21,8 +19,6 @@ namespace eq1
 {
 namespace accessibility = plugkit::ui::accessibility;
 using plugkit::ui::sampleRateOrAssumed;
-using plugkit::ui::showMenu;
-namespace uiScale = plugkit::ui::uiScale;
 namespace valueText = plugkit::ui::valueText;
 
 namespace
@@ -37,12 +33,6 @@ const juce::String bypassedText { "Bypassed" };
 juce::Font readoutFont() { return staple::font (size::fs3); }
 juce::Font bypassedFont() { return staple::font (size::fs3, staple::Weight::medium); }
 } // namespace
-
-juce::String outputReadoutText (double db)
-{
-    const bool silent = ! std::isfinite (db) || db <= parameters::outputGainSilentDb;
-    return valueText::signedDb (silent ? -std::numeric_limits<double>::infinity() : db, { .plusAtZero = true });
-}
 
 GainScaleReadout::GainScaleReadout() : KeyboardSlider ("Gain Scale")
 {
@@ -90,134 +80,8 @@ double GainScaleReadout::valueDraggedBy (double from, float pixels, bool fine)
     return juce::jlimit (getMinimum(), getMaximum(), static_cast<double> (juce::roundToInt (from + pixels * (fine ? 0.25 : 1.0))));
 }
 
-OutputReadout::OutputReadout() : staple::TextChip (outputReadoutText (0.0), Look::plain)
-{
-    setName ("Output");
-    setTitle ("Output");
-    setTextIsValue (true);
-    setTooltip ("Output: Output Gain, with Auto Gain's estimate while Auto Gain is on. Drag up or down; double-click for 0 dB; "
-                "click for the output controls");
-    setInk (colour::text1);
-    setWantsKeyboardFocus (true);
-    setMouseCursor (juce::MouseCursor::UpDownResizeCursor);
-}
-
-OutputReadout::Gain::Gain() : KeyboardSlider ("Output Gain") {}
-
-double OutputReadout::Gain::valueDraggedBy (double from, float pixels, bool fine)
-{
-    return staple::draggedAlongRange (*this, from, pixels, fine);
-}
-
-void OutputReadout::mouseDown (const juce::MouseEvent& e)
-{
-    staple::TextChip::mouseDown (e);
-    // A double-click's second press sets 0 dB, and a drag from it carries on from there.
-    if (isEnabled() && e.mods.isLeftButtonDown() && e.getNumberOfClicks() >= 2)
-        gain.startMouseDrag (e);
-}
-
-void OutputReadout::mouseDrag (const juce::MouseEvent& e)
-{
-    staple::TextChip::mouseDrag (e);
-    if (! isEnabled() || ! e.mouseWasDraggedSinceMouseDown())
-        return;
-    // A drag counts from the press, once it has moved far enough not to be a click.
-    if (! gain.isMouseDragging())
-        gain.startMouseDrag (e.withNewPosition (e.mouseDownPosition));
-    gain.continueMouseDrag (e);
-}
-
-void OutputReadout::mouseUp (const juce::MouseEvent& e)
-{
-    gain.endMouseDrag();
-    // A drag isn't a click, nor is a double-click's second one: released as not pressed, it leaves the
-    // popover as it was (open, from the double-click's first).
-    if (e.mouseWasDraggedSinceMouseDown() || e.getNumberOfClicks() >= 2)
-        setState (buttonNormal);
-    staple::TextChip::mouseUp (e);
-}
-
-bool OutputReadout::keyPressed (const juce::KeyPress& key)
-{
-    if (gain.keyPressed (key))
-    {
-        staple::LookAndFeel::keyUsed (*this);
-        return true;
-    }
-    return staple::TextChip::keyPressed (key);
-}
-
-bool OutputReadout::keyStateChanged (bool isKeyDown)
-{
-    gain.keyStateChanged (isKeyDown);
-    return staple::TextChip::keyStateChanged (isKeyDown);
-}
-
-void OutputReadout::focusLost (FocusChangeType cause)
-{
-    gain.focusLost (cause);
-    staple::TextChip::focusLost (cause);
-}
-
-void OutputReadout::setNotApplied (bool n)
-{
-    notApplied = n;
-    setInk (n ? colour::text4 : colour::text1);
-}
-
-void OutputReadout::setOpen (bool o)
-{
-    open = o;
-    repaint();
-}
-
-void OutputReadout::paintButton (juce::Graphics& g, bool highlighted, bool down)
-{
-    if (open)
-    {
-        g.setColour (colour::fill2);
-        g.fillRoundedRectangle (getLocalBounds().toFloat(), size::r2);
-    }
-    staple::TextChip::paintButton (g, highlighted && ! open, down && ! open);
-}
-
-UiScaleMenu::UiScaleMenu() : staple::IconButton ("UI Scale", staple::Icon::uiScale)
-{
-    setTitle ("UI Scale");
-    setTooltip ("UI Scale");
-    setIconSize (14.0f);
-    onClick = [this] {
-        showMenu (menu(), *this, juce::PopupMenu::Options().withTargetComponent (this), [safe = juce::Component::SafePointer<UiScaleMenu> (this)] (int picked) {
-            if (safe != nullptr && picked > 0)
-                safe->pick (picked);
-        });
-    };
-}
-
-juce::PopupMenu UiScaleMenu::menu() const
-{
-    juce::PopupMenu items;
-    items.addSectionHeader ("UI Scale");
-    for (int percent : uiScale::percents)
-        items.addItem (percent, valueText::percent (percent), true, percent == shown);
-    return items;
-}
-
-void UiScaleMenu::pick (int percent)
-{
-    shown = percent;
-    if (onPicked != nullptr)
-        onPicked (percent);
-}
-
-std::unique_ptr<juce::AccessibilityHandler> UiScaleMenu::createAccessibilityHandler()
-{
-    return accessibility::handler (*this, juce::AccessibilityRole::button, [this] { return valueText::percent (shown); }, [this] { triggerClick(); });
-}
-
 FooterBar::FooterBar (PluginProcessor& p)
-    : EditorTick::Client (static_cast<juce::Component&> (*this)), processor (p), analyzerPopover (p), outputPopover (p)
+    : EditorTick::Client (static_cast<juce::Component&> (*this)), processor (p), uiScale (p.session()), analyzerPopover (p), outputPopover (p)
 {
     bypassedFade.apply = [this] (float) { repaint(); };
     auto& state = processor.parameterState();
@@ -254,6 +118,7 @@ FooterBar::FooterBar (PluginProcessor& p)
     gainScale.describe (parameters::lookUp (state, parameters::gainScaleId));
     addAndMakeVisible (gainScale);
 
+    output.makeDraggable();
     outputGainAttachment = std::make_unique<SliderAttachment> (state, parameters::outputGainId, output.outputGain());
     // The readout follows a drag at once, rather than at the next tick.
     output.outputGain().onValueChange = [this] { showOutputLevel(); };
@@ -298,11 +163,6 @@ FooterBar::~FooterBar()
 {
     outputPopover.onClose = nullptr;
     analyzerPopover.onClose = nullptr;
-}
-
-void FooterBar::showUiScale (int percent)
-{
-    uiScale.show (percent);
 }
 
 void FooterBar::toggleGlobalBypass()

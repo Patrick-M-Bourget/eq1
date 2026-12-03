@@ -245,7 +245,7 @@ TEST_CASE ("The output popover's Output Meter toggle hides the Output Meter, the
 
     auto* display = harness::findChild<eq1::EqDisplay> (*editor);
     auto* meter = harness::findChild<plugkit::ui::OutputMeter> (*editor);
-    harness::findChild<eq1::OutputReadout> (*editor)->onClick();
+    harness::findChild<plugkit::ui::OutputReadout> (*editor)->onClick();
     auto* button = harness::findChild<juce::Button> (*editor, [] (juce::Button& b) { return b.getTitle() == "Output Meter"; });
     REQUIRE (display != nullptr);
     REQUIRE (meter != nullptr);

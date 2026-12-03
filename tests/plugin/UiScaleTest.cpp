@@ -13,15 +13,15 @@
 namespace
 {
 
-eq1::UiScaleMenu& uiScaleMenu (juce::AudioProcessorEditor& editor)
+plugkit::ui::UiScaleMenu& uiScaleMenu (juce::AudioProcessorEditor& editor)
 {
-    auto* menu = harness::findChild<eq1::UiScaleMenu> (editor, [] (eq1::UiScaleMenu& c) { return c.getTitle() == "UI Scale"; });
+    auto* menu = harness::findChild<plugkit::ui::UiScaleMenu> (editor, [] (plugkit::ui::UiScaleMenu& c) { return c.getTitle() == "UI Scale"; });
     REQUIRE (menu != nullptr);
     return *menu;
 }
 
 // The UI Scale menu's items, in order, after its "UI Scale" title.
-std::vector<juce::String> uiScaleItems (eq1::UiScaleMenu& menu)
+std::vector<juce::String> uiScaleItems (plugkit::ui::UiScaleMenu& menu)
 {
     std::vector<juce::String> items;
     const auto popup = menu.menu();

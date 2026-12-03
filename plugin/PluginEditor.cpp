@@ -33,10 +33,8 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     content.addAndMakeVisible (displayRange);
     content.addChildComponent (header.presetBrowser());
 
-    footer.onUiScalePicked = [this] (int percent) {
-        eqProcessor.pickUiScale (percent);
-        applyUiScale();
-    };
+    // The menu has set the session's UI Scale (plugkit's UiScaleMenu).
+    footer.onUiScalePicked = [this] (int) { applyUiScale(); };
     footer.onMeterToggled = [this] { resized(); };
 
     // Tab's order: the header (and the Preset browser while open), Display Range, the display and its
@@ -66,7 +64,6 @@ void PluginEditor::applyUiScale()
     const auto stored = eqProcessor.editorSize();
     const juce::Point<int> size { juce::jlimit (minimumWidth, maximumWidth, stored.x), juce::jlimit (minimumHeight, maximumHeight, stored.y) };
     const int percent = eqProcessor.uiScalePercent();
-    footer.showUiScale (percent);
     shownScalePercent = percent;
     scale = static_cast<float> (percent) / 100.0f;
     content.setTransform (juce::AffineTransform::scale (scale));

@@ -74,7 +74,7 @@ TEST_CASE ("The Band panel floats over the display's bottom, centred, 36 px abov
     std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
     auto* display = findChild<eq1::EqDisplay> (*editor);
     auto* panel = findChild<eq1::BandPanel> (*editor);
-    auto* scaleMenu = findChild<eq1::UiScaleMenu> (*editor);
+    auto* scaleMenu = findChild<plugkit::ui::UiScaleMenu> (*editor);
     REQUIRE (display != nullptr);
     REQUIRE (panel != nullptr);
     REQUIRE (scaleMenu != nullptr);

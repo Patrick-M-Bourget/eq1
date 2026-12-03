@@ -867,7 +867,7 @@ TEST_CASE ("At its smallest, at every UI Scale and on mono, the editor fits ever
     CAPTURE (percent);
     harness::useLayout (processor, layout);
     std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
-    auto* scaleMenu = harness::findChild<eq1::UiScaleMenu> (*editor);
+    auto* scaleMenu = harness::findChild<plugkit::ui::UiScaleMenu> (*editor);
     REQUIRE (scaleMenu != nullptr);
     scaleMenu->pick (percent);
     const auto* constrainer = editor->getConstrainer();
@@ -907,7 +907,7 @@ TEST_CASE ("At its smallest, at every UI Scale and on mono, the editor fits ever
     // The header's, Display Range, the Clip Lights and the footer's, with no Band selected.
     CHECK (found >= 15);
     // And the output popover's, open above the footer.
-    auto* readout = harness::findChild<eq1::OutputReadout> (*editor);
+    auto* readout = harness::findChild<plugkit::ui::OutputReadout> (*editor);
     REQUIRE (readout != nullptr);
     readout->onClick();
     auto& popover = harness::findChild<eq1::FooterBar> (*editor)->getOutputPopover();
