@@ -21,9 +21,9 @@ namespace size = staple::tokens::size;
 constexpr int edge = staple::tokens::popover::edge;
 // The paddings are inside the card's edge; the readout row is the prototype's 13.5 px, rounded up.
 constexpr int cardWidth = 176, paddingTop = 14, paddingSide = 12, paddingBottom = 10, gap = 12;
-constexpr int knobDiameter = 64, panHeight = 14, panLabelGap = 4, panLabelHeight = 14, toggleHeight = 30, toggleGap = 4;
+constexpr int knobDiameter = 64, toggleHeight = 30, toggleGap = 4;
 constexpr int chipHeight = 20, chipPadding = 6;
-constexpr int cardHeight = edge + paddingTop + knobDiameter + gap + panHeight + panLabelGap + panLabelHeight + gap + 1 + gap + toggleHeight + paddingBottom + edge;
+constexpr int cardHeight = edge + paddingTop + knobDiameter + gap + PopoverSlider::height + gap + 1 + gap + toggleHeight + paddingBottom + edge;
 } // namespace
 
 juce::String outputPanText (double pan, bool midSide)
@@ -70,97 +70,8 @@ public:
     }
 };
 
-OutputPanSlider::OutputPanSlider() : KeyboardSlider ("Output Pan")
-{
-    setSliderStyle (juce::Slider::LinearHorizontal);
-    setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
-    setArrowSteps (5.0, 1.0);
-    setDoubleClickReturnValue (true, 0.0);
-    setMouseCursor (juce::MouseCursor::LeftRightResizeCursor);
-    setTooltip ("Output Pan: drag; double-click to centre");
-}
-
-void OutputPanSlider::paint (juce::Graphics& g)
-{
-    const float alpha = staple::enabledAlpha (*this);
-    const auto bounds = getLocalBounds().toFloat();
-    const float width = bounds.getWidth();
-    const float proportion = static_cast<float> (juce::jlimit (0.0, 1.0, (getValue() - getMinimum()) / (getMaximum() - getMinimum())));
-    const float centreX = width * 0.5f, valueX = width * proportion;
-
-    g.setColour (colour::fill2.withMultipliedAlpha (alpha));
-    g.fillRoundedRectangle ({ 0.0f, 4.0f, width, 6.0f }, 3.0f);
-    g.setColour (colour::line3.withMultipliedAlpha (alpha));
-    g.fillRect (juce::Rectangle<float> (centreX - 0.5f, 2.0f, 1.0f, 10.0f));
-    g.setColour (colour::text2.withMultipliedAlpha (alpha));
-    g.fillRoundedRectangle ({ std::min (centreX, valueX), 4.0f, std::abs (valueX - centreX), 6.0f }, 3.0f);
-
-    const juce::Rectangle<float> thumb { juce::jlimit (0.0f, width - 6.0f, valueX - 3.0f), 1.0f, 6.0f, 12.0f };
-    staple::drawSoftShadow (g, thumb, 2.0f, staple::tokens::shadow::panThumb);
-    g.setColour (colour::text1.withMultipliedAlpha (alpha));
-    g.fillRoundedRectangle (thumb, 2.0f);
-}
-
-double OutputPanSlider::valueAt (float x) const
-{
-    const double proportion = juce::jlimit (0.0, 1.0, static_cast<double> (x) / std::max (1, getWidth()));
-    return std::round (getMinimum() + proportion * (getMaximum() - getMinimum()));
-}
-
-double OutputPanSlider::valueDraggedBy (double from, float pixels, bool)
-{
-    const double moved = pixels / std::max (1, getWidth()) * (getMaximum() - getMinimum());
-    return juce::jlimit (getMinimum(), getMaximum(), std::round (from + moved));
-}
-
-void OutputPanSlider::mouseDown (const juce::MouseEvent& e)
-{
-    if (isEnabled() && e.mods.isLeftButtonDown())
-        startMouseDrag (e, DragAxis::horizontal, valueAt (e.position.x));
-}
-
-void OutputPanSlider::mouseDrag (const juce::MouseEvent& e)
-{
-    continueMouseDrag (e);
-}
-
-void OutputPanSlider::mouseUp (const juce::MouseEvent&)
-{
-    endMouseDrag();
-}
-
-OutputToggle::OutputToggle (const juce::String& title, std::optional<staple::Icon> i, const juce::String& letter)
-    : juce::Button (title), icon (i)
-{
-    setClickingTogglesState (true);
-    setHasFocusOutline (true);
-    setMouseClickGrabsKeyboardFocus (false);
-    setTitle (title);
-    setButtonText (letter);
-}
-
-void OutputToggle::paintButton (juce::Graphics& g, bool highlighted, bool down)
-{
-    const bool on = getToggleState();
-    const auto bounds = getLocalBounds().toFloat();
-    if (on)
-    {
-        g.setColour (staple::lit (colour::fill2, highlighted, down));
-        g.fillRoundedRectangle (bounds, size::r2);
-    }
-    const auto ink = (on || highlighted || down ? colour::text1 : colour::text3).withMultipliedAlpha (staple::enabledAlpha (*this));
-    if (icon)
-        staple::drawIcon (g, *icon, bounds.withSizeKeepingCentre (15.0f, 15.0f), ink);
-    else
-    {
-        g.setFont (staple::font (size::fs4, staple::Weight::semiBold));
-        g.setColour (ink);
-        g.drawText (getButtonText(), getLocalBounds(), juce::Justification::centred, false);
-    }
-}
-
 OutputPopover::OutputPopover (PluginProcessor& p)
-    : EditorTick::Client (static_cast<juce::Component&> (*this)), processor (p), outputGain (static_cast<float> (knobDiameter), "Output Gain"), panMode (std::make_unique<PanModeChip>()),
+    : processor (p), outputGain (static_cast<float> (knobDiameter), "Output Gain"), panMode (std::make_unique<PanModeChip>()),
       phaseInvert ("Phase Invert", staple::Icon::phaseInvert), autoGain ("Auto Gain", std::nullopt, "A"),
       showMeter ("Output Meter", staple::Icon::meter)
 {
@@ -169,6 +80,15 @@ OutputPopover::OutputPopover (PluginProcessor& p)
     outputGain.setBipolar (true);
     outputGainAttachment = std::make_unique<SliderAttachment> (state, parameters::outputGainId, outputGain);
     outputGain.describe (parameters::lookUp (state, parameters::outputGainId));
+    // Whole percent, 5 a key (1 with Shift), double-click to centre; its ends and its readout beneath it.
+    outputPan.setArrowSteps (5.0, 1.0);
+    outputPan.setDoubleClickReturnValue (true, 0.0);
+    outputPan.setDragStep (1.0);
+    outputPan.setTooltip ("Output Pan: drag; double-click to centre");
+    outputPan.readout = [this] (double pan) -> PopoverSlider::Readout {
+        const bool midSide = panMode->getToggleState();
+        return { midSide ? "Mid" : "L", outputPanText (pan, midSide), midSide ? "Side" : "R" };
+    };
     outputPanAttachment = std::make_unique<SliderAttachment> (state, parameters::outputPanId, outputPan);
     outputPan.describe (parameters::lookUp (state, parameters::outputPanId));
     panModeAttachment = std::make_unique<ButtonAttachment> (state, parameters::panModeId, *panMode);
@@ -186,9 +106,8 @@ OutputPopover::OutputPopover (PluginProcessor& p)
         if (onMeterToggled != nullptr)
             onMeterToggled();
     };
-    // A repaint for its readout as Output Pan or Pan Mode changes.
-    outputPan.onValueChange = [this] { repaint (panLabelsArea()); };
-    panMode->onStateChange = [this] { repaint (panLabelsArea()); };
+    // Output Pan's readout names Pan Mode's sides.
+    panMode->onStateChange = [this] { outputPan.repaint(); };
 
     int order = 0;
     for (juce::Component* control : std::initializer_list<juce::Component*> { &outputGain, panMode.get(), &outputPan, &phaseInvert, &autoGain, &showMeter })
@@ -203,26 +122,9 @@ OutputPopover::OutputPopover (PluginProcessor& p)
 
 OutputPopover::~OutputPopover() = default;
 
-void OutputPopover::openFrom (juce::Component& readout)
-{
-    followProcessor();
-    open (readout, Placement::above);
-    if (auto* layer = getParentComponent(); layer != nullptr && isOpen())
-    {
-        const auto anchor = layer->getLocalArea (&readout, readout.getLocalBounds());
-        setTopLeftPosition (std::max (-getCardBounds().getX(), anchor.getRight() - getCardBounds().getRight()), getY());
-    }
-}
-
 juce::String OutputPopover::panReadout() const
 {
     return outputPanText (outputPan.getValue(), panMode->getToggleState());
-}
-
-void OutputPopover::tick (double)
-{
-    if (isOpen())
-        followProcessor();
 }
 
 void OutputPopover::followProcessor()
@@ -238,26 +140,12 @@ void OutputPopover::followProcessor()
     }
 }
 
-juce::Rectangle<int> OutputPopover::panLabelsArea() const
-{
-    return outputPan.getBounds().withY (outputPan.getBottom() + panLabelGap).withHeight (panLabelHeight);
-}
-
 void OutputPopover::paint (juce::Graphics& g)
 {
     staple::Popover::paint (g);
-    // Output Pan's ends and readout.
-    const bool midSide = panMode->getToggleState();
-    const auto labels = panLabelsArea();
-    g.setFont (staple::font (size::fs1));
-    g.setColour (colour::text3.withMultipliedAlpha (staple::enabledAlpha (outputPan)));
-    g.drawText (midSide ? "Mid" : "L", labels, juce::Justification::centredLeft, false);
-    g.drawText (panReadout(), labels, juce::Justification::centred, false);
-    g.drawText (midSide ? "Side" : "R", labels, juce::Justification::centredRight, false);
-
     // The line between Output Pan and the toggles.
     g.setColour (colour::line2);
-    g.fillRect (labels.getX(), labels.getBottom() + gap, labels.getWidth(), 1);
+    g.fillRect (outputPan.getX(), outputPan.getBottom() + gap, outputPan.getWidth(), 1);
 }
 
 void OutputPopover::resized()
@@ -270,8 +158,8 @@ void OutputPopover::resized()
     outputGain.setTopLeftPosition (knobRow.getCentre() - outputGain.getFaceCentre().roundToInt());
     panMode->setBounds (knobRow.removeFromBottom (chipHeight).removeFromRight (panMode->idealWidth()));
     area.removeFromTop (gap);
-    outputPan.setBounds (area.removeFromTop (panHeight));
-    area.removeFromTop (panLabelGap + panLabelHeight + gap + 1 + gap);
+    outputPan.setBounds (area.removeFromTop (PopoverSlider::height));
+    area.removeFromTop (gap + 1 + gap);
     auto toggles = area.removeFromTop (toggleHeight);
     const int toggleWidth = (toggles.getWidth() - 2 * toggleGap) / 3;
     for (auto* toggle : { &phaseInvert, &autoGain, &showMeter })
