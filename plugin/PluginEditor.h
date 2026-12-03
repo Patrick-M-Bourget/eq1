@@ -10,9 +10,9 @@
 #include "HeaderBar.h"
 #include "KeyboardControl.h"
 #include "OutputMeter.h"
-#include "staple/CachedLayer.h"
-#include "staple/LookAndFeel.h"
-#include "staple/TooltipWindow.h"
+#include "plugkit/ui/staple/CachedLayer.h"
+#include "plugkit/ui/staple/LookAndFeel.h"
+#include "plugkit/ui/staple/TooltipWindow.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 

@@ -4,10 +4,10 @@
 
 #include "DynamicRangeRing.h"
 #include "EditorHarness.h"
-#include "staple/TipWatchdog.h"
-#include "staple/controls/Knob.h"
-#include "staple/controls/KnobTooltip.h"
-#include "staple/controls/Overlay.h"
+#include "plugkit/ui/staple/TipWatchdog.h"
+#include "plugkit/ui/staple/controls/Knob.h"
+#include "plugkit/ui/staple/controls/KnobTooltip.h"
+#include "plugkit/ui/staple/controls/Overlay.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>

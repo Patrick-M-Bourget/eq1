@@ -2,7 +2,7 @@
 
 #include "Accessibility.h"
 #include "PluginProcessor.h"
-#include "staple/Painting.h"
+#include "plugkit/ui/staple/Painting.h"
 #include "staple/Tokens.h"
 
 namespace eq1

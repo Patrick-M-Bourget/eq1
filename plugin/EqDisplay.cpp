@@ -12,9 +12,9 @@
 #include "display/EdgeFadeLayer.h"
 #include "display/GridLayer.h"
 #include "display/HandlesLayer.h"
-#include "staple/LookAndFeel.h"
-#include "staple/WindowBackground.h"
-#include "staple/controls/Overlay.h"
+#include "plugkit/ui/staple/LookAndFeel.h"
+#include "plugkit/ui/staple/WindowBackground.h"
+#include "plugkit/ui/staple/controls/Overlay.h"
 
 #include <cmath>
 

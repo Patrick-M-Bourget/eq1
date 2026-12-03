@@ -1,7 +1,7 @@
 #pragma once
 
 #include "EditorTick.h"
-#include "staple/controls/TextChip.h"
+#include "plugkit/ui/staple/controls/TextChip.h"
 
 namespace eq1
 {

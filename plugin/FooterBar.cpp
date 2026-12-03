@@ -7,10 +7,10 @@
 #include "ShowMenu.h"
 #include "UiScale.h"
 #include "ValueText.h"
-#include "staple/Fonts.h"
-#include "staple/Light.h"
-#include "staple/LookAndFeel.h"
-#include "staple/controls/Knob.h"
+#include "plugkit/ui/staple/Fonts.h"
+#include "plugkit/ui/staple/Light.h"
+#include "plugkit/ui/staple/LookAndFeel.h"
+#include "plugkit/ui/staple/controls/Knob.h"
 
 #include "eq1/Response.h"
 

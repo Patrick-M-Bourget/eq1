@@ -7,12 +7,12 @@
 #include "ShapeIcon.h"
 #include "ShowMenu.h"
 #include "ValueText.h"
-#include "staple/Fonts.h"
-#include "staple/Light.h"
-#include "staple/Painting.h"
+#include "plugkit/ui/staple/Fonts.h"
+#include "plugkit/ui/staple/Light.h"
+#include "plugkit/ui/staple/Painting.h"
 #include "staple/Tokens.h"
-#include "staple/controls/Knob.h"
-#include "staple/controls/TypeIn.h"
+#include "plugkit/ui/staple/controls/Knob.h"
+#include "plugkit/ui/staple/controls/TypeIn.h"
 
 #include <algorithm>
 

@@ -2,12 +2,12 @@
 
 #include "AnalyzerPopover.h"
 #include "EditorTick.h"
-#include "KeyboardSlider.h"
+#include "plugkit/ui/KeyboardSlider.h"
 #include "OutputPopover.h"
 #include "Parameters.h"
-#include "staple/controls/IconButton.h"
-#include "staple/controls/TextChip.h"
-#include "staple/controls/Tween.h"
+#include "plugkit/ui/staple/controls/IconButton.h"
+#include "plugkit/ui/staple/controls/TextChip.h"
+#include "plugkit/ui/staple/controls/Tween.h"
 
 #include "eq1/Settings.h"
 
@@ -21,6 +21,8 @@
 
 namespace eq1
 {
+
+using plugkit::ui::KeyboardSlider;
 
 class PluginProcessor;
 

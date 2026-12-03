@@ -6,11 +6,11 @@
 #include "PluginProcessor.h"
 #include "ShapeIcon.h"
 #include "ShowMenu.h"
-#include "staple/Fonts.h"
-#include "staple/Painting.h"
+#include "plugkit/ui/staple/Fonts.h"
+#include "plugkit/ui/staple/Painting.h"
 #include "staple/Tokens.h"
-#include "staple/controls/KnobTooltip.h"
-#include "staple/controls/Overlay.h"
+#include "plugkit/ui/staple/controls/KnobTooltip.h"
+#include "plugkit/ui/staple/controls/Overlay.h"
 
 #include <algorithm>
 #include <cmath>

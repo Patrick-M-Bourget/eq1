@@ -2,7 +2,7 @@
 #include "HeaderBar.h"
 #include "HoverCard.h"
 #include "Parameters.h"
-#include "staple/controls/IconButton.h"
+#include "plugkit/ui/staple/controls/IconButton.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>

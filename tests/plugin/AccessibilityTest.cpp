@@ -1,9 +1,9 @@
 #include "DetectionRangeBar.h"
 #include "EditorHarness.h"
 #include "PresetLibrary.h"
-#include "staple/controls/Knob.h"
-#include "staple/controls/Popover.h"
-#include "staple/controls/TextChip.h"
+#include "plugkit/ui/staple/controls/Knob.h"
+#include "plugkit/ui/staple/controls/Popover.h"
+#include "plugkit/ui/staple/controls/TextChip.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>

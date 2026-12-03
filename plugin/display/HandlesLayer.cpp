@@ -1,8 +1,8 @@
 #include "HandlesLayer.h"
 
 #include "../ValueText.h"
-#include "../staple/Fonts.h"
-#include "../staple/Painting.h"
+#include "plugkit/ui/staple/Fonts.h"
+#include "plugkit/ui/staple/Painting.h"
 #include "../staple/Tokens.h"
 
 namespace eq1::display

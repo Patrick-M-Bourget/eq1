@@ -76,9 +76,11 @@ if(EQ1_BUILD_PLUGIN)
         plugin/UiScaleTest.cpp
         plugin/ValueTextTest.cpp
     )
+    # plugkit-ui's headers, not its sources: they compile into eq1 alone (plugkit's README.md, "Linking plugkit-ui").
     target_include_directories(eq1_plugin_tests PRIVATE
         ${PROJECT_SOURCE_DIR}/plugin
-        $<TARGET_PROPERTY:eq1,INCLUDE_DIRECTORIES>)
+        $<TARGET_PROPERTY:eq1,INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:plugkit-ui,INTERFACE_INCLUDE_DIRECTORIES>)
     target_compile_definitions(eq1_plugin_tests PRIVATE
         $<TARGET_PROPERTY:eq1,COMPILE_DEFINITIONS>
         EQ1_TEST_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/plugin/fixtures"

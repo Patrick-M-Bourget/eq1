@@ -2,7 +2,7 @@
 
 #include "../AnalyzerSettings.h"
 #include "DisplayGeometry.h"
-#include "../staple/CachedLayer.h"
+#include "plugkit/ui/staple/CachedLayer.h"
 
 #include <vector>
 

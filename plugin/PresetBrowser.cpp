@@ -1,11 +1,11 @@
 #include "PresetBrowser.h"
 
 #include "Accessibility.h"
-#include "staple/Fonts.h"
-#include "staple/Icons.h"
-#include "staple/Painting.h"
+#include "plugkit/ui/staple/Fonts.h"
+#include "plugkit/ui/staple/Icons.h"
+#include "plugkit/ui/staple/Painting.h"
 #include "staple/Tokens.h"
-#include "staple/controls/Overlay.h"
+#include "plugkit/ui/staple/controls/Overlay.h"
 
 #include <algorithm>
 #include <cmath>

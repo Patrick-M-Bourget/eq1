@@ -1,9 +1,9 @@
 #pragma once
 
 #include "PresetLibrary.h"
-#include "staple/controls/IconButton.h"
-#include "staple/controls/TextChip.h"
-#include "staple/controls/Tween.h"
+#include "plugkit/ui/staple/controls/IconButton.h"
+#include "plugkit/ui/staple/controls/TextChip.h"
+#include "plugkit/ui/staple/controls/Tween.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
 

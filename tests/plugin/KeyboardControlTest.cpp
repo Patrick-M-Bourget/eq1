@@ -4,8 +4,8 @@
 #include "FooterBar.h"
 #include "HeaderBar.h"
 #include "OutputMeter.h"
-#include "staple/LookAndFeel.h"
-#include "staple/controls/Popover.h"
+#include "plugkit/ui/staple/LookAndFeel.h"
+#include "plugkit/ui/staple/controls/Popover.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>

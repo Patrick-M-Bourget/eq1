@@ -5,9 +5,9 @@
 
 #include "TipControls.h"
 #include "EditorHarness.h"
-#include "staple/LookAndFeel.h"
-#include "staple/TipWatchdog.h"
-#include "staple/TooltipWindow.h"
+#include "plugkit/ui/staple/LookAndFeel.h"
+#include "plugkit/ui/staple/TipWatchdog.h"
+#include "plugkit/ui/staple/TooltipWindow.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>

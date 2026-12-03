@@ -5,8 +5,8 @@
 #include "HeaderBar.h"
 #include "OutputMeter.h"
 #include "PresetBar.h"
-#include "staple/controls/Knob.h"
-#include "staple/controls/KnobTooltip.h"
+#include "plugkit/ui/staple/controls/Knob.h"
+#include "plugkit/ui/staple/controls/KnobTooltip.h"
 
 #include <catch2/catch_test_macros.hpp>
 

@@ -4,8 +4,8 @@
 #include "EqDisplay.h"
 #include "display/DisplayGeometry.h"
 #include "PluginProcessor.h"
-#include "staple/TipWatchdog.h"
-#include "staple/controls/Tween.h"
+#include "plugkit/ui/staple/TipWatchdog.h"
+#include "plugkit/ui/staple/controls/Tween.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>

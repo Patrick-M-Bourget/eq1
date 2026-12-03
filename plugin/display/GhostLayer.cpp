@@ -2,7 +2,7 @@
 
 #include "eq1/Response.h"
 #include "../ValueText.h"
-#include "../staple/Fonts.h"
+#include "plugkit/ui/staple/Fonts.h"
 #include "../staple/Tokens.h"
 
 #include <cmath>

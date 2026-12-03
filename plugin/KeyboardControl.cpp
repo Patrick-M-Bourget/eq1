@@ -1,6 +1,6 @@
 #include "KeyboardControl.h"
 
-#include "staple/LookAndFeel.h"
+#include "plugkit/ui/staple/LookAndFeel.h"
 
 namespace eq1
 {

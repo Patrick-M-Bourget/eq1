@@ -1,7 +1,7 @@
 #include "PresetBar.h"
 
 #include "PluginProcessor.h"
-#include "staple/Fonts.h"
+#include "plugkit/ui/staple/Fonts.h"
 #include "staple/Tokens.h"
 
 #include <cmath>

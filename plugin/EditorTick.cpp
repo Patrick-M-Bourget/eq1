@@ -1,6 +1,6 @@
 #include "EditorTick.h"
 
-#include "staple/controls/Tween.h"
+#include "plugkit/ui/staple/controls/Tween.h"
 
 namespace eq1
 {

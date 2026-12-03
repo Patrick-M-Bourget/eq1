@@ -1,13 +1,13 @@
 #include "EditorHarness.h"
 #include "PluginProcessor.h"
-#include "staple/CachedLayer.h"
-#include "staple/Fonts.h"
-#include "staple/Icons.h"
-#include "staple/LookAndFeel.h"
-#include "staple/Painting.h"
-#include "staple/TipWatchdog.h"
+#include "plugkit/ui/staple/CachedLayer.h"
+#include "plugkit/ui/staple/Fonts.h"
+#include "plugkit/ui/staple/Icons.h"
+#include "plugkit/ui/staple/LookAndFeel.h"
+#include "plugkit/ui/staple/Painting.h"
+#include "plugkit/ui/staple/TipWatchdog.h"
 #include "staple/Tokens.h"
-#include "staple/controls/Tween.h"
+#include "plugkit/ui/staple/controls/Tween.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>

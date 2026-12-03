@@ -1,10 +1,10 @@
 #pragma once
 
-#include "KeyboardSlider.h"
+#include "plugkit/ui/KeyboardSlider.h"
 #include "eq1/Settings.h"
 #include "staple/Tokens.h"
-#include "staple/controls/IconButton.h"
-#include "staple/controls/Tween.h"
+#include "plugkit/ui/staple/controls/IconButton.h"
+#include "plugkit/ui/staple/controls/Tween.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -15,6 +15,8 @@
 
 namespace eq1
 {
+
+using plugkit::ui::KeyboardSlider;
 
 class PluginProcessor;
 class BandEditing;

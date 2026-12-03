@@ -4,7 +4,7 @@
 #include "EditorTick.h"
 #include "PresetBrowser.h"
 #include "PresetLibrary.h"
-#include "staple/controls/IconButton.h"
+#include "plugkit/ui/staple/controls/IconButton.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
