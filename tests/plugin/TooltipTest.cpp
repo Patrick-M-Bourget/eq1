@@ -3,8 +3,8 @@
 #include "EditorHarness.h"
 #include "FooterBar.h"
 #include "HeaderBar.h"
-#include "OutputMeter.h"
-#include "PresetBar.h"
+#include "plugkit/ui/OutputMeter.h"
+#include "plugkit/ui/PresetBar.h"
 #include "plugkit/ui/staple/controls/Knob.h"
 #include "plugkit/ui/staple/controls/KnobTooltip.h"
 
@@ -167,8 +167,8 @@ TEST_CASE ("The Preset name's Tooltip sits centred below the name, clear of the 
     Tooltips host;
     host.processor.loadPreset (host.processor.presetState(), "Vocal - Presence Lift");
     host.settle (300);
-    auto& bar = *harness::findChild<eq1::PresetBar> (*host.editor);
-    auto& name = host.showing<eq1::PresetNameButton>();
+    auto& bar = *harness::findChild<plugkit::ui::PresetBar> (*host.editor);
+    auto& name = host.showing<plugkit::ui::PresetNameButton>();
     const auto tip = host.tooltipOf (name);
     checkCentredBelow (tip, host.inEditor (name));
     for (const auto& neighbour : host.neighboursOf (name, bar))
@@ -218,7 +218,7 @@ TEST_CASE ("A Tooltip in the Analyzer or output popover sits centred below its t
 TEST_CASE ("The Output Meter's Tooltip sits left of the meter, centred on the pointer's height")
 {
     Tooltips host;
-    auto& meter = host.showing<eq1::OutputMeter>();
+    auto& meter = host.showing<plugkit::ui::OutputMeter>();
     const auto at = juce::Point<int> (meter.getWidth() / 2, meter.getHeight() / 3);
     const auto tip = host.tooltipOf (meter, at);
     const auto pointer = host.editor->getLocalPoint (&meter, at);

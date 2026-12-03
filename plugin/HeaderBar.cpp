@@ -1,7 +1,7 @@
 #include "HeaderBar.h"
 
-#include "Accessibility.h"
 #include "PluginProcessor.h"
+#include "plugkit/ui/Accessibility.h"
 #include "plugkit/ui/staple/Fonts.h"
 #include "plugkit/ui/staple/Light.h"
 
@@ -9,6 +9,7 @@
 
 namespace eq1
 {
+namespace accessibility = plugkit::ui::accessibility;
 
 namespace
 {
@@ -81,7 +82,7 @@ std::unique_ptr<juce::AccessibilityHandler> CompareButton::createAccessibilityHa
         *this, juce::AccessibilityRole::button, [this] { return letter (side); }, [this] { triggerClick(); });
 }
 
-HeaderBar::HeaderBar (PluginProcessor& p) : EditorTick::Client (static_cast<juce::Component&> (*this)), processor (p), presetBar (p)
+HeaderBar::HeaderBar (PluginProcessor& p) : EditorTick::Client (static_cast<juce::Component&> (*this)), processor (p), presetBar (p.session())
 {
     presetBar.onEdit = [this] { edited(); };
     presetBar.onIdealWidthChange = [this] { resized(); };

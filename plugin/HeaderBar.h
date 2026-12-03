@@ -1,8 +1,8 @@
 #pragma once
 
 #include "plugkit/ui/ABCompare.h"
-#include "PresetBar.h"
 #include "plugkit/ui/EditorTick.h"
+#include "plugkit/ui/PresetBar.h"
 #include "plugkit/ui/staple/controls/IconButton.h"
 #include "plugkit/ui/staple/controls/TextChip.h"
 #include "plugkit/ui/staple/controls/Tween.h"
@@ -14,6 +14,8 @@ namespace eq1
 {
 using plugkit::ui::CompareSide;
 using plugkit::ui::EditorTick;
+using plugkit::ui::PresetBar;
+using plugkit::ui::PresetNameButton;
 
 class PluginProcessor;
 

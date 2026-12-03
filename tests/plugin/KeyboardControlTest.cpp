@@ -3,7 +3,7 @@
 #include "EditorHarness.h"
 #include "FooterBar.h"
 #include "HeaderBar.h"
-#include "OutputMeter.h"
+#include "plugkit/ui/OutputMeter.h"
 #include "plugkit/ui/staple/LookAndFeel.h"
 #include "plugkit/ui/staple/controls/Popover.h"
 
@@ -277,7 +277,7 @@ int groupOf (juce::Component& component)
             return 4;
         if (dynamic_cast<eq1::BandPanel*> (c) != nullptr || dynamic_cast<eq1::DetectionRangeBar*> (c) != nullptr)
             return 3;
-        if (dynamic_cast<eq1::EqDisplay*> (c) != nullptr || dynamic_cast<eq1::OutputMeter*> (c) != nullptr)
+        if (dynamic_cast<eq1::EqDisplay*> (c) != nullptr || dynamic_cast<plugkit::ui::OutputMeter*> (c) != nullptr)
             return 2;
         if (c->getName() == "Display Range")
             return 1;
@@ -296,7 +296,7 @@ std::vector<juce::String> focusProblems (OpenEditor& host)
     const auto interactive = host.findAll<juce::Component> ([] (juce::Component& c) {
         const bool control = dynamic_cast<juce::Button*> (&c) != nullptr || dynamic_cast<juce::Slider*> (&c) != nullptr
                              || dynamic_cast<juce::ComboBox*> (&c) != nullptr || dynamic_cast<eq1::EqDisplay*> (&c) != nullptr
-                             || dynamic_cast<eq1::OutputMeter*> (&c) != nullptr || c.getName().startsWith ("Band ");
+                             || dynamic_cast<plugkit::ui::OutputMeter*> (&c) != nullptr || c.getName().startsWith ("Band ");
         return control && c.isShowing() && c.isEnabled();
     });
     for (auto* control : interactive)

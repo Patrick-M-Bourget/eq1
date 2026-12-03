@@ -1,8 +1,8 @@
 #include "BandPanel.h"
 #include "EditorHarness.h"
 #include "FooterBar.h"
-#include "OutputMeter.h"
 #include "PluginProcessor.h"
+#include "plugkit/ui/OutputMeter.h"
 
 #include "eq1/Response.h"
 
@@ -919,7 +919,7 @@ TEST_CASE ("At its smallest, at every UI Scale and on mono, the editor fits ever
 
     auto* display = harness::findChild<eq1::EqDisplay> (*editor);
     auto* panel = harness::findChild<eq1::BandPanel> (*editor);
-    auto* meter = harness::findChild<eq1::OutputMeter> (*editor);
+    auto* meter = harness::findChild<plugkit::ui::OutputMeter> (*editor);
     REQUIRE (display != nullptr);
     REQUIRE (panel != nullptr);
     REQUIRE (meter != nullptr);

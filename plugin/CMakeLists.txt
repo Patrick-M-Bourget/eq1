@@ -51,15 +51,11 @@ target_sources(eq1 PRIVATE
     DisplayRange.cpp
     DisplayRangeChip.cpp
     BandClipboard.cpp
-    PresetBar.cpp
-    PresetBrowser.cpp
     OutputPopover.cpp
     HeaderBar.cpp
     AnalyzerPopover.cpp
     FooterBar.cpp
-    OutputMeter.cpp
     PluginEditor.cpp
-    Accessibility.cpp
     PresetIdentity.cpp)
 
 # The Factory Presets, bundled into the plugin: every file in presets/factory, found again at each

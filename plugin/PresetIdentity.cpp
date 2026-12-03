@@ -40,7 +40,7 @@ juce::ValueTree readPreset (const juce::File& file)
     return presetLibrary().read (file);
 }
 
-Session::Config sessionConfig (juce::File userSettingsFile)
+Session::Config sessionConfig (juce::File userSettingsFile, juce::File presetFolder)
 {
     Session::Config config;
     config.productName = productName;
@@ -48,6 +48,7 @@ Session::Config sessionConfig (juce::File userSettingsFile)
     config.presetType = presetType;
     config.factoryPresets = factoryPresetData();
     config.userSettingsFile = std::move (userSettingsFile);
+    config.presetFolder = std::move (presetFolder);
     return config;
 }
 

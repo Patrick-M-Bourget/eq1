@@ -27,13 +27,13 @@ Session::Config withEq1State (Session::Config config)
 }
 } // namespace
 
-PluginProcessor::PluginProcessor (juce::File userSettingsFile)
+PluginProcessor::PluginProcessor (juce::File userSettingsFile, juce::File presetFolder)
     : AudioProcessor (BusesProperties()
                           .withInput ("Input", juce::AudioChannelSet::stereo(), true)
                           .withInput ("Sidechain", juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       parameters (*this, nullptr, "eq1", parameters::createLayout()),
-      session (*this, parameters, withEq1State (sessionConfig (std::move (userSettingsFile))))
+      pluginSession (*this, parameters, withEq1State (sessionConfig (std::move (userSettingsFile), std::move (presetFolder))))
 {
     seenGains = currentHeardGains();
 }
@@ -162,26 +162,6 @@ void PluginProcessor::setAnalyzerSettings (const AnalyzerSettings& settings)
     analyzer = settings;
 }
 
-OutputLevel PluginProcessor::readOutputLevel (int channel)
-{
-    const auto level = engine.readOutputLevel (channel);
-    // Above 0 dBFS: a sample beyond full scale. Full scale itself is not an over.
-    if (level.peakDb > 0.0 && channel >= 0 && channel < static_cast<int> (clipLit.size()))
-        clipLit[static_cast<size_t> (channel)] = true;
-    return level;
-}
-
-bool PluginProcessor::isClipLit (int channel) const
-{
-    return channel >= 0 && channel < static_cast<int> (clipLit.size()) && clipLit[static_cast<size_t> (channel)].load();
-}
-
-void PluginProcessor::clearClipLights()
-{
-    for (auto& lit : clipLit)
-        lit = false;
-}
-
 void PluginProcessor::setDisplayRangeDb (int rangeDb)
 {
     displayRange = rangeDb == 6 || rangeDb == 30 ? rangeDb : 12;
@@ -194,7 +174,7 @@ HeardGains PluginProcessor::currentHeardGains() const
 
 void PluginProcessor::fitDisplayRangeToHeardGains()
 {
-    if (session.editHistory().isEditing())
+    if (pluginSession.editHistory().isEditing())
         return;
     const int begun = restoresBegun.load();
     const auto now = currentHeardGains();
@@ -208,7 +188,7 @@ void PluginProcessor::fitDisplayRangeToHeardGains()
 
 void PluginProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
-    auto state = session.saved();
+    auto state = pluginSession.saved();
     state.setProperty (displayRangeProperty, displayRangeDb(), nullptr);
     state.setProperty (outputMeterShownProperty, isOutputMeterShown(), nullptr);
     state.appendChild (toTree (analyzerSettings()), nullptr);
@@ -228,7 +208,7 @@ void PluginProcessor::setStateInformation (const void* data, int sizeInBytes)
             const juce::SpinLock::ScopedLockType lock (seenGainsLock);
             ++restoresBegun;
         }
-        session.restore (juce::ValueTree::fromXml (*xml), [this] (juce::ValueTree& state) {
+        pluginSession.restore (juce::ValueTree::fromXml (*xml), [this] (juce::ValueTree& state) {
             setDisplayRangeDb (state.getProperty (displayRangeProperty, 12));
             state.removeProperty (displayRangeProperty, nullptr);
             // Shown in a session saved before the Output Meter.

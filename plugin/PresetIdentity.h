@@ -25,7 +25,7 @@ std::vector<PresetLibrary::FactoryPreset> factoryPresets();
 juce::ValueTree readPreset (const juce::File& file);
 
 // eq1's session: the Session::Config its processor is built with, but for the migration and the window, which
-// the processor adds. userSettingsFile as PluginProcessor takes it.
-Session::Config sessionConfig (juce::File userSettingsFile);
+// the processor adds. userSettingsFile and presetFolder as PluginProcessor takes them.
+Session::Config sessionConfig (juce::File userSettingsFile, juce::File presetFolder);
 
 } // namespace eq1

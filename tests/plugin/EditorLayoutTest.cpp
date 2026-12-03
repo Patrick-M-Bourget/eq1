@@ -2,7 +2,7 @@
 #include "EditorHarness.h"
 #include "FooterBar.h"
 #include "HeaderBar.h"
-#include "OutputMeter.h"
+#include "plugkit/ui/OutputMeter.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
@@ -27,7 +27,7 @@ Areas areasOf (juce::AudioProcessorEditor& editor)
         REQUIRE (c != nullptr);
         return editor.getLocalArea (c->getParentComponent(), c->getBounds());
     };
-    auto* meter = findChild<eq1::OutputMeter> (editor);
+    auto* meter = findChild<plugkit::ui::OutputMeter> (editor);
     return { in (findChild<eq1::HeaderBar> (editor)), in (findChild<eq1::EqDisplay> (editor)), in (meter),
              in (findChild<eq1::FooterBar> (editor)), meter->isVisible() };
 }

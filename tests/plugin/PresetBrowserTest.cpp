@@ -1,15 +1,15 @@
 #include "EditorHarness.h"
 #include "PluginProcessor.h"
-#include "PresetBar.h"
-#include "PresetBrowser.h"
 #include "PresetIdentity.h"
+#include "plugkit/ui/PresetBar.h"
+#include "plugkit/ui/PresetBrowser.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
 #include <memory>
 
-using eq1::PresetBrowser;
+using plugkit::ui::PresetBrowser;
 using eq1::PresetLibrary;
 using eq1::factoryPresets;
 using eq1::presetFileExtension;
@@ -371,9 +371,9 @@ TEST_CASE ("Preset browser snapshots: a folder, and a search", "[.screens]")
 TEST_CASE ("Each A/B side's browser mark and Previous and Next Preset follow the entry it loaded, when two folders list the same name")
 {
     juce::ScopedJuceInitialiser_GUI juce;
-    eq1::PluginProcessor processor;
     const UserFolder user;
     const auto folder = user.folder;
+    eq1::PluginProcessor processor ({}, folder);
     const auto factory = factoryPresets();
     REQUIRE (factory.size() >= 2u);
     // User holds a Preset named as the first Factory one, and one listed after it.
@@ -383,7 +383,7 @@ TEST_CASE ("Each A/B side's browser mark and Previous and Next Preset follow the
         REQUIRE (library.save (x, processor.presetState()).has_value());
         REQUIRE (library.save ("zzz", processor.presetState()).has_value());
     }
-    eq1::PresetBar bar { processor, folder };
+    plugkit::ui::PresetBar bar { processor.session() };
     auto& browser = dynamic_cast<PresetBrowser&> (bar.browserPanel());
     const auto button = [&bar] (const juce::String& title) -> juce::Button& {
         auto* found = findChild<juce::Button> (bar, [&title] (juce::Button& b) { return b.getTitle() == title; });

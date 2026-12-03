@@ -1,8 +1,8 @@
-#include "EditorHarness.h"
 #include "AnalyzerPopover.h"
+#include "EditorHarness.h"
 #include "FooterBar.h"
-#include "OutputMeter.h"
 #include "OutputPopover.h"
+#include "plugkit/ui/OutputMeter.h"
 
 #include "eq1/Response.h"
 
@@ -409,7 +409,7 @@ TEST_CASE ("The popover's Output Meter toggle hides and shows the Output Meter, 
     Footer host;
     host.openPopover();
     auto& toggle = host.titled<juce::Button> ("Output Meter");
-    auto* meter = harness::findChild<eq1::OutputMeter> (*host.editor);
+    auto* meter = harness::findChild<plugkit::ui::OutputMeter> (*host.editor);
     REQUIRE (meter != nullptr);
     CHECK (toggle.getToggleState());
     CHECK (meter->isVisible());

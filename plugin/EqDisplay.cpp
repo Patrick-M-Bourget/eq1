@@ -1,6 +1,5 @@
 #include "EqDisplay.h"
 
-#include "Accessibility.h"
 #include "BandClipboard.h"
 #include "BandMenu.h"
 #include "Parameters.h"
@@ -10,6 +9,7 @@
 #include "display/EdgeFadeLayer.h"
 #include "display/GridLayer.h"
 #include "display/HandlesLayer.h"
+#include "plugkit/ui/Accessibility.h"
 #include "plugkit/ui/AssumedSampleRate.h"
 #include "plugkit/ui/ShowMenu.h"
 #include "plugkit/ui/staple/LookAndFeel.h"
@@ -20,6 +20,7 @@
 
 namespace eq1
 {
+namespace accessibility = plugkit::ui::accessibility;
 using plugkit::ui::assumedSampleRate;
 using plugkit::ui::sampleRateOrAssumed;
 using plugkit::ui::showMenu;

@@ -1,8 +1,8 @@
 #include "FooterBar.h"
 
-#include "Accessibility.h"
 #include "Parameters.h"
 #include "PluginProcessor.h"
+#include "plugkit/ui/Accessibility.h"
 #include "plugkit/ui/AssumedSampleRate.h"
 #include "plugkit/ui/ShowMenu.h"
 #include "plugkit/ui/UiScale.h"
@@ -19,6 +19,7 @@
 
 namespace eq1
 {
+namespace accessibility = plugkit::ui::accessibility;
 using plugkit::ui::sampleRateOrAssumed;
 using plugkit::ui::showMenu;
 namespace uiScale = plugkit::ui::uiScale;

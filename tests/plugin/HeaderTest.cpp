@@ -1,6 +1,6 @@
 #include "EditorHarness.h"
 #include "HeaderBar.h"
-#include "PresetBar.h"
+#include "plugkit/ui/PresetBar.h"
 #include "staple/Tokens.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -24,7 +24,7 @@ struct Header : harness::OpenEditor
         return *found.front();
     }
 
-    eq1::PresetNameButton& presets() { return titled<eq1::PresetNameButton> ("Presets"); }
+    plugkit::ui::PresetNameButton& presets() { return titled<plugkit::ui::PresetNameButton> ("Presets"); }
     eq1::CompareButton& compare() { return titled<eq1::CompareButton> ("A/B Compare"); }
     juce::Button& copy() { return *findAll<juce::Button> ([] (juce::Button& b) { return b.getName() == "Copy"; }).front(); }
 
