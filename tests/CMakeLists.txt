@@ -10,13 +10,11 @@ include(Catch)
 
 # One source per line, sorted, so tickets adding tests in parallel merge cleanly.
 add_executable(eq1_engine_tests
-    engine/AllocationGuard.cpp
     engine/AnalysisTapTest.cpp
     engine/BandSlotTest.cpp
     engine/BellResponseTest.cpp
     engine/BellStabilityTest.cpp
     engine/ClickFreeTest.cpp
-    engine/Double2Test.cpp
     engine/DynamicsTest.cpp
     engine/FootprintTest.cpp
     engine/IdentitySectionsTest.cpp
@@ -30,11 +28,10 @@ add_executable(eq1_engine_tests
     engine/SampleRateAndBlockSizeTest.cpp
     engine/SettingsHandoffTest.cpp
     engine/ShapeResponseTest.cpp
-    engine/SmootherTest.cpp
     engine/SoloTest.cpp
     engine/StereoPlacementTest.cpp
 )
-target_link_libraries(eq1_engine_tests PRIVATE eq1::engine Catch2::Catch2WithMain)
+target_link_libraries(eq1_engine_tests PRIVATE eq1::engine plugkit::test_support Catch2::Catch2WithMain)
 catch_discover_tests(eq1_engine_tests ADD_TAGS_AS_LABELS)
 
 if(EQ1_BUILD_PLUGIN)

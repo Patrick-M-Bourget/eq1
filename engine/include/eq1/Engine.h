@@ -1,6 +1,7 @@
 #pragma once
 
 #include "eq1/Settings.h"
+#include "plugkit/OutputLevel.h"
 
 #include <cstdint>
 #include <memory>
@@ -30,15 +31,10 @@ enum class AnalysisTap
     Sidechain,
 };
 
-// What the Output Level and the Detection Level read for silence, and for anything quieter.
-inline constexpr double levelFloorDb = -150.0;
-
-// The Output Level of one channel, in dBFS.
-struct OutputLevel
-{
-    double peakDb = levelFloorDb; // sample peak since the last read
-    double rmsDb = levelFloorDb;  // over the last 300 ms, rounded up to whole 16-sample runs
-};
+// levelFloorDb, what the Output Level and the Detection Level read for silence, and OutputLevel, one channel's in
+// dBFS, are plugkit's (plugkit/OutputLevel.h).
+using plugkit::levelFloorDb;
+using plugkit::OutputLevel;
 
 // The DSP Engine. prepare() may allocate; setSettings(), process(), readAnalysis(), skipAnalysis(), liveGainDb(),
 // outputLevelChannels(), readOutputLevel() and readDetectionLevel() never allocate, lock or do I/O. process() flushes

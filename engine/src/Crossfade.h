@@ -1,9 +1,11 @@
 #pragma once
 
-#include "Smoother.h"
+#include "plugkit/Smoother.h"
 
 namespace eq1
 {
+
+using plugkit::Smoother;
 
 // A crossfade over a piece of a run, in place: each sample moves from what its channel holds towards
 // to (ch, i) by the glide's amount, 0 leaving it and 1 reaching to. The amount is the glide's next

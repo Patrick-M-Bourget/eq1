@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Smoother.h"
-#include "Units.h"
+#include "plugkit/Smoother.h"
+#include "plugkit/Units.h"
 #include "eq1/Settings.h"
 
 #include <algorithm>
@@ -10,6 +10,11 @@
 
 namespace eq1
 {
+
+using plugkit::Smoother;
+using plugkit::decibelsToGain;
+using plugkit::glideTimeConstantSeconds;
+using plugkit::isIdentity;
 
 // The output stage after every Band: Output Gain, Output Pan in its Pan Mode and Phase Invert, folded
 // into one mix of the two channels, each of whose four amounts glides, so any change is click-free.

@@ -1,6 +1,6 @@
 #include "AutoGain.h"
 
-#include "Units.h"
+#include "plugkit/Units.h"
 
 #include <algorithm>
 #include <cmath>
@@ -8,6 +8,11 @@
 
 namespace eq1
 {
+
+using plugkit::Phi;
+using plugkit::SquaredMagnitude;
+using plugkit::designBand;
+using plugkit::powerToDecibels;
 
 void AutoGainEstimate::prepare (double sampleRate)
 {
@@ -32,7 +37,7 @@ void AutoGainEstimate::start (const Settings& settings)
     {
         if (! band.inUse || band.bypass)
             continue;
-        const auto cascade = designBand (scaledByGainScale (band, settings.gainScale), rate);
+        const auto cascade = designBand (bandShape (scaledByGainScale (band, settings.gainScale)), rate);
         auto& power = cascades[static_cast<size_t> (numCascades++)];
         power.count = cascade.count;
         for (int i = 0; i < cascade.count; ++i)

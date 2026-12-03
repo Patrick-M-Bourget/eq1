@@ -1,8 +1,8 @@
 #pragma once
 
-#include "RunGrid.h"
-#include "ShapeDesign.h"
-#include "Smoother.h"
+#include "plugkit/RunGrid.h"
+#include "plugkit/ShapeDesign.h"
+#include "plugkit/Smoother.h"
 #include "eq1/Settings.h"
 
 #include <array>
@@ -14,6 +14,13 @@
 
 namespace eq1
 {
+
+using plugkit::BiquadState;
+using plugkit::Cascade;
+using plugkit::Smoother;
+using plugkit::Structure;
+using plugkit::maxSections;
+using plugkit::runSamples;
 
 // The live processing of one Band slot. Frequency, Q and Gain glide to new settings. The Band
 // crossfades in and out as it is put in use, taken out of use, Bypassed or un-Bypassed, and from

@@ -1,13 +1,18 @@
 #include "eq1/Response.h"
 
 #include "AutoGain.h"
-#include "ShapeDesign.h"
-#include "Units.h"
+#include "plugkit/ShapeDesign.h"
+#include "plugkit/Units.h"
 
 #include <cmath>
 
 namespace eq1
 {
+
+using plugkit::Cascade;
+using plugkit::designBand;
+using plugkit::gainToDecibels;
+using plugkit::responseAt;
 
 namespace
 {
@@ -19,12 +24,12 @@ double magnitudeDb (const Cascade& cascade, double frequency, double sampleRate)
 
 double bandResponseDb (const BandSettings& band, double frequency, double sampleRate)
 {
-    return magnitudeDb (designBand (band, sampleRate), frequency, sampleRate);
+    return magnitudeDb (designBand (bandShape (band), sampleRate), frequency, sampleRate);
 }
 
 void bandResponseDb (const BandSettings& band, const double* frequencies, double* db, int count, double sampleRate)
 {
-    const auto cascade = designBand (band, sampleRate);
+    const auto cascade = designBand (bandShape (band), sampleRate);
     for (int i = 0; i < count; ++i)
         db[i] = magnitudeDb (cascade, frequencies[i], sampleRate);
 }

@@ -1,9 +1,9 @@
 #include "Dynamics.h"
 
-#include "Placement.h"
-#include "Smoothstep.h"
+#include "plugkit/Placement.h"
+#include "plugkit/Smoothstep.h"
 #include "Solo.h"
-#include "Units.h"
+#include "plugkit/Units.h"
 
 #include <algorithm>
 #include <cassert>
@@ -12,6 +12,16 @@
 
 namespace eq1
 {
+
+using plugkit::butterworthQ;
+using plugkit::encodeMid;
+using plugkit::encodeSide;
+using plugkit::glideTimeConstantSeconds;
+using plugkit::onePoleCoefficient;
+using plugkit::powerToDecibels;
+using plugkit::routePlacement;
+using plugkit::runSamples;
+using plugkit::smoothstep;
 
 namespace
 {

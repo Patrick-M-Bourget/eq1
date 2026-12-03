@@ -1,12 +1,14 @@
 #pragma once
 
-#include "ShapeDesign.h"
+#include "plugkit/ShapeDesign.h"
 #include "eq1/Settings.h"
 
 #include <algorithm>
 
 namespace eq1
 {
+
+using plugkit::butterworthQ;
 
 // The region of the input a Soloed Band plays, and a Dynamic Band detects on
 // (docs/dsp/filter-design.md, "Detection"), as the settings of a filter: around Frequency, as wide as

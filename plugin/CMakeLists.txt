@@ -1,11 +1,4 @@
 # The Plugin Shell: the JUCE layer around the DSP Engine.
-FetchContent_Declare(JUCE
-    GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
-    GIT_TAG 9.0.3
-    GIT_SHALLOW TRUE
-    SYSTEM)
-FetchContent_MakeAvailable(JUCE)
-
 # CLAP comes from clap-juce-extensions until JUCE ships native CLAP. Pinned to a main commit:
 # no release supports JUCE 9 yet (0.26.0 does not). The patch asks the host to rescan parameter
 # values after a state load (upstream PR free-audio/clap-juce-extensions#189); drop it once merged.

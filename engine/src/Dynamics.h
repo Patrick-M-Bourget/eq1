@@ -1,8 +1,8 @@
 #pragma once
 
 #include "Band.h"
-#include "RunGrid.h"
-#include "Smoother.h"
+#include "plugkit/RunGrid.h"
+#include "plugkit/Smoother.h"
 #include "eq1/Settings.h"
 
 #include <array>
@@ -11,6 +11,9 @@
 
 namespace eq1
 {
+
+using plugkit::Smoother;
+using plugkit::runSamples;
 
 // The detector and gain computer of one Band Slot (docs/dsp/filter-design.md, "Dynamics"). It
 // listens to the main input in the Band's detection region, on the part of the signal the Band

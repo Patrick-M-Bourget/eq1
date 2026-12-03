@@ -39,7 +39,7 @@ bool PluginProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 
 void PluginProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
-    // The Engine flushes subnormal numbers for its own duration (engine/src/NoSubnormals.h); nothing
+    // The Engine flushes subnormal numbers for its own duration (plugkit's dsp/include/plugkit/NoSubnormals.h); nothing
     // here computes on the audio.
     // Host Automation arrives on the audio thread, so the snapshot is taken here, once per block.
     auto settings = reader.read();

@@ -1,24 +1,20 @@
 #pragma once
 
+#include "plugkit/BandShape.h"
+#include "plugkit/Placement.h"
+
 #include <array>
 
 namespace eq1
 {
 
-// In Pro-Q 4's order, which the host parameter follows (ADR 0003).
-enum class Shape
-{
-    Bell,
-    LowShelf,
-    LowCut,
-    HighShelf,
-    HighCut,
-    Notch,
-    BandPass,
-    TiltShelf,
-    FlatTilt,
-    AllPass,
-};
+// Shape (in Pro-Q 4's order, which the host parameter follows: ADR 0003), isCut, hasSlope, liveGainLimitDb and
+// StereoPlacement are plugkit's (plugkit/BandShape.h, plugkit/Placement.h).
+using plugkit::hasSlope;
+using plugkit::isCut;
+using plugkit::liveGainLimitDb;
+using plugkit::Shape;
+using plugkit::StereoPlacement;
 
 // Cuts, Notch, Band Pass and All Pass have no Gain: a Band with one of them keeps its stored Gain
 // and ignores it, until its Shape changes back.
@@ -31,22 +27,6 @@ inline bool hasGain (Shape shape)
 // The Shapes that can be dynamic: those with a Gain to move. A Band with another Shape keeps its
 // dynamics settings and ignores them, until its Shape changes back.
 inline bool hasDynamics (Shape shape) { return hasGain (shape); }
-
-inline bool isCut (Shape shape) { return shape == Shape::LowCut || shape == Shape::HighCut; }
-
-// Bell ignores Slope until Bell Slope (#19); Flat Tilt has none.
-inline bool hasSlope (Shape shape) { return shape != Shape::Bell && shape != Shape::FlatTilt; }
-
-// Which part of the stereo signal a Band processes. On a mono track the signal is all Mid, and Left
-// and Right are the same signal, so a Side Band has no effect and the others process it.
-enum class StereoPlacement
-{
-    Stereo,
-    Left,
-    Right,
-    Mid,
-    Side,
-};
 
 // The signal a Dynamic Band listens to: the main input, or the Sidechain.
 enum class DetectionSource
@@ -184,12 +164,15 @@ inline constexpr ParameterRange outputGain { -80.0, 36.0 };   // dB; the bottom 
 inline constexpr ParameterRange outputPan { -100.0, 100.0 };  // %
 } // namespace parameterRanges
 
-// Live Gain never goes beyond +/- this many dB, whatever Gain and Dynamic Range are.
-inline constexpr double liveGainLimitDb = 30.0;
-
 // Auto Gain never goes beyond +/- this many dB: Bands that leave almost nothing of pink noise, such
 // as Cuts that leave only a narrow band, would otherwise ask for a boost that blows up the signal.
 inline constexpr double autoGainLimitDb = 30.0;
+
+// What plugkit's Shape designs read from a Band (plugkit/ShapeDesign.h).
+inline plugkit::BandShape bandShape (const BandSettings& band)
+{
+    return { .shape = band.shape, .slope = band.slope, .brickwall = band.brickwall, .gain = band.gain, .frequency = band.frequency, .q = band.q };
+}
 
 // True when the Band's Live Gain moves with its detection signal.
 inline bool isDynamic (const BandSettings& band) { return hasDynamics (band.shape) && band.dynamicRange != 0.0; }

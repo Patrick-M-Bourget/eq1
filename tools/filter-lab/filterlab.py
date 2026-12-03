@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Filter lab: try a decramped filter design against its analog target before writing C++.
 
-Mirrors the Engine's design code (engine/src/MatchedDesign.cpp, engine/src/ShapeDesign.cpp) and the
+Mirrors the Engine's design code (plugkit's dsp/src/MatchedDesign.cpp and dsp/src/ShapeDesign.cpp) and the
 Engine tests' error measure, so a design that reports well here is worth porting. Standard library
 only. See docs/dsp/filter-design.md for the targets and the design method.
 
@@ -55,7 +55,7 @@ def command(*names, options=lambda parser: None):
     return register
 
 
-# --- Matched sections (engine/src/MatchedDesign.cpp) ---------------------------------------------
+# --- Matched sections (plugkit's dsp/src/MatchedDesign.cpp) ---------------------------------------------
 
 @dataclass
 class Analog:
@@ -211,7 +211,7 @@ def cascade_db(sections, f, fs):
     return 20 * math.log10(abs(h))
 
 
-# --- Shapes (engine/src/ShapeDesign.cpp) ---------------------------------------------------------
+# --- Shapes (plugkit's dsp/src/ShapeDesign.cpp) ---------------------------------------------------------
 # Each returns (digital sections, target(f) in dB).
 
 def bell(fs, frequency, gain, q, order=None):

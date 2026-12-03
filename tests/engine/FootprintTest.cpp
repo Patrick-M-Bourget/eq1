@@ -1,13 +1,15 @@
-#include "AllocationGuard.h"
+#include "plugkit/test/AllocationGuard.h"
 
 #include "../../engine/src/AnalysisFifo.h"
-#include "../../engine/src/OutputLevelTap.h"
+#include "plugkit/OutputLevelTap.h"
 #include "eq1/Engine.h"
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <cstddef>
 #include <iostream>
+
+using plugkit::OutputLevelTap;
 
 using namespace eq1;
 
@@ -24,7 +26,7 @@ constexpr std::size_t tapsCeilingBytes48k = 200'000;
 
 std::size_t heapHeldByEngine (double sampleRate)
 {
-    test::AllocationGuard guard;
+    plugkit::test::AllocationGuard guard;
     Engine engine;
     engine.prepare (sampleRate, 512, 2);
     const auto held = guard.bytesHeld();
@@ -46,7 +48,7 @@ TEST_CASE ("One stereo Engine holds no more heap after prepare() than its ceilin
 
 TEST_CASE ("The Analyzer FIFOs and Output Level taps together hold at most 200 KB at 48 kHz stereo", "[footprint]")
 {
-    test::AllocationGuard guard;
+    plugkit::test::AllocationGuard guard;
     AnalysisFifo preEq, postEq, sidechain;
     OutputLevelTap left, right;
     for (auto* fifo : { &preEq, &postEq, &sidechain })
