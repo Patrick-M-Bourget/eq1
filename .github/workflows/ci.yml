@@ -9,7 +9,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Each step runs one part of scripts/check.sh, so a local run of the script checks what CI checks.
+# Each step runs one stage of plugkit's check harness (plugkit's README.md, "A plugin's CI"), at the tag
+# plugkit.conf pins, so a local run of the harness checks what CI checks. The job names are the ones
+# plugkit's merge-on-green.sh waits for.
 # On a pull request, macOS leaves out the two slowest steps, ThreadSanitizer and plugin validation
 # (about 8 of its 13 minutes): they run on main after the merge.
 jobs:
@@ -44,7 +46,7 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install ninja
 
-      # Puts cl and Visual Studio's Ninja on the PATH, so scripts/check.sh builds with Ninja.
+      # Puts cl and Visual Studio's Ninja on the PATH, so the harness builds with Ninja.
       - name: MSVC developer environment
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1.13.0
@@ -58,36 +60,45 @@ jobs:
         uses: actions/cache@v5
         with:
           path: .deps
-          # A restored folder built with another CMake generator is rebuilt by scripts/check.sh build.
-          key: deps-v2-${{ runner.os }}-${{ hashFiles('**/CMakeLists.txt', 'cmake/**', 'scripts/check.sh') }}
+          # A restored folder built with another CMake generator is rebuilt by the harness's build stage.
+          key: deps-v3-${{ runner.os }}-${{ hashFiles('**/CMakeLists.txt', 'cmake/**', 'plugkit.conf') }}
           # A miss starts from the last saved dependencies (and the juceaide built in them), not from nothing.
-          restore-keys: deps-v2-${{ runner.os }}-
+          restore-keys: deps-v3-${{ runner.os }}-
+
+      # The harness has to be here before anything is configured: Doc references runs before Build.
+      # A job's env can't read the runner context, so the later steps find the checkout through GITHUB_ENV, as a
+      # path Git Bash runs scripts from on Windows too.
+      - name: plugkit at the pinned tag
+        run: |
+          PLUGKIT=$(cygpath -u "$RUNNER_TEMP" 2> /dev/null || echo "$RUNNER_TEMP")/plugkit
+          echo "PLUGKIT=$PLUGKIT" >> "$GITHUB_ENV"
+          git clone --quiet --depth 1 --branch "$(sed -n 's/^PLUGKIT_TAG=//p' plugkit.conf)" https://github.com/Patrick-M-Bourget/plugkit.git "$PLUGKIT"
 
       - name: Doc references
-        run: scripts/check.sh docs
+        run: '"$PLUGKIT/scripts/check.sh" docs'
 
       - name: Build
-        run: scripts/check.sh build
+        run: '"$PLUGKIT/scripts/check.sh" build'
 
       # Time limits of about twice a normal run, so a step that slows down fails and names itself
-      # (scripts/ci-timings.sh shows each step's time). Build has none: a cold compiler cache varies too much.
+      # (plugkit's scripts/ci-timings.sh shows each step's time). Build has none: a cold compiler cache varies too much.
       - name: Engine and Plugin Shell tests
         timeout-minutes: 8
-        run: scripts/check.sh test
+        run: '"$PLUGKIT/scripts/check.sh" test'
 
       - name: CPU budget
         timeout-minutes: 3
-        run: scripts/check.sh cpu
+        run: '"$PLUGKIT/scripts/check.sh" cpu'
 
       - name: Engine tests under ThreadSanitizer
         if: runner.os == 'macOS' && github.event_name == 'push'
         timeout-minutes: 15
-        run: scripts/check.sh tsan
+        run: '"$PLUGKIT/scripts/check.sh" tsan'
 
       - name: Validate plugins (pluginval, auval, clap-validator, AAX and Standalone built)
         if: runner.os == 'Windows' || github.event_name == 'push'
         timeout-minutes: 8
-        run: scripts/check.sh validate
+        run: '"$PLUGKIT/scripts/check.sh" validate'
 
       - name: Compiler cache statistics
         if: always()

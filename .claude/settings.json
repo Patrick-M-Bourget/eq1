@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/one-branch-per-worktree.sh"
+            "command": "h=\"$CLAUDE_PROJECT_DIR/.deps/plugkit-src/.claude/hooks/one-branch-per-worktree.sh\"; [ ! -f \"$h\" ] || exec \"$h\""
           }
         ]
       }
