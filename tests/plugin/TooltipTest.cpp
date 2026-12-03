@@ -22,7 +22,7 @@ namespace
 {
 
 // The open editor, its Tooltips shown as JUCE shows them on a rest.
-struct Tooltips : harness::OpenEditor
+struct Tooltips : harness::OpenEq1Editor
 {
     juce::TooltipWindow& window = *harness::findChild<juce::TooltipWindow> (*editor);
 

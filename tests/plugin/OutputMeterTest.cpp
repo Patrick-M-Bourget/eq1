@@ -198,7 +198,7 @@ TEST_CASE ("An Output Meter bar's held-peak tick holds the highest peak for 1 s,
 
 TEST_CASE ("The Output Meter repaints only while its levels move: not on silence, and at 60 Hz while a signal's peaks fall")
 {
-    harness::OpenEditor host;
+    harness::OpenEq1Editor host;
     harness::useLayout (host.processor, juce::AudioChannelSet::stereo());
     auto* meter = harness::findChild<plugkit::ui::OutputMeter> (*host.editor);
     REQUIRE (meter != nullptr);

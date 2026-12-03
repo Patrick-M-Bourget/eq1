@@ -315,7 +315,7 @@ TEST_CASE ("Under Global Bypass every curve is in its bypassed style at 45 % of 
 
 TEST_CASE ("Display Range screenshot: the editor at 6 dB with one Bell", "[.screens]")
 {
-    harness::OpenEditor host;
+    harness::OpenEq1Editor host;
     host.editor->setSize (1200, 760);
     host.processor.setAnalyzerSettings ({ .showPreEq = false, .showPostEq = false });
     host.processor.setDisplayRangeDb (6);

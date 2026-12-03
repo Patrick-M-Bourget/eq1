@@ -251,7 +251,7 @@ TEST_CASE ("The Preset browser has no favourites, stars, preview curve, tags or 
 namespace
 {
 
-struct Editor : harness::OpenEditor
+struct Editor : harness::OpenEq1Editor
 {
     juce::Button& presets() { return *findChild<juce::Button> (*editor, [] (juce::Button& b) { return b.getTitle() == "Presets"; }); }
     PresetBrowser& browser() { return *findChild<PresetBrowser> (*editor); }

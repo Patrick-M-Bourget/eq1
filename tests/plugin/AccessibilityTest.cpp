@@ -11,7 +11,7 @@
 #include <algorithm>
 #include <vector>
 
-using harness::OpenEditor;
+using harness::OpenEq1Editor;
 
 namespace
 {
@@ -37,7 +37,7 @@ bool isInteractive (juce::Component& c, juce::AccessibilityRole role)
            || role == Role::editableText || isBandHandle (c);
 }
 
-struct Editor : OpenEditor
+struct Editor : OpenEq1Editor
 {
     // Every element showing, at any depth, that a screen reader is told about.
     std::vector<Element> elements()

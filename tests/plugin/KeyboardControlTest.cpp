@@ -14,7 +14,7 @@
 #include <algorithm>
 
 using Catch::Matchers::WithinAbs;
-using harness::OpenEditor;
+using harness::OpenEq1Editor;
 
 namespace
 {
@@ -24,7 +24,7 @@ const juce::KeyPress left (juce::KeyPress::leftKey), right (juce::KeyPress::righ
 
 // The editor with a dynamic Low Shelf in Band 1 on a Free Detection Range, selected, so the Band panel,
 // its dynamics section and the Detection Range bar show every control.
-struct EveryControl : OpenEditor
+struct EveryControl : OpenEq1Editor
 {
     EveryControl()
     {
@@ -76,7 +76,7 @@ struct EveryControl : OpenEditor
 
 namespace
 {
-void checkArrowSteps (OpenEditor& host, const std::vector<juce::Slider*>& sliders)
+void checkArrowSteps (OpenEq1Editor& host, const std::vector<juce::Slider*>& sliders)
 {
     for (auto* slider : sliders)
     {
@@ -260,7 +260,7 @@ void undoAndRedoEnabled (EveryControl& host)
 namespace
 {
 template <typename T>
-T& named (OpenEditor& host, const juce::String& name)
+T& named (OpenEq1Editor& host, const juce::String& name)
 {
     return *host.findAll<T> ([&name] (T& c) { return c.getName() == name || c.getTitle() == name; }).front();
 }
@@ -289,7 +289,7 @@ int groupOf (juce::Component& component)
 
 // What is wrong with Tab's order: a visible, enabled control (a button, slider or menu, the display, a
 // Band in use or the Output Meter) not reached exactly once, or a control reached out of its group's order.
-std::vector<juce::String> focusProblems (OpenEditor& host)
+std::vector<juce::String> focusProblems (OpenEq1Editor& host)
 {
     std::vector<juce::String> problems;
     const auto order = juce::KeyboardFocusTraverser().getAllComponents (host.editor.get());
@@ -405,7 +405,7 @@ TEST_CASE ("The Analyzer popover takes focus to Pre as it opens from the keyboar
 namespace
 {
 // The element Tab reaches for a Band in use.
-juce::Component& bandElement (OpenEditor& host, int slot)
+juce::Component& bandElement (OpenEq1Editor& host, int slot)
 {
     const auto name = "Band " + juce::String (slot);
     return *host.findAll<juce::Component> ([&name] (juce::Component& c) { return c.getName() == name; }).front();
@@ -599,13 +599,13 @@ namespace
 const juce::KeyPress tab (juce::KeyPress::tabKey), space (juce::KeyPress::spaceKey), returnKey (juce::KeyPress::returnKey),
     escape (juce::KeyPress::escapeKey);
 
-staple::LookAndFeel& stapleOf (OpenEditor& host)
+staple::LookAndFeel& stapleOf (OpenEq1Editor& host)
 {
     return dynamic_cast<staple::LookAndFeel&> (host.editor->getLookAndFeel());
 }
 
 
-juce::Button& buttonWithText (OpenEditor& host, const juce::String& text)
+juce::Button& buttonWithText (OpenEq1Editor& host, const juce::String& text)
 {
     return *host.findAll<juce::Button> ([&text] (juce::Button& b) { return b.getButtonText() == text; }).front();
 }

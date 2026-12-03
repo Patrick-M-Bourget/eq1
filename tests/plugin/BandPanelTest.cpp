@@ -99,7 +99,7 @@ namespace
 
 // The editor with Bands 1 (Bell, 1 kHz), 2 (Low Cut, 100 Hz) and 3 (High Shelf, 5 kHz), and Band 1
 // selected, on stereo unless told otherwise.
-struct PanelEditor : harness::OpenEditor
+struct PanelEditor : harness::OpenEq1Editor
 {
     explicit PanelEditor (bool mono = false)
     {

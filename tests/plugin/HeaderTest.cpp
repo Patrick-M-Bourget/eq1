@@ -14,7 +14,7 @@ namespace colour = staple::tokens::colour;
 namespace
 {
 
-struct Header : harness::OpenEditor
+struct Header : harness::OpenEq1Editor
 {
     template <typename T = juce::Button>
     T& titled (const juce::String& title)

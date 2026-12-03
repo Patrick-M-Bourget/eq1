@@ -10,11 +10,11 @@
 
 using Catch::Matchers::WithinAbs;
 using Catch::Matchers::WithinRel;
-using harness::OpenEditor;
+using harness::OpenEq1Editor;
 
 TEST_CASE ("A right-click on the display never Solos, drags or starts a marquee", "[clipboard]")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.addBand (1, 100.0f, 0.0f);
     host.addBand (2, 1000.0f, 0.0f);
     host.settle();
@@ -46,7 +46,7 @@ TEST_CASE ("A right-click on the display never Solos, drags or starts a marquee"
 
 TEST_CASE ("Cmd/Ctrl+A on the display selects every Band in use")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     for (int slot : { 2, 5, 9 })
         host.addBand (slot, 100.0f * static_cast<float> (slot), 0.0f);
     host.settle();
@@ -71,7 +71,7 @@ struct ClipboardHolding
 
 TEST_CASE ("Cmd/Ctrl+V on the display keeps the key from the host with eq1's Bands on the clipboard, even with no free Band Slot", "[clipboard]")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     // Every Band Slot in use, a third of an octave apart from 25 Hz.
     for (int slot = 1; slot <= eq1::numBandSlots; ++slot)
         host.addBand (slot, 25.0f * std::pow (2.0f, static_cast<float> (slot - 1) / 3.0f), 0.0f);
@@ -113,7 +113,7 @@ TEST_CASE ("Cmd/Ctrl+V on the display keeps the key from the host with eq1's Ban
 namespace
 {
 // The display as the window shows it, over the window's background, drawn at 2x as on a Retina screen.
-juce::Image snapshot (OpenEditor& host)
+juce::Image snapshot (OpenEq1Editor& host)
 {
     return host.editor->createComponentSnapshot (host.editor->getLocalArea (&host.display, host.display.getLocalBounds()), true, 2.0f);
 }
@@ -132,7 +132,7 @@ float brightest (const juce::Image& image, juce::Rectangle<float> area)
 
 TEST_CASE ("The display's edges fade, but not a handle or a label there")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.processor.setAnalyzerSettings ({ .showPreEq = false, .showPostEq = false });
     // Its handle inside the left edge's fade.
     host.addBand (1, 12.0f, 0.0f);
@@ -151,7 +151,7 @@ TEST_CASE ("The display's edges fade, but not a handle or a label there")
 
 TEST_CASE ("The display paints no background: the window shows through it, with no edge at its top or right")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.processor.setAnalyzerSettings ({ .showPreEq = false, .showPostEq = false });
     host.processor.setOutputMeterShown (true);
     // However long the editor has run first: the resting ghost Bell fades in meanwhile, by as far as
@@ -200,7 +200,7 @@ TEST_CASE ("The display paints no background: the window shows through it, with 
 namespace
 {
 // Where the display draws db at frequency, at a Display Range of +/-12 dB.
-juce::Point<float> atDb (OpenEditor& host, double frequency, double db)
+juce::Point<float> atDb (OpenEq1Editor& host, double frequency, double db)
 {
     const auto half = static_cast<float> (host.display.getHeight()) * 0.5f;
     return { host.at (frequency).x, half - static_cast<float> (db) / 12.0f * (half - 9.0f) };
@@ -222,7 +222,7 @@ juce::Colour colourAt (const juce::Image& image, juce::Point<float> point)
     return juce::Colour::fromFloatRGBA (r / 4, g / 4, b / 4, 1.0f);
 }
 
-void analyzerOff (OpenEditor& host)
+void analyzerOff (OpenEq1Editor& host)
 {
     host.processor.setAnalyzerSettings ({ .showPreEq = false, .showPostEq = false });
 }
@@ -230,7 +230,7 @@ void analyzerOff (OpenEditor& host)
 
 TEST_CASE ("A selected Dynamic Band shows a red wash between its curves at Gain and Gain + Dynamic Range, none under Dynamics Bypass")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     analyzerOff (host);
     // Band 1 is blue; its curve at Gain is flat, at Gain + Dynamic Range a +12 dB bell.
     host.addBand (1, 1000.0f, 0.0f);
@@ -255,7 +255,7 @@ TEST_CASE ("A selected Dynamic Band shows a red wash between its curves at Gain 
 
 TEST_CASE ("Global Bypass fades the curves to their bypassed style and the sum to 30 %, and back when it is turned off")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     analyzerOff (host);
     host.addBand (1, 1000.0f, 6.0f);
     host.settle();
@@ -285,7 +285,7 @@ TEST_CASE ("Global Bypass fades the curves to their bypassed style and the sum t
 
 TEST_CASE ("Hovering a Band's handle lights its curve and fill, and they fade back when the mouse leaves")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     analyzerOff (host);
     host.addBand (1, 1000.0f, 6.0f);
     host.settle();
@@ -306,7 +306,7 @@ TEST_CASE ("Hovering a Band's handle lights its curve and fill, and they fade ba
 
 TEST_CASE ("A click on the Display Range chip with its menu open closes the menu, and picks nothing")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     auto* chip = harness::findChild<eq1::DisplayRangeChip> (*host.editor);
     REQUIRE (chip != nullptr);
     juce::PopupMenu::dismissAllActiveMenus();
@@ -318,7 +318,7 @@ TEST_CASE ("A click on the Display Range chip with its menu open closes the menu
 
 TEST_CASE ("The Display Range chip reads the range, sets it from its menu, follows auto-zoom, and is named Display Range")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     const juce::String pm = juce::String::charToString (0x00B1);
     auto* chip = harness::findChild<eq1::DisplayRangeChip> (*host.editor);
     REQUIRE (chip != nullptr);
@@ -360,7 +360,7 @@ TEST_CASE ("The Display Range chip reads the range, sets it from its menu, follo
 
 TEST_CASE ("A click inside a Band's filled curve selects it, the smallest curve there winning, Bypassed Bands included; a click on empty space clears the selection")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     analyzerOff (host);
     host.addBand (1, 1000.0f, 9.0f);
     host.addBand (2, 1000.0f, 3.0f);
@@ -391,7 +391,7 @@ TEST_CASE ("A click inside a Band's filled curve selects it, the smallest curve 
 
 TEST_CASE ("A drag from empty space draws a marquee that selects the Bands inside it")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     analyzerOff (host);
     host.addBand (1, 100.0f, 0.0f);
     host.addBand (2, 1000.0f, 0.0f);
@@ -403,7 +403,7 @@ TEST_CASE ("A drag from empty space draws a marquee that selects the Bands insid
 
 TEST_CASE ("Right after Split, a drag from the split Band's handle moves one half away and leaves the other")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     analyzerOff (host);
     host.addBand (1, 1000.0f, 3.0f);
     host.settle();
@@ -427,7 +427,7 @@ TEST_CASE ("Right after Split, a drag from the split Band's handle moves one hal
 
 TEST_CASE ("A marquee drag tells the Band panel about the selection only when the Band it shows changes")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     analyzerOff (host);
     host.addBand (1, 100.0f, 0.0f);
     host.addBand (2, 1000.0f, 0.0f);
@@ -453,7 +453,7 @@ namespace
 {
 // Plays a sine of amplitude at frequency into every input, the Sidechain's included, for about
 // milliseconds, letting the editor tick as it plays.
-void playTone (OpenEditor& host, double frequency, double amplitude, int milliseconds)
+void playTone (OpenEq1Editor& host, double frequency, double amplitude, int milliseconds)
 {
     double phase = 0.0;
     auto& processor = host.processor;
@@ -475,7 +475,7 @@ void playTone (OpenEditor& host, double frequency, double amplitude, int millise
 
 TEST_CASE ("Spectrum Grab: a drag from the spectrum's line adds a Band at its peak")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     auto& processor = host.processor;
     processor.setAnalyzerSettings ({ .showPreEq = false, .showPostEq = true });
     processor.prepareToPlay (48000.0, 512);
@@ -493,7 +493,7 @@ TEST_CASE ("Spectrum Grab: a drag from the spectrum's line adds a Band at its pe
 
 TEST_CASE ("A spectrum turned back on starts afresh from silence, showing none of what played before it was turned off")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     harness::useLayout (host.processor, juce::AudioChannelSet::stereo(), juce::AudioChannelSet::stereo());
     const auto tap = GENERATE (eq1::AnalysisTap::PreEq, eq1::AnalysisTap::PostEq, eq1::AnalysisTap::Sidechain);
     CAPTURE (static_cast<int> (tap));
@@ -526,7 +526,7 @@ TEST_CASE ("A spectrum turned back on starts afresh from silence, showing none o
 
 TEST_CASE ("Hovering inside a Band's filled curve lights it, as hovering its handle does")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     analyzerOff (host);
     host.addBand (1, 1000.0f, 6.0f);
     host.settle();
@@ -542,7 +542,7 @@ TEST_CASE ("Hovering inside a Band's filled curve lights it, as hovering its han
 namespace
 {
 // The focusable element for Band slot's Dynamic Range Handle, if shown.
-juce::Component* dynamicRangeHandleElement (OpenEditor& host, int slot)
+juce::Component* dynamicRangeHandleElement (OpenEq1Editor& host, int slot)
 {
     const auto name = "Band " + juce::String (slot) + " Dynamic Range Handle";
     return harness::findChild<juce::Component> (host.display, [&] (juce::Component& c) { return c.getName() == name && c.isVisible(); });
@@ -551,7 +551,7 @@ juce::Component* dynamicRangeHandleElement (OpenEditor& host, int slot)
 
 TEST_CASE ("Dragging a Dynamic Range Handle sets the stored Dynamic Range so its heard end follows the mouse, as one undo step, and never Solos or selects")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     analyzerOff (host);
     host.addBand (1, 1000.0f, 3.0f);
     host.set (1, "dynamic_range", 6.0f);
@@ -589,7 +589,7 @@ TEST_CASE ("Dragging a Dynamic Range Handle sets the stored Dynamic Range so its
 
 TEST_CASE ("A selected Band with Gain and no Dynamic Range has a Dynamic Range Handle 26 px below its handle, which drags a range out")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     analyzerOff (host);
     host.addBand (1, 1000.0f, 0.0f);
     host.settle();
@@ -605,7 +605,7 @@ TEST_CASE ("A selected Band with Gain and no Dynamic Range has a Dynamic Range H
 
 TEST_CASE ("A double-click on a Dynamic Range Handle sets the Dynamic Range to 0, as one undo step")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     analyzerOff (host);
     host.addBand (1, 1000.0f, 3.0f);
     host.set (1, "dynamic_range", 6.0f);
@@ -621,7 +621,7 @@ TEST_CASE ("A double-click on a Dynamic Range Handle sets the Dynamic Range to 0
 
 TEST_CASE ("A focused Dynamic Range Handle steps the range 1 dB per arrow, 0.5 dB with Shift, a press or a held key being one undo step")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.addBand (1, 1000.0f, 3.0f);
     host.set (1, "dynamic_range", 6.0f);
     host.settle();
@@ -652,7 +652,7 @@ TEST_CASE ("A focused Dynamic Range Handle steps the range 1 dB per arrow, 0.5 d
 
 TEST_CASE ("A handle takes a press within 9 px of its centre, and a Dynamic Band's handle has no Dynamic Range ring around it")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     analyzerOff (host);
     host.addBand (1, 1000.0f, 0.0f);
     host.set (1, "dynamic_range", 24.0f);
@@ -670,7 +670,7 @@ TEST_CASE ("A handle takes a press within 9 px of its centre, and a Dynamic Band
 
 TEST_CASE ("The ghost Bell follows the mouse over empty space, rests at 1 kHz with no Bands, and hides over a handle, a Dynamic Range Handle or a curve, under a menu and with every Band Slot in use")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     analyzerOff (host);
     host.settle();
     const auto move = [&] (juce::Point<float> to) { host.display.mouseMove (host.mouseEvent (to, {}, to)); };
@@ -721,7 +721,7 @@ TEST_CASE ("The ghost Bell follows the mouse over empty space, rests at 1 kHz wi
 namespace
 {
 // The mouse moving over the display at to for 800 ms, so the ghost Bell there has faded fully in.
-void hoverUntilGhostShown (OpenEditor& host, juce::Point<float> to)
+void hoverUntilGhostShown (OpenEq1Editor& host, juce::Point<float> to)
 {
     for (int step = 0; step < 8; ++step)
     {
@@ -734,7 +734,7 @@ void hoverUntilGhostShown (OpenEditor& host, juce::Point<float> to)
 
 TEST_CASE ("The ghost Bell's curve fades into the display's left edge, but its line does not")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     analyzerOff (host);
     host.settle();
     const auto height = static_cast<float> (host.display.getHeight());
@@ -773,7 +773,7 @@ TEST_CASE ("The ghost Bell's curve fades into the display's left edge, but its l
 
 TEST_CASE ("Ghost Bell screenshot: the empty display with the ghost near its left edge", "[.screens]")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.editor->setSize (1200, 760);
     analyzerOff (host);
     hoverUntilGhostShown (host, { 30.0f, 120.0f });

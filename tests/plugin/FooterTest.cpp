@@ -18,7 +18,7 @@ namespace
 const juce::KeyPress up (juce::KeyPress::upKey), down (juce::KeyPress::downKey), left (juce::KeyPress::leftKey),
     right (juce::KeyPress::rightKey), escape (juce::KeyPress::escapeKey);
 
-struct Footer : harness::OpenEditor
+struct Footer : harness::OpenEq1Editor
 {
     eq1::FooterBar& footer = *harness::findChild<eq1::FooterBar> (*editor);
     eq1::GainScaleReadout& gainScale = *harness::findChild<eq1::GainScaleReadout> (*editor);
