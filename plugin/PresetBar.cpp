@@ -83,7 +83,7 @@ std::unique_ptr<juce::AccessibilityHandler> PresetNameButton::createAccessibilit
 }
 
 PresetBar::PresetBar (PluginProcessor& p, juce::File userFolder)
-    : EditorTick::Client (static_cast<juce::Component&> (*this)), processor (p), library (std::move (userFolder))
+    : EditorTick::Client (static_cast<juce::Component&> (*this)), processor (p), library (presetLibrary (std::move (userFolder)))
 {
     presets.onClick = [this] {
         if (browser.isVisible())
@@ -189,11 +189,11 @@ void PresetBar::saveAs (const juce::String& name)
 
 void PresetBar::chooseFileToLoad()
 {
-    chooser = std::make_unique<juce::FileChooser> ("Load Preset File", library.folder(), "*" + PresetLibrary::fileExtension);
+    chooser = std::make_unique<juce::FileChooser> ("Load Preset File", library.folder(), "*" + presetFileExtension);
     const juce::Component::SafePointer<PresetBar> bar (this);
     chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [bar] (const juce::FileChooser& chosen) {
         if (const auto file = chosen.getResult(); bar != nullptr && file.existsAsFile())
-            bar->load (PresetLibrary::read (file), file.getFileNameWithoutExtension(), {});
+            bar->load (readPreset (file), file.getFileNameWithoutExtension(), {});
     });
 }
 

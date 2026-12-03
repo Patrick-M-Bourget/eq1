@@ -50,11 +50,7 @@ target_sources(eq1 PRIVATE
     display/HandlesLayer.cpp
     DisplayRange.cpp
     DisplayRangeChip.cpp
-    EditHistory.cpp
-    ABCompare.cpp
-    PresetSettings.cpp
     BandClipboard.cpp
-    PresetLibrary.cpp
     PresetBar.cpp
     PresetBrowser.cpp
     OutputPopover.cpp
@@ -64,8 +60,7 @@ target_sources(eq1 PRIVATE
     OutputMeter.cpp
     PluginEditor.cpp
     Accessibility.cpp
-    KeyboardControl.cpp
-    UserSettings.cpp)
+    PresetIdentity.cpp)
 
 # The Factory Presets, bundled into the plugin: every file in presets/factory, found again at each
 # build (CONFIGURE_DEPENDS), so adding or removing one needs no edit here.

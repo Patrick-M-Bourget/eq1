@@ -2,12 +2,30 @@
 
 #include "Parameters.h"
 #include "PluginEditor.h"
-#include "PresetSettings.h"
+#include "plugkit/ui/PresetSettings.h"
+#include "staple/Tokens.h"
 
 #include <cmath>
 
 namespace eq1
 {
+using plugkit::ui::restoredNumber;
+
+namespace
+{
+void migrate (juce::ValueTree& state);
+
+Session::Config withEq1State (Session::Config config)
+{
+    using namespace staple::tokens::layout;
+    config.stateVersion = PluginProcessor::stateVersion;
+    config.migrate = migrate;
+    config.window = { .defaultSize = { windowWidth, windowHeight },
+                      .minimum = { minimumWidth, minimumHeight },
+                      .maximum = { maximumWidth, maximumHeight } };
+    return config;
+}
+} // namespace
 
 PluginProcessor::PluginProcessor (juce::File userSettingsFile)
     : AudioProcessor (BusesProperties()
@@ -15,7 +33,7 @@ PluginProcessor::PluginProcessor (juce::File userSettingsFile)
                           .withInput ("Sidechain", juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       parameters (*this, nullptr, "eq1", parameters::createLayout()),
-      userSettings (std::move (userSettingsFile))
+      session (*this, parameters, withEq1State (sessionConfig (std::move (userSettingsFile))))
 {
     seenGains = currentHeardGains();
 }
@@ -70,8 +88,7 @@ juce::AudioProcessorEditor* PluginProcessor::createEditor()
 
 namespace
 {
-const juce::Identifier versionProperty { "version" }, displayRangeProperty { "displayRangeDb" }, outputMeterShownProperty { "outputMeterShown" },
-    editorWidthProperty { "editorWidth" }, editorHeightProperty { "editorHeight" }, uiScaleProperty { "uiScalePercent" };
+const juce::Identifier versionProperty { "version" }, displayRangeProperty { "displayRangeDb" }, outputMeterShownProperty { "outputMeterShown" };
 
 // Brings a saved state from an older version up to stateVersion, one version at a time.
 void migrate (juce::ValueTree& state)
@@ -170,30 +187,6 @@ void PluginProcessor::setDisplayRangeDb (int rangeDb)
     displayRange = rangeDb == 6 || rangeDb == 30 ? rangeDb : 12;
 }
 
-void PluginProcessor::setEditorSize (juce::Point<int> logical)
-{
-    if (logical.x > 0 && logical.y > 0)
-    {
-        editorWidth = logical.x;
-        editorHeight = logical.y;
-    }
-}
-
-int PluginProcessor::uiScalePercent()
-{
-    if (uiScale.load() == 0)
-        uiScale = userSettings.uiScalePercent();
-    return uiScale.load();
-}
-
-void PluginProcessor::pickUiScale (int percent)
-{
-    if (! uiScale::isOffered (percent))
-        return;
-    uiScale = percent;
-    userSettings.setUiScalePercent (percent);
-}
-
 HeardGains PluginProcessor::currentHeardGains() const
 {
     return heardGains (reader.read());
@@ -201,7 +194,7 @@ HeardGains PluginProcessor::currentHeardGains() const
 
 void PluginProcessor::fitDisplayRangeToHeardGains()
 {
-    if (history.isEditing())
+    if (session.editHistory().isEditing())
         return;
     const int begun = restoresBegun.load();
     const auto now = currentHeardGains();
@@ -213,31 +206,11 @@ void PluginProcessor::fitDisplayRangeToHeardGains()
     seenGains = now;
 }
 
-juce::ValueTree PluginProcessor::presetState()
-{
-    return capturePresetSettings (parameters, parameters.state.getType()).setProperty (versionProperty, stateVersion, nullptr);
-}
-
-bool PluginProcessor::loadPreset (const juce::ValueTree& preset, const juce::String& name, const juce::String& folder)
-{
-    if (! preset.hasType (parameters.state.getType()))
-        return false;
-    auto settings = preset.createCopy();
-    migrate (settings);
-    compare.loadPreset (settings, name, folder);
-    return true;
-}
-
 void PluginProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
-    auto state = compare.savedState();
-    state.setProperty (versionProperty, stateVersion, nullptr);
+    auto state = session.saved();
     state.setProperty (displayRangeProperty, displayRangeDb(), nullptr);
     state.setProperty (outputMeterShownProperty, isOutputMeterShown(), nullptr);
-    state.setProperty (editorWidthProperty, editorWidth.load(), nullptr);
-    state.setProperty (editorHeightProperty, editorHeight.load(), nullptr);
-    if (const int percent = uiScale.load(); percent != 0)
-        state.setProperty (uiScaleProperty, percent, nullptr);
     state.appendChild (toTree (analyzerSettings()), nullptr);
     if (auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
@@ -255,38 +228,18 @@ void PluginProcessor::setStateInformation (const void* data, int sizeInBytes)
             const juce::SpinLock::ScopedLockType lock (seenGainsLock);
             ++restoresBegun;
         }
-        auto state = juce::ValueTree::fromXml (*xml);
-        migrate (state);
-        state.removeProperty (versionProperty, nullptr);
-        setDisplayRangeDb (state.getProperty (displayRangeProperty, 12));
-        state.removeProperty (displayRangeProperty, nullptr);
-        // Shown in a session saved before the Output Meter.
-        setOutputMeterShown (state.getProperty (outputMeterShownProperty, true));
-        state.removeProperty (outputMeterShownProperty, nullptr);
-        // A session saved before them opens like a new instance; a size that isn't a finite number too,
-        // and one outside the editor's limits opens at the nearer limit.
-        {
-            using namespace staple::tokens::layout;
-            setEditorSize ({ juce::roundToInt (restoredNumber (state.getProperty (editorWidthProperty, windowWidth), windowWidth, minimumWidth, maximumWidth)),
-                             juce::roundToInt (restoredNumber (state.getProperty (editorHeightProperty, windowHeight), windowHeight, minimumHeight, maximumHeight)) });
-        }
-        const int percent = state.getProperty (uiScaleProperty, 0);
-        uiScale = uiScale::isOffered (percent) ? percent : 0;
-        for (const auto& property : { editorWidthProperty, editorHeightProperty, uiScaleProperty })
-            state.removeProperty (property, nullptr);
-        if (auto saved = state.getChildWithName (analyzerType); saved.isValid())
-        {
-            setAnalyzerSettings (fromTree (saved));
-            state.removeChild (saved, nullptr);
-        }
-        // Without one (from a newer version that saves it elsewhere), the settings are side A's.
-        const auto savedCompare = state.getChildWithName (ABCompare::stateType);
-        compare.restore (savedCompare);
-        state.removeChild (savedCompare, nullptr);
-        // A value a file holds reaches a parameter finite and in range, or not at all.
-        sanitiseSavedSettings (parameters, state);
-        parameters.replaceState (state);
-        history.sessionRestored();
+        session.restore (juce::ValueTree::fromXml (*xml), [this] (juce::ValueTree& state) {
+            setDisplayRangeDb (state.getProperty (displayRangeProperty, 12));
+            state.removeProperty (displayRangeProperty, nullptr);
+            // Shown in a session saved before the Output Meter.
+            setOutputMeterShown (state.getProperty (outputMeterShownProperty, true));
+            state.removeProperty (outputMeterShownProperty, nullptr);
+            if (auto saved = state.getChildWithName (analyzerType); saved.isValid())
+            {
+                setAnalyzerSettings (fromTree (saved));
+                state.removeChild (saved, nullptr);
+            }
+        });
         const auto restored = currentHeardGains();
         const juce::SpinLock::ScopedLockType lock (seenGainsLock);
         seenGains = restored;
@@ -298,5 +251,5 @@ void PluginProcessor::setStateInformation (const void* data, int sizeInBytes)
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-    return new eq1::PluginProcessor (eq1::UserSettings::defaultFile());
+    return new eq1::PluginProcessor (plugkit::ui::UserSettings::defaultFile (eq1::productName));
 }

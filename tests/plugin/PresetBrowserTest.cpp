@@ -2,7 +2,7 @@
 #include "PluginProcessor.h"
 #include "PresetBar.h"
 #include "PresetBrowser.h"
-#include "PresetLibrary.h"
+#include "PresetIdentity.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
@@ -11,6 +11,9 @@
 
 using eq1::PresetBrowser;
 using eq1::PresetLibrary;
+using eq1::factoryPresets;
+using eq1::presetFileExtension;
+using eq1::presetLibrary;
 using harness::findChild;
 
 namespace
@@ -38,7 +41,7 @@ struct Browser : UserFolder
 {
     juce::ScopedJuceInitialiser_GUI juce;
     eq1::PluginProcessor processor;
-    PresetLibrary library { folder };
+    PresetLibrary library = presetLibrary (folder);
     PresetBrowser browser { library };
     std::vector<juce::String> loads, saves;
 
@@ -47,7 +50,7 @@ struct Browser : UserFolder
         REQUIRE (library.save ("A", processor.presetState()).has_value());
         for (const auto* path : { "Drums/Kick", "Drums/Acoustic/Booth" })
         {
-            const auto file = folder.getChildFile (juce::String (path) + PresetLibrary::fileExtension);
+            const auto file = folder.getChildFile (juce::String (path) + presetFileExtension);
             REQUIRE (file.getParentDirectory().createDirectory());
             REQUIRE (processor.presetState().createXml()->writeTo (file));
         }
@@ -102,7 +105,7 @@ TEST_CASE ("The Preset browser's folders are Factory, User and each User subfold
 {
     Browser host;
     host.browser.open ({}, nullptr);
-    const auto factory = PresetLibrary::factoryPresets().size();
+    const auto factory = factoryPresets().size();
     CHECK (host.valueOf (host.button ("Factory")) == juce::String (factory));
     CHECK (host.valueOf (host.button ("User")) == "1");
     CHECK (host.valueOf (host.button ("Drums")) == "1");
@@ -326,7 +329,7 @@ TEST_CASE ("A click on a Preset in the browser loads it as one undo step")
     auto* list = findChild<juce::ListBox> (host.browser());
     REQUIRE (list != nullptr);
     list->getListBoxModel()->listBoxItemClicked (0, harness::mouseEvent (*list, {}, juce::ModifierKeys::leftButtonModifier));
-    CHECK (host.processor.loadedPresetName() == PresetLibrary::factoryPresets().front().name);
+    CHECK (host.processor.loadedPresetName() == factoryPresets().front().name);
     CHECK (history.undoSteps() == steps + 1);
     CHECK (host.browser().isVisible());
 }
@@ -349,7 +352,7 @@ TEST_CASE ("At the 960 x 600 minimum the Preset browser fits inside the window w
 TEST_CASE ("Preset browser snapshots: a folder, and a search", "[.screens]")
 {
     Editor host;
-    const auto factory = PresetLibrary::factoryPresets();
+    const auto factory = factoryPresets();
     REQUIRE (factory.size() > 1);
     REQUIRE (host.processor.loadPreset (factory[1].preset, factory[1].name));
     host.settle (300);
@@ -371,12 +374,12 @@ TEST_CASE ("Each A/B side's browser mark and Previous and Next Preset follow the
     eq1::PluginProcessor processor;
     const UserFolder user;
     const auto folder = user.folder;
-    const auto factory = PresetLibrary::factoryPresets();
+    const auto factory = factoryPresets();
     REQUIRE (factory.size() >= 2u);
     // User holds a Preset named as the first Factory one, and one listed after it.
     const auto x = factory.front().name;
     {
-        PresetLibrary library { folder };
+        auto library = presetLibrary (folder);
         REQUIRE (library.save (x, processor.presetState()).has_value());
         REQUIRE (library.save ("zzz", processor.presetState()).has_value());
     }

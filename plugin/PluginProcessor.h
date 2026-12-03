@@ -1,12 +1,11 @@
 #pragma once
 
-#include "ABCompare.h"
 #include "DisplayRange.h"
-#include "EditHistory.h"
 #include "Parameters.h"
-#include "UserSettings.h"
+#include "PresetIdentity.h"
 #include "eq1/Engine.h"
 #include "plugkit/ui/AnalyzerSettings.h"
+#include "plugkit/ui/Session.h"
 #include "plugkit/ui/UiScale.h"
 #include "staple/Tokens.h"
 
@@ -18,9 +17,12 @@
 
 namespace eq1
 {
+using plugkit::ui::ABCompare;
 using plugkit::ui::AnalyzerResolution;
 using plugkit::ui::AnalyzerSettings;
 using plugkit::ui::AnalyzerSpeed;
+using plugkit::ui::CompareSide;
+using plugkit::ui::EditHistory;
 namespace uiScale = plugkit::ui::uiScale;
 
 class PluginProcessor final : public juce::AudioProcessor
@@ -67,33 +69,36 @@ public:
     const parameters::SettingsReader& hostSettings() const { return reader; }
 
     // The undo history of the editor's edits. It outlives the editor, and restoring a session empties it.
-    EditHistory& editHistory() { return history; }
+    EditHistory& editHistory() { return session.editHistory(); }
 
     // A/B Compare: which side the host parameters hold, from any thread; selecting a side and copying
     // the side you're on to the other side, each one undo step, from the message thread only.
-    CompareSide compareSide() const { return compare.side(); }
-    void selectCompareSide (CompareSide side) { compare.select (side); }
-    void copyToOther() { compare.copyToOther(); }
+    CompareSide compareSide() const { return session.compareSide(); }
+    void selectCompareSide (CompareSide side) { session.selectCompareSide (side); }
+    void copyToOther() { session.copyToOther(); }
 
     // The settings a Preset holds, from the side you're on, in the saved state's format.
-    juce::ValueTree presetState();
+    juce::ValueTree presetState() { return session.presetState(); }
     // Puts a Preset's settings on the side you're on and makes it the side's Loaded Preset, named
     // name, as one undo step, bringing an older version of the format up to date first. Anything that
     // isn't a Preset changes nothing and returns false. folder is where the browser lists it, empty for
     // a Preset from elsewhere (ABCompare::loadedPresetFolder). Message thread only.
-    bool loadPreset (const juce::ValueTree& preset, const juce::String& name, const juce::String& folder = {});
+    bool loadPreset (const juce::ValueTree& preset, const juce::String& name, const juce::String& folder = {})
+    {
+        return session.loadPreset (preset, name, folder);
+    }
     // The side you're on was saved as a Preset (presetState()) named name, into folder: it becomes the
     // side's Loaded Preset, as one undo step. Message thread only.
     void presetSaved (const juce::ValueTree& preset, const juce::String& name, const juce::String& folder = {})
     {
-        compare.presetSaved (preset, name, folder);
+        session.presetSaved (preset, name, folder);
     }
     // The Loaded Preset of the side you're on, or an empty name for none, and whether the side is
     // Modified. Message thread only.
-    juce::String loadedPresetName() const { return compare.loadedPresetName(); }
+    juce::String loadedPresetName() const { return session.loadedPresetName(); }
     // The folder the side's Loaded Preset was last loaded or saved in, in memory only (ABCompare).
-    juce::String loadedPresetFolder() const { return compare.loadedPresetFolder(); }
-    bool isLoadedPresetModified() const { return compare.isModified(); }
+    juce::String loadedPresetFolder() const { return session.loadedPresetFolder(); }
+    bool isLoadedPresetModified() const { return session.isLoadedPresetModified(); }
 
     // The Display Range, +/- this many dB: 6, 12 or 30. Saved with the plugin, whether picked by hand
     // or zoomed out by fitDisplayRangeToHeardGains().
@@ -180,13 +185,13 @@ public:
 
     // The editor's window: its size in logical pixels (as at 100%) and its UI Scale in percent (one of
     // uiScale::percents). Saved with the session, not in Presets, not undoable. Message thread only.
-    juce::Point<int> editorSize() const { return { editorWidth.load(), editorHeight.load() }; }
-    void setEditorSize (juce::Point<int> logical);
+    juce::Point<int> editorSize() const { return session.editorSize(); }
+    void setEditorSize (juce::Point<int> logical) { session.setEditorSize (logical); }
     // An instance that has never had a UI Scale, new or from a session saved before it, takes the one
     // last picked in any instance here, and keeps it from then on.
-    int uiScalePercent();
+    int uiScalePercent() { return session.uiScalePercent(); }
     // The UI Scale picked by hand: this instance's, and the default for new ones.
-    void pickUiScale (int percent);
+    void pickUiScale (int percent) { session.pickUiScale (percent); }
 
     // The version of the saved state's format. setStateInformation() brings older states up to it one
     // version at a time, and loads what it knows of newer ones. 0 is the state from before it had a
@@ -199,17 +204,15 @@ public:
 private:
     juce::AudioProcessorValueTreeState parameters;
     parameters::SettingsReader reader { parameters }; // read on the audio thread too
-    EditHistory history { *this };
-    ABCompare compare { parameters, history };
+    // The undo history, A/B Compare, the window's size and UI Scale, and the save and restore order (plugkit's
+    // Session); the Display Range, the Output Meter and the Analyzer are eq1's view, which it adds.
+    Session session;
 
     Engine engine;
     // Kept out of the parameter state, which a host may save from another thread, and written into
     // a copy of it when saving.
     std::atomic<int> displayRange { 12 };
     std::atomic<bool> outputMeterShown { true };
-    std::atomic<int> editorWidth { staple::tokens::layout::windowWidth }, editorHeight { staple::tokens::layout::windowHeight };
-    std::atomic<int> uiScale { 0 }; // 0 until the instance has one
-    UserSettings userSettings;
     // The Heard Gains at the editor's last look, or as a session restored them: not saved, and kept
     // while the editor is closed.
     HeardGains seenGains;

@@ -7,7 +7,7 @@
 #include "EqDisplay.h"
 #include "FooterBar.h"
 #include "HeaderBar.h"
-#include "KeyboardControl.h"
+#include "plugkit/ui/KeyboardControl.h"
 #include "OutputMeter.h"
 #include "plugkit/ui/EditorTick.h"
 #include "plugkit/ui/staple/CachedLayer.h"
@@ -18,6 +18,7 @@
 
 namespace eq1
 {
+using plugkit::ui::KeyboardControl;
 using plugkit::ui::EditorTick;
 
 class PluginProcessor;

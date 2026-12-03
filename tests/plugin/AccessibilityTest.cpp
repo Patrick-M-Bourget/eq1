@@ -1,6 +1,6 @@
 #include "DetectionRangeBar.h"
 #include "EditorHarness.h"
-#include "PresetLibrary.h"
+#include "PresetIdentity.h"
 #include "plugkit/ui/staple/controls/Knob.h"
 #include "plugkit/ui/staple/controls/Popover.h"
 #include "plugkit/ui/staple/controls/TextChip.h"
@@ -167,7 +167,7 @@ TEST_CASE ("Every control in the editor has an accessible name in the glossary's
         host.closeCallOut();
     }
     // The Preset browser lists the subfolders of this machine's User folder too: not the editor's own names.
-    const eq1::PresetLibrary library;
+    const auto library = eq1::presetLibrary();
     for (const auto& folder : eq1::PresetLibrary::folders (library.listing(), library.userSubfolders()))
         if (folder.depth > 0)
             std::erase (names, folder.name);

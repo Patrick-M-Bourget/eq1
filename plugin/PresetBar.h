@@ -2,7 +2,7 @@
 
 #include "Accessibility.h"
 #include "PresetBrowser.h"
-#include "PresetLibrary.h"
+#include "PresetIdentity.h"
 #include "plugkit/ui/EditorTick.h"
 #include "plugkit/ui/staple/controls/IconButton.h"
 
@@ -57,7 +57,7 @@ class PresetBar final : public juce::Component, private EditorTick::Client
 {
 public:
     // Its User Presets kept in userFolder (PresetLibrary).
-    explicit PresetBar (PluginProcessor& processor, juce::File userFolder = PresetLibrary::defaultUserFolder());
+    explicit PresetBar (PluginProcessor& processor, juce::File userFolder = PresetLibrary::defaultUserFolder (productName));
 
     void resized() override;
 

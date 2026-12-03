@@ -1,6 +1,6 @@
 #pragma once
 
-#include "EditHistory.h"
+#include "plugkit/ui/EditHistory.h"
 #include "Parameters.h"
 #include "eq1/Settings.h"
 
@@ -12,6 +12,7 @@
 
 namespace eq1
 {
+using plugkit::ui::EditHistory;
 
 class PluginProcessor;
 

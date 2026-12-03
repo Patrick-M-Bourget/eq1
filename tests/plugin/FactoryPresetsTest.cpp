@@ -4,7 +4,7 @@
 
 #include "Parameters.h"
 #include "PluginProcessor.h"
-#include "PresetLibrary.h"
+#include "PresetIdentity.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
@@ -18,6 +18,8 @@
 
 using Catch::Matchers::WithinAbs;
 using eq1::PresetLibrary;
+using eq1::factoryPresets;
+using eq1::presetFileExtension;
 
 namespace
 {
@@ -32,7 +34,7 @@ juce::String named (const char* utf8) { return juce::String::fromUTF8 (utf8); }
 juce::StringArray factoryNames()
 {
     juce::StringArray names;
-    for (const auto& preset : PresetLibrary::factoryPresets())
+    for (const auto& preset : factoryPresets())
         names.add (preset.name);
     return names;
 }
@@ -272,7 +274,7 @@ juce::StringArray featuresUsed (const std::vector<FactoryPreset>& library)
 
 TEST_CASE ("Every Factory Preset passes the gate")
 {
-    const auto factory = PresetLibrary::factoryPresets();
+    const auto factory = factoryPresets();
     REQUIRE (factory.size() >= 3);
     CHECK (duplicateName (factory).isEmpty());
     for (const auto& preset : factory)
@@ -290,10 +292,10 @@ TEST_CASE ("Every Factory Preset passes the gate")
 TEST_CASE ("Every file in the Factory folder is bundled as a Factory Preset")
 {
     juce::StringArray files;
-    for (const auto& file : juce::File (juce::CharPointer_UTF8 (EQ1_FACTORY_PRESETS)).findChildFiles (juce::File::findFiles, false, "*" + PresetLibrary::fileExtension))
+    for (const auto& file : juce::File (juce::CharPointer_UTF8 (EQ1_FACTORY_PRESETS)).findChildFiles (juce::File::findFiles, false, "*" + presetFileExtension))
         files.add (file.getFileNameWithoutExtension());
     juce::StringArray bundled;
-    for (const auto& preset : PresetLibrary::factoryPresets())
+    for (const auto& preset : factoryPresets())
         bundled.add (preset.name);
     files.sort (false);
     bundled.sort (false);
@@ -335,7 +337,7 @@ TEST_CASE ("The Factory library has the Mix Bus, Master and Sends Presets")
 
 TEST_CASE ("The Factory library uses every Shape, Stereo Placement and dynamics feature")
 {
-    const auto used = featuresUsed (PresetLibrary::factoryPresets());
+    const auto used = featuresUsed (factoryPresets());
     juce::StringArray wanted { "Brickwall", "Left", "Right", "Mid", "Side", "dynamic cut", "dynamic boost", "Free", "External" };
     for (const auto& shape : eq1::parameters::shapeNames())
         if (shape != "All Pass") // optional (spec #1)
@@ -375,7 +377,7 @@ double duckUnderKickGainDb (const juce::AudioChannelSet& sidechain, bool kicking
     layout.outputBuses.add (juce::AudioChannelSet::stereo());
     REQUIRE (processor.setBusesLayout (layout));
     processor.prepareToPlay (sampleRate, blockSize);
-    const auto factory = PresetLibrary::factoryPresets();
+    const auto factory = factoryPresets();
     const auto found = std::find_if (factory.begin(), factory.end(), [] (const auto& preset) {
         return preset.name == named ("Bass \xe2\x80\x93 Duck Under Kick (Sidechain)");
     });

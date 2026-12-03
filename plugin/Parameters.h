@@ -65,17 +65,6 @@ const juce::StringArray& panModeNames();
 
 juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 
-// A parameter's new normalised value.
-struct NewValue
-{
-    juce::AudioProcessorParameter* parameter;
-    float value;
-};
-
-// Sets several parameters as one edit the host sees: every gesture begins before the first value
-// changes, and ends after the last.
-void setTogether (const std::vector<NewValue>& values);
-
 // Whether a switch parameter (a bool, or a choice of two) is on: from its raw value, readable from any
 // thread, or from the parameter itself, whose value is current while its listeners are told of a change.
 inline bool isOn (float value) { return value >= 0.5f; }
