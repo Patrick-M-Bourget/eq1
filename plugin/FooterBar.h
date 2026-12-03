@@ -1,10 +1,10 @@
 #pragma once
 
 #include "AnalyzerPopover.h"
-#include "EditorTick.h"
-#include "plugkit/ui/KeyboardSlider.h"
 #include "OutputPopover.h"
 #include "Parameters.h"
+#include "plugkit/ui/EditorTick.h"
+#include "plugkit/ui/KeyboardSlider.h"
 #include "plugkit/ui/staple/controls/IconButton.h"
 #include "plugkit/ui/staple/controls/TextChip.h"
 #include "plugkit/ui/staple/controls/Tween.h"
@@ -21,6 +21,7 @@
 
 namespace eq1
 {
+using plugkit::ui::EditorTick;
 
 using plugkit::ui::KeyboardSlider;
 

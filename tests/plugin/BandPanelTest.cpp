@@ -1,14 +1,14 @@
 #include "BandEditing.h"
 #include "BandPanel.h"
-#include "EditorHarness.h"
-#include "plugkit/ui/staple/controls/EdgeSelector.h"
-#include "plugkit/ui/staple/controls/IconButton.h"
-#include "plugkit/ui/staple/controls/KnobTooltip.h"
 #include "DetectionRangeBar.h"
 #include "DynamicRangeRing.h"
 #include "DynamicsSection.h"
-#include "LevelBallistics.h"
+#include "EditorHarness.h"
 #include "PluginProcessor.h"
+#include "plugkit/ui/LevelBallistics.h"
+#include "plugkit/ui/staple/controls/EdgeSelector.h"
+#include "plugkit/ui/staple/controls/IconButton.h"
+#include "plugkit/ui/staple/controls/KnobTooltip.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
@@ -16,6 +16,11 @@
 
 #include <functional>
 #include <memory>
+
+namespace eq1
+{
+using plugkit::ui::LevelBallistics;
+} // namespace eq1
 
 using Catch::Matchers::WithinAbs;
 using Catch::Matchers::WithinRel;

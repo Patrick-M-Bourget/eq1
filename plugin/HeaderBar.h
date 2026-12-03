@@ -1,17 +1,18 @@
 #pragma once
 
 #include "ABCompare.h"
-#include "EditorTick.h"
 #include "PresetBar.h"
-#include "staple/Wordmark.h"
+#include "plugkit/ui/EditorTick.h"
 #include "plugkit/ui/staple/controls/IconButton.h"
 #include "plugkit/ui/staple/controls/TextChip.h"
 #include "plugkit/ui/staple/controls/Tween.h"
+#include "staple/Wordmark.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
 namespace eq1
 {
+using plugkit::ui::EditorTick;
 
 class PluginProcessor;
 

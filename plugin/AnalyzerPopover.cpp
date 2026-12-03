@@ -1,7 +1,7 @@
 #include "AnalyzerPopover.h"
 
 #include "PluginProcessor.h"
-#include "ValueText.h"
+#include "plugkit/ui/ValueText.h"
 #include "plugkit/ui/staple/Fonts.h"
 #include "plugkit/ui/staple/Icons.h"
 #include "plugkit/ui/staple/Light.h"
@@ -13,6 +13,7 @@
 
 namespace eq1
 {
+namespace valueText = plugkit::ui::valueText;
 
 namespace
 {

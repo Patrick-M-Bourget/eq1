@@ -40,7 +40,6 @@ if(EQ1_BUILD_PLUGIN)
         plugin/ABCompareTest.cpp
         plugin/AccessibilityTest.cpp
         plugin/AnalyzerPopoverTest.cpp
-        plugin/AnalyzerSpectrumTest.cpp
         plugin/BandClipboardTest.cpp
         plugin/BandEditingTest.cpp
         plugin/BandMenuTest.cpp
@@ -74,7 +73,6 @@ if(EQ1_BUILD_PLUGIN)
         plugin/StateFuzzTest.cpp
         plugin/StateTest.cpp
         plugin/UiScaleTest.cpp
-        plugin/ValueTextTest.cpp
     )
     # plugkit-ui's headers, not its sources: they compile into eq1 alone (plugkit's README.md, "Linking plugkit-ui").
     target_include_directories(eq1_plugin_tests PRIVATE

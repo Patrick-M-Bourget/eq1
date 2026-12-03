@@ -4,12 +4,12 @@
 #include "BandPanel.h"
 #include "DetectionRangeBar.h"
 #include "DisplayRangeChip.h"
-#include "EditorTick.h"
 #include "EqDisplay.h"
 #include "FooterBar.h"
 #include "HeaderBar.h"
 #include "KeyboardControl.h"
 #include "OutputMeter.h"
+#include "plugkit/ui/EditorTick.h"
 #include "plugkit/ui/staple/CachedLayer.h"
 #include "plugkit/ui/staple/LookAndFeel.h"
 #include "plugkit/ui/staple/TooltipWindow.h"
@@ -18,6 +18,7 @@
 
 namespace eq1
 {
+using plugkit::ui::EditorTick;
 
 class PluginProcessor;
 

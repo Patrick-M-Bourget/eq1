@@ -1,14 +1,14 @@
 #pragma once
 
 #include "ABCompare.h"
-#include "AnalyzerSettings.h"
 #include "DisplayRange.h"
 #include "EditHistory.h"
 #include "Parameters.h"
-#include "UiScale.h"
 #include "UserSettings.h"
-#include "staple/Tokens.h"
 #include "eq1/Engine.h"
+#include "plugkit/ui/AnalyzerSettings.h"
+#include "plugkit/ui/UiScale.h"
+#include "staple/Tokens.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -18,6 +18,10 @@
 
 namespace eq1
 {
+using plugkit::ui::AnalyzerResolution;
+using plugkit::ui::AnalyzerSettings;
+using plugkit::ui::AnalyzerSpeed;
+namespace uiScale = plugkit::ui::uiScale;
 
 class PluginProcessor final : public juce::AudioProcessor
 {

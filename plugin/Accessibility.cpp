@@ -1,8 +1,13 @@
 #include "Accessibility.h"
 
-#include "ValueText.h"
+#include "plugkit/ui/ValueText.h"
 
 #include <limits>
+
+namespace eq1
+{
+namespace valueText = plugkit::ui::valueText;
+} // namespace eq1
 
 namespace eq1::accessibility
 {

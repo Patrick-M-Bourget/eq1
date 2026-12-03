@@ -1,9 +1,14 @@
 #include "HandlesLayer.h"
 
-#include "../ValueText.h"
+#include "../staple/Tokens.h"
+#include "plugkit/ui/ValueText.h"
 #include "plugkit/ui/staple/Fonts.h"
 #include "plugkit/ui/staple/Painting.h"
-#include "../staple/Tokens.h"
+
+namespace eq1
+{
+namespace valueText = plugkit::ui::valueText;
+} // namespace eq1
 
 namespace eq1::display
 {

@@ -1,9 +1,9 @@
 #pragma once
 
 #include "Accessibility.h"
-#include "EditorTick.h"
 #include "PresetBrowser.h"
 #include "PresetLibrary.h"
+#include "plugkit/ui/EditorTick.h"
 #include "plugkit/ui/staple/controls/IconButton.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -14,6 +14,7 @@
 
 namespace eq1
 {
+using plugkit::ui::EditorTick;
 
 class PluginProcessor;
 

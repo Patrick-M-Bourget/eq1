@@ -1,10 +1,11 @@
 #pragma once
 
-#include "EditorTick.h"
+#include "plugkit/ui/EditorTick.h"
 #include "plugkit/ui/staple/controls/TextChip.h"
 
 namespace eq1
 {
+using plugkit::ui::EditorTick;
 
 class PluginProcessor;
 

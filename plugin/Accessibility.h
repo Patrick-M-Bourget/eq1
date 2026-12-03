@@ -10,7 +10,7 @@
 namespace eq1::accessibility
 {
 
-// A parameter's value as a screen reader says it, as the editor writes it (ValueText.h): "1.00 kHz",
+// A parameter's value as a screen reader says it, as the editor writes it (plugkit/ui/ValueText.h): "1.00 kHz",
 // "+3.50 dB" and "−inf dB" (dB to the parameter's own decimals), "12 dB/oct", "100%", or the parameter's
 // text when it has no such unit ("0.707"). Words such as "Auto" stay words. The parameter's own text,
 // which hosts show, is unchanged.

@@ -1,9 +1,14 @@
 #include "EditorHarness.h"
-#include "EditorTick.h"
+#include "plugkit/ui/EditorTick.h"
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <thread>
+
+namespace eq1
+{
+using plugkit::ui::EditorTick;
+} // namespace eq1
 
 TEST_CASE ("An idle editor ticks at 10 Hz, and a parameter change wakes the tick to 60 Hz at once")
 {

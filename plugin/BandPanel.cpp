@@ -5,12 +5,12 @@
 #include "Parameters.h"
 #include "PluginProcessor.h"
 #include "ShapeIcon.h"
-#include "ShowMenu.h"
+#include "plugkit/ui/ShowMenu.h"
 #include "plugkit/ui/staple/Fonts.h"
 #include "plugkit/ui/staple/Painting.h"
-#include "staple/Tokens.h"
 #include "plugkit/ui/staple/controls/KnobTooltip.h"
 #include "plugkit/ui/staple/controls/Overlay.h"
+#include "staple/Tokens.h"
 
 #include <algorithm>
 #include <cmath>
@@ -19,6 +19,7 @@
 
 namespace eq1
 {
+using plugkit::ui::showMenu;
 
 namespace
 {

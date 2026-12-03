@@ -1,7 +1,7 @@
 #include "BandMenu.h"
 
 #include "BandClipboard.h"
-#include "ValueText.h"
+#include "plugkit/ui/ValueText.h"
 
 #include <algorithm>
 #include <array>
@@ -9,6 +9,7 @@
 
 namespace eq1
 {
+namespace valueText = plugkit::ui::valueText;
 
 namespace
 {

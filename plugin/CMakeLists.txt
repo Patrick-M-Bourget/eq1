@@ -62,11 +62,8 @@ target_sources(eq1 PRIVATE
     AnalyzerPopover.cpp
     FooterBar.cpp
     OutputMeter.cpp
-    EditorTick.cpp
     PluginEditor.cpp
-    AnalyzerSpectrum.cpp
     Accessibility.cpp
-    ValueText.cpp
     KeyboardControl.cpp
     UserSettings.cpp)
 

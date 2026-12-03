@@ -1,10 +1,15 @@
 #pragma once
 
-#include "../AnalyzerSettings.h"
 #include "DisplayGeometry.h"
+#include "plugkit/ui/AnalyzerSettings.h"
 #include "plugkit/ui/staple/CachedLayer.h"
 
 #include <vector>
+
+namespace eq1
+{
+using plugkit::ui::AnalyzerSettings;
+} // namespace eq1
 
 namespace eq1::display
 {

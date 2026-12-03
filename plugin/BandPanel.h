@@ -2,7 +2,7 @@
 
 #include "DynamicRangeRing.h"
 #include "DynamicsSection.h"
-#include "EditorTick.h"
+#include "plugkit/ui/EditorTick.h"
 #include "plugkit/ui/KeyboardSlider.h"
 #include "plugkit/ui/staple/controls/EdgeSelector.h"
 #include "plugkit/ui/staple/controls/IconButton.h"
@@ -22,6 +22,7 @@
 
 namespace eq1
 {
+using plugkit::ui::EditorTick;
 
 using plugkit::ui::KeyboardSlider;
 
@@ -157,7 +158,7 @@ public:
     // The Slope list (BandMenu.h's slopeMenu), then "Type a value…", which opens the tooltip's type-in.
     // Its items do nothing once the panel no longer shows that Band, or the Band is no longer in use.
     juce::PopupMenu list();
-    // The list, as a click, Space or Return opens it, drawn with the editor's look (ShowMenu.h).
+    // The list, as a click, Space or Return opens it, drawn with the editor's look (plugkit/ui/ShowMenu.h).
     void openList();
     // Closes the open list unchosen: what the panel does as it stops showing the list's Band.
     void closeList();

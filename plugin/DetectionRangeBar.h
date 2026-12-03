@@ -1,6 +1,6 @@
 #pragma once
 
-#include "EditorTick.h"
+#include "plugkit/ui/EditorTick.h"
 #include "plugkit/ui/KeyboardSlider.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -11,6 +11,7 @@
 
 namespace eq1
 {
+using plugkit::ui::EditorTick;
 
 using plugkit::ui::KeyboardSlider;
 

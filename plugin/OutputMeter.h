@@ -1,7 +1,8 @@
 #pragma once
 
-#include "EditorTick.h"
-#include "LevelBallistics.h"
+#include "eq1/Engine.h"
+#include "plugkit/ui/EditorTick.h"
+#include "plugkit/ui/LevelBallistics.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -10,6 +11,8 @@
 
 namespace eq1
 {
+using plugkit::ui::EditorTick;
+using plugkit::ui::LevelBallistics;
 
 class PluginProcessor;
 

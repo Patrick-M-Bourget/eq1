@@ -1,12 +1,12 @@
 #include "FooterBar.h"
 
 #include "Accessibility.h"
-#include "AssumedSampleRate.h"
 #include "Parameters.h"
 #include "PluginProcessor.h"
-#include "ShowMenu.h"
-#include "UiScale.h"
-#include "ValueText.h"
+#include "plugkit/ui/AssumedSampleRate.h"
+#include "plugkit/ui/ShowMenu.h"
+#include "plugkit/ui/UiScale.h"
+#include "plugkit/ui/ValueText.h"
 #include "plugkit/ui/staple/Fonts.h"
 #include "plugkit/ui/staple/Light.h"
 #include "plugkit/ui/staple/LookAndFeel.h"
@@ -19,6 +19,10 @@
 
 namespace eq1
 {
+using plugkit::ui::sampleRateOrAssumed;
+using plugkit::ui::showMenu;
+namespace uiScale = plugkit::ui::uiScale;
+namespace valueText = plugkit::ui::valueText;
 
 namespace
 {

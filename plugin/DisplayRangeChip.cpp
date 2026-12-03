@@ -1,10 +1,11 @@
 #include "DisplayRangeChip.h"
 
 #include "PluginProcessor.h"
-#include "ShowMenu.h"
+#include "plugkit/ui/ShowMenu.h"
 
 namespace eq1
 {
+using plugkit::ui::showMenu;
 
 namespace
 {

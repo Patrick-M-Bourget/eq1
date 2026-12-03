@@ -1,8 +1,8 @@
 #pragma once
 
-#include "EditorTick.h"
+#include "plugkit/ui/EditorTick.h"
 #include "plugkit/ui/KeyboardSlider.h"
-#include "LevelBallistics.h"
+#include "plugkit/ui/LevelBallistics.h"
 #include "plugkit/ui/staple/controls/IconButton.h"
 #include "plugkit/ui/staple/controls/Knob.h"
 
@@ -14,6 +14,8 @@
 
 namespace eq1
 {
+using plugkit::ui::EditorTick;
+using plugkit::ui::LevelBallistics;
 
 using plugkit::ui::KeyboardSlider;
 

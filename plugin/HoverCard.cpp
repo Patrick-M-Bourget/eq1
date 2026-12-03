@@ -5,19 +5,21 @@
 #include "Parameters.h"
 #include "PluginProcessor.h"
 #include "ShapeIcon.h"
-#include "ShowMenu.h"
-#include "ValueText.h"
+#include "plugkit/ui/ShowMenu.h"
+#include "plugkit/ui/ValueText.h"
 #include "plugkit/ui/staple/Fonts.h"
 #include "plugkit/ui/staple/Light.h"
 #include "plugkit/ui/staple/Painting.h"
-#include "staple/Tokens.h"
 #include "plugkit/ui/staple/controls/Knob.h"
 #include "plugkit/ui/staple/controls/TypeIn.h"
+#include "staple/Tokens.h"
 
 #include <algorithm>
 
 namespace eq1
 {
+using plugkit::ui::showMenu;
+namespace valueText = plugkit::ui::valueText;
 
 namespace
 {

@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../AnalyzerSettings.h"
-#include "../AnalyzerSpectrum.h"
-#include "../AssumedSampleRate.h"
 #include "../staple/Tokens.h"
+#include "plugkit/ui/AnalyzerSettings.h"
+#include "plugkit/ui/AnalyzerSpectrum.h"
+#include "plugkit/ui/AssumedSampleRate.h"
 
 #include "eq1/Settings.h"
 
@@ -12,6 +12,13 @@
 #include <array>
 #include <optional>
 #include <set>
+
+namespace eq1
+{
+using plugkit::ui::AnalyzerSettings;
+using plugkit::ui::AnalyzerSpectrum;
+using plugkit::ui::assumedSampleRate;
+} // namespace eq1
 
 namespace eq1::display
 {

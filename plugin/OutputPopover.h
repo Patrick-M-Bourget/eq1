@@ -1,6 +1,6 @@
 #pragma once
 
-#include "EditorTick.h"
+#include "plugkit/ui/EditorTick.h"
 #include "plugkit/ui/KeyboardSlider.h"
 #include "plugkit/ui/staple/Icons.h"
 #include "plugkit/ui/staple/controls/Knob.h"
@@ -15,6 +15,7 @@
 
 namespace eq1
 {
+using plugkit::ui::EditorTick;
 
 using plugkit::ui::KeyboardSlider;
 

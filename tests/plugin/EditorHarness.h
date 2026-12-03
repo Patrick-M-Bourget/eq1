@@ -1,9 +1,9 @@
 #pragma once
 
-#include "EditorTick.h"
 #include "EqDisplay.h"
-#include "display/DisplayGeometry.h"
 #include "PluginProcessor.h"
+#include "display/DisplayGeometry.h"
+#include "plugkit/ui/EditorTick.h"
 #include "plugkit/ui/staple/TipWatchdog.h"
 #include "plugkit/ui/staple/controls/Tween.h"
 
@@ -15,6 +15,11 @@
 #include <memory>
 #include <optional>
 #include <vector>
+
+namespace eq1
+{
+using plugkit::ui::EditorTick;
+} // namespace eq1
 
 namespace harness
 {

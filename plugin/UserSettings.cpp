@@ -1,9 +1,10 @@
 #include "UserSettings.h"
 
-#include "UiScale.h"
+#include "plugkit/ui/UiScale.h"
 
 namespace eq1
 {
+namespace uiScale = plugkit::ui::uiScale;
 
 namespace
 {

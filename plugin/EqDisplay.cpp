@@ -1,17 +1,17 @@
 #include "EqDisplay.h"
 
 #include "Accessibility.h"
-#include "AssumedSampleRate.h"
 #include "BandClipboard.h"
 #include "BandMenu.h"
 #include "Parameters.h"
 #include "PluginProcessor.h"
-#include "ShowMenu.h"
 #include "display/AnalyzerLayer.h"
 #include "display/CurvesLayer.h"
 #include "display/EdgeFadeLayer.h"
 #include "display/GridLayer.h"
 #include "display/HandlesLayer.h"
+#include "plugkit/ui/AssumedSampleRate.h"
+#include "plugkit/ui/ShowMenu.h"
 #include "plugkit/ui/staple/LookAndFeel.h"
 #include "plugkit/ui/staple/WindowBackground.h"
 #include "plugkit/ui/staple/controls/Overlay.h"
@@ -20,6 +20,9 @@
 
 namespace eq1
 {
+using plugkit::ui::assumedSampleRate;
+using plugkit::ui::sampleRateOrAssumed;
+using plugkit::ui::showMenu;
 
 namespace
 {
