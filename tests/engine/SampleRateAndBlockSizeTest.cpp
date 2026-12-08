@@ -42,7 +42,9 @@ Settings scene (bool dynamic, int meteredSlot)
 // Plays half a second of stereo noise, loud and quiet in turn every 100 ms, through the scene, in
 // the blocks blockAt(n) gives for the nth block, and returns the left output then the right. The
 // Sidechain plays noise too, loud and quiet every 70 ms, and the Detection Level is read after every block.
-std::vector<float> play (double sampleRate, bool dynamic, const std::function<int (int)>& blockAt, int meteredSlot = 22)
+// With insertZeroLength, a zero-length block is also processed before every block, as a host that
+// sends one would.
+std::vector<float> play (double sampleRate, bool dynamic, const std::function<int (int)>& blockAt, int meteredSlot = 22, bool insertZeroLength = false)
 {
     const auto length = static_cast<size_t> (0.5 * sampleRate);
     const auto burst = static_cast<size_t> (0.1 * sampleRate);
@@ -64,6 +66,11 @@ std::vector<float> play (double sampleRate, bool dynamic, const std::function<in
     engine.setSettings (scene (dynamic, meteredSlot));
     for (size_t start = 0, n = 0; start < length; ++n)
     {
+        if (insertZeroLength)
+        {
+            float* empty[] = { left.data(), right.data() };
+            engine.process ({ empty, 2, 0 });
+        }
         const auto count = std::min (static_cast<size_t> (blockAt (static_cast<int> (n))), length - start);
         float* main[] = { left.data() + start, right.data() + start };
         const float* sidechain[] = { sidechainLeft.data() + start, sidechainRight.data() + start };
@@ -141,6 +148,18 @@ TEST_CASE ("With Dynamic Bands, the output is the same sample for sample however
 
     CAPTURE (sampleRate, blocks.name, meteredSlot);
     REQUIRE (play (sampleRate, true, blocks.at, meteredSlot) == reference);
+}
+
+TEST_CASE ("A zero-length block leaves the output the same sample for sample as no zero-length block", "[sweep]")
+{
+    const double sampleRate = test::anySampleRate();
+    const bool dynamic = GENERATE (false, true);
+    const int meteredSlot = GENERATE (21, 22); // a Dynamic Band, or a Band metered only
+    const auto reference = play (sampleRate, dynamic, [] (int) { return 512; }, meteredSlot);
+    const auto withZeroLength = play (sampleRate, dynamic, [] (int) { return 512; }, meteredSlot, true);
+
+    CAPTURE (sampleRate, dynamic, meteredSlot);
+    REQUIRE (withZeroLength == reference);
 }
 
 TEST_CASE ("A Dynamic Band's Live Gain follows the same course in time at every sample rate", "[sweep]")
