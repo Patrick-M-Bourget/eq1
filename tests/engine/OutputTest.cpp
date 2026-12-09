@@ -457,6 +457,75 @@ TEST_CASE ("Auto Gain is estimated from the settings and doesn't follow dynamic 
         REQUIRE_THAT (on[i], WithinAbs (gain * off[i], 1.0e-5));
 }
 
+TEST_CASE ("Auto Gain glides to the new estimate after a settings change")
+{
+    const auto settingsA = test::bell (1000.0, 6.0, 1.0);
+    const auto settingsB = test::bell (1000.0, 12.0, 1.0);
+    const double eA = autoGainDb (settingsA, sampleRate);
+    const double eB = autoGainDb (settingsB, sampleRate);
+    REQUIRE (std::abs (eA - eB) > 1.0);
+    const double gA = std::pow (10.0, eA / 20.0);
+    const double gB = std::pow (10.0, eB / 20.0);
+
+    const auto play = [&] (bool autoGain)
+    {
+        auto settings = settingsA;
+        settings.autoGain = autoGain;
+        Engine engine;
+        constexpr int blockSize = 64;
+        engine.prepare (sampleRate, blockSize, 1);
+        engine.setSettings (settings);
+        auto changed = settingsB;
+        changed.autoGain = autoGain;
+        constexpr int changeBlock = 1.0 * sampleRate / blockSize;
+        std::vector<float> out, block (blockSize);
+        float* channels[] = { block.data() };
+        for (int blockIndex = 0; blockIndex < 2.0 * sampleRate / blockSize; ++blockIndex)
+        {
+            if (blockIndex == changeBlock)
+                engine.setSettings (changed);
+            for (int i = 0; i < blockSize; ++i)
+            {
+                const int n = blockIndex * blockSize + i;
+                block[i] = static_cast<float> (0.1 * std::sin (2.0 * std::numbers::pi * 1000.0 * n / sampleRate));
+            }
+            engine.process ({ channels, 1, blockSize });
+            out.insert (out.end(), block.begin(), block.end());
+        }
+        return out;
+    };
+
+    const auto off = play (false), on = play (true);
+    const int changeAt = static_cast<int> (1.0 * sampleRate);
+
+    // Before the change, the output follows the first estimate.
+    for (int i = static_cast<int> (0.2 * sampleRate); i < changeAt; ++i)
+        REQUIRE_THAT (on[i], WithinAbs (gA * off[i], 1.0e-5));
+    // The old estimate holds while the new one runs.
+    for (int i = changeAt; i < changeAt + 1024; ++i)
+        REQUIRE_THAT (on[i], WithinAbs (gA * off[i], 1.0e-5));
+    // And the output glides to the new one.
+    for (int i = changeAt + static_cast<int> (0.2 * sampleRate); i < static_cast<int> (on.size()); ++i)
+        REQUIRE_THAT (on[i], WithinAbs (gB * off[i], 1.0e-5));
+
+    // Glide, not a jump: where the output first leaves the old estimate, the new one is still
+    // some way off, so the 48 samples from there are nowhere near it.
+    int t0 = -1;
+    for (int i = changeAt; i < static_cast<int> (on.size()); ++i)
+    {
+        if (std::abs (on[i] - gA * off[i]) > 1.0e-4)
+        {
+            t0 = i;
+            break;
+        }
+    }
+    REQUIRE (t0 >= 0);
+    double worst = 0.0;
+    for (int i = t0; i < t0 + 48 && i < static_cast<int> (on.size()); ++i)
+        worst = std::max (worst, std::abs (on[i] - gB * off[i]));
+    CHECK (worst > 0.01);
+}
+
 TEST_CASE ("Global Bypass passes the input through, whatever the Bands and output controls")
 {
     const auto input = stereoNoise();
