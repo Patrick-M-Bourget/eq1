@@ -2,10 +2,10 @@
 #include "DetectionRangeBar.h"
 #include "EditorHarness.h"
 #include "FooterBar.h"
-#include "HeaderBar.h"
-#include "OutputMeter.h"
-#include "staple/LookAndFeel.h"
-#include "staple/controls/Popover.h"
+#include "plugkit/ui/HeaderBar.h"
+#include "plugkit/ui/OutputMeter.h"
+#include "plugkit/ui/staple/LookAndFeel.h"
+#include "plugkit/ui/staple/controls/Popover.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
@@ -14,7 +14,7 @@
 #include <algorithm>
 
 using Catch::Matchers::WithinAbs;
-using harness::OpenEditor;
+using harness::OpenEq1Editor;
 
 namespace
 {
@@ -24,7 +24,7 @@ const juce::KeyPress left (juce::KeyPress::leftKey), right (juce::KeyPress::righ
 
 // The editor with a dynamic Low Shelf in Band 1 on a Free Detection Range, selected, so the Band panel,
 // its dynamics section and the Detection Range bar show every control.
-struct EveryControl : OpenEditor
+struct EveryControl : OpenEq1Editor
 {
     EveryControl()
     {
@@ -76,7 +76,7 @@ struct EveryControl : OpenEditor
 
 namespace
 {
-void checkArrowSteps (OpenEditor& host, const std::vector<juce::Slider*>& sliders)
+void checkArrowSteps (OpenEq1Editor& host, const std::vector<juce::Slider*>& sliders)
 {
     for (auto* slider : sliders)
     {
@@ -260,7 +260,7 @@ void undoAndRedoEnabled (EveryControl& host)
 namespace
 {
 template <typename T>
-T& named (OpenEditor& host, const juce::String& name)
+T& named (OpenEq1Editor& host, const juce::String& name)
 {
     return *host.findAll<T> ([&name] (T& c) { return c.getName() == name || c.getTitle() == name; }).front();
 }
@@ -277,11 +277,11 @@ int groupOf (juce::Component& component)
             return 4;
         if (dynamic_cast<eq1::BandPanel*> (c) != nullptr || dynamic_cast<eq1::DetectionRangeBar*> (c) != nullptr)
             return 3;
-        if (dynamic_cast<eq1::EqDisplay*> (c) != nullptr || dynamic_cast<eq1::OutputMeter*> (c) != nullptr)
+        if (dynamic_cast<eq1::EqDisplay*> (c) != nullptr || dynamic_cast<plugkit::ui::OutputMeter*> (c) != nullptr)
             return 2;
         if (c->getName() == "Display Range")
             return 1;
-        if (dynamic_cast<eq1::HeaderBar*> (c) != nullptr)
+        if (dynamic_cast<plugkit::ui::HeaderBar*> (c) != nullptr)
             return 0;
     }
     return -1;
@@ -289,14 +289,14 @@ int groupOf (juce::Component& component)
 
 // What is wrong with Tab's order: a visible, enabled control (a button, slider or menu, the display, a
 // Band in use or the Output Meter) not reached exactly once, or a control reached out of its group's order.
-std::vector<juce::String> focusProblems (OpenEditor& host)
+std::vector<juce::String> focusProblems (OpenEq1Editor& host)
 {
     std::vector<juce::String> problems;
     const auto order = juce::KeyboardFocusTraverser().getAllComponents (host.editor.get());
     const auto interactive = host.findAll<juce::Component> ([] (juce::Component& c) {
         const bool control = dynamic_cast<juce::Button*> (&c) != nullptr || dynamic_cast<juce::Slider*> (&c) != nullptr
                              || dynamic_cast<juce::ComboBox*> (&c) != nullptr || dynamic_cast<eq1::EqDisplay*> (&c) != nullptr
-                             || dynamic_cast<eq1::OutputMeter*> (&c) != nullptr || c.getName().startsWith ("Band ");
+                             || dynamic_cast<plugkit::ui::OutputMeter*> (&c) != nullptr || c.getName().startsWith ("Band ");
         return control && c.isShowing() && c.isEnabled();
     });
     for (auto* control : interactive)
@@ -405,7 +405,7 @@ TEST_CASE ("The Analyzer popover takes focus to Pre as it opens from the keyboar
 namespace
 {
 // The element Tab reaches for a Band in use.
-juce::Component& bandElement (OpenEditor& host, int slot)
+juce::Component& bandElement (OpenEq1Editor& host, int slot)
 {
     const auto name = "Band " + juce::String (slot);
     return *host.findAll<juce::Component> ([&name] (juce::Component& c) { return c.getName() == name; }).front();
@@ -599,13 +599,13 @@ namespace
 const juce::KeyPress tab (juce::KeyPress::tabKey), space (juce::KeyPress::spaceKey), returnKey (juce::KeyPress::returnKey),
     escape (juce::KeyPress::escapeKey);
 
-staple::LookAndFeel& stapleOf (OpenEditor& host)
+staple::LookAndFeel& stapleOf (OpenEq1Editor& host)
 {
     return dynamic_cast<staple::LookAndFeel&> (host.editor->getLookAndFeel());
 }
 
 
-juce::Button& buttonWithText (OpenEditor& host, const juce::String& text)
+juce::Button& buttonWithText (OpenEq1Editor& host, const juce::String& text)
 {
     return *host.findAll<juce::Button> ([&text] (juce::Button& b) { return b.getButtonText() == text; }).front();
 }

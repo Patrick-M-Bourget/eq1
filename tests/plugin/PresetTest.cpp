@@ -1,6 +1,6 @@
 #include "EditorHarness.h"
 #include "PluginProcessor.h"
-#include "PresetLibrary.h"
+#include "PresetIdentity.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
@@ -372,9 +372,9 @@ TEST_CASE ("A Preset file with nan, inf and out-of-range values loads finite, in
     setSaved ("output_gain", "-1000");
     juce::TemporaryFile folder;
     REQUIRE (folder.getFile().createDirectory());
-    const auto file = folder.getFile().getChildFile ("Odd" + eq1::PresetLibrary::fileExtension);
+    const auto file = folder.getFile().getChildFile ("Odd" + eq1::presetFileExtension);
     REQUIRE (xml->writeTo (file));
-    const auto preset = eq1::PresetLibrary::read (file);
+    const auto preset = eq1::readPreset (file);
     REQUIRE (preset.isValid());
 
     Host host;

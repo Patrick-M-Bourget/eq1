@@ -6,13 +6,13 @@
 #include "Crossfade.h"
 #include "DetectionLevelTap.h"
 #include "Dynamics.h"
-#include "LatestValue.h"
-#include "NoSubnormals.h"
+#include "plugkit/LatestValue.h"
+#include "plugkit/NoSubnormals.h"
 #include "Output.h"
-#include "OutputLevelTap.h"
-#include "Placement.h"
-#include "RunGrid.h"
-#include "Smoother.h"
+#include "plugkit/OutputLevelTap.h"
+#include "plugkit/Placement.h"
+#include "plugkit/RunGrid.h"
+#include "plugkit/Smoother.h"
 #include "Solo.h"
 
 #include <algorithm>
@@ -24,6 +24,17 @@
 
 namespace eq1
 {
+
+using plugkit::LatestValue;
+using plugkit::NoSubnormals;
+using plugkit::OutputLevelTap;
+using plugkit::Smoother;
+using plugkit::encodeMid;
+using plugkit::encodeSide;
+using plugkit::glideTimeConstantSeconds;
+using plugkit::placedSample;
+using plugkit::routePlacement;
+using plugkit::runSamples;
 
 struct Engine::Impl
 {

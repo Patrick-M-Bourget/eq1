@@ -1,25 +1,42 @@
 #include "EqDisplay.h"
 
-#include "Accessibility.h"
-#include "AssumedSampleRate.h"
 #include "BandClipboard.h"
 #include "BandMenu.h"
 #include "Parameters.h"
 #include "PluginProcessor.h"
-#include "ShowMenu.h"
-#include "display/AnalyzerLayer.h"
+#include "plugkit/ui/display/AnalyzerLayer.h"
 #include "display/CurvesLayer.h"
-#include "display/EdgeFadeLayer.h"
-#include "display/GridLayer.h"
+#include "plugkit/ui/display/EdgeFadeLayer.h"
+#include "plugkit/ui/display/GridLayer.h"
 #include "display/HandlesLayer.h"
-#include "staple/LookAndFeel.h"
-#include "staple/WindowBackground.h"
-#include "staple/controls/Overlay.h"
+#include "plugkit/ui/Accessibility.h"
+#include "plugkit/ui/AssumedSampleRate.h"
+#include "plugkit/ui/ShowMenu.h"
+#include "plugkit/ui/staple/LookAndFeel.h"
+#include "plugkit/ui/staple/WindowBackground.h"
+#include "plugkit/ui/staple/controls/Overlay.h"
 
 #include <cmath>
 
+namespace eq1::display
+{
+using plugkit::ui::display::analyzerScaleLabels;
+using plugkit::ui::display::EdgeFadeOverlay;
+using plugkit::ui::display::EdgeFades;
+using plugkit::ui::display::edgeFadeOverlay;
+using plugkit::ui::display::gridLabels;
+using plugkit::ui::display::paintAnalyzer;
+using plugkit::ui::display::paintEdgeFades;
+using plugkit::ui::display::paintGrid;
+using plugkit::ui::display::spectrumYAt;
+} // namespace eq1::display
+
 namespace eq1
 {
+namespace accessibility = plugkit::ui::accessibility;
+using plugkit::ui::assumedSampleRate;
+using plugkit::ui::sampleRateOrAssumed;
+using plugkit::ui::showMenu;
 
 namespace
 {
@@ -535,7 +552,7 @@ float EqDisplay::xOf (double frequency) const { return geometry().xOf (frequency
 double EqDisplay::frequencyAt (float x) const { return geometry().frequencyAt (x); }
 float EqDisplay::yOf (double db) const { return geometry().yOf (db); }
 double EqDisplay::dbAt (float y) const { return geometry().dbAt (y); }
-juce::Point<float> EqDisplay::handleOf (const BandSettings& band) const { return geometry().handleOf (band); }
+juce::Point<float> EqDisplay::handleOf (const BandSettings& band) const { return display::handleOf (geometry(), band); }
 
 double EqDisplay::drawnGain (int slot, const BandSettings& band) const
 {
@@ -615,7 +632,9 @@ const display::EdgeFadeOverlay& EqDisplay::edgeFadeAt (float scale)
     if (edgeFadeFor != wanted)
     {
         edgeFadeFor = wanted;
-        edgeFade = display::edgeFadeOverlay (geometry(), scale, [&] (juce::Graphics& g) {
+        namespace layout = staple::tokens::layout;
+        const display::EdgeFades fades { .top = layout::fadeTop, .bottom = layout::fadeBottom, .left = layout::fadeLeft, .right = layout::fadeRight };
+        edgeFade = display::edgeFadeOverlay (geometry(), fades, scale, [&] (juce::Graphics& g) {
             g.addTransform (juce::AffineTransform::translation (-getPosition().toFloat()));
             staple::paintWindowBackground (g, windowBounds.toFloat());
         });

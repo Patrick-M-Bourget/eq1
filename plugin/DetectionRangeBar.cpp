@@ -4,16 +4,17 @@
 #include "BandPanel.h"
 #include "Parameters.h"
 #include "PluginProcessor.h"
-#include "ValueText.h"
 #include "display/DisplayGeometry.h"
-#include "staple/Fonts.h"
-#include "staple/Painting.h"
+#include "plugkit/ui/ValueText.h"
+#include "plugkit/ui/staple/Fonts.h"
+#include "plugkit/ui/staple/Painting.h"
 #include "staple/Tokens.h"
 
 #include <cmath>
 
 namespace eq1
 {
+namespace valueText = plugkit::ui::valueText;
 
 namespace
 {

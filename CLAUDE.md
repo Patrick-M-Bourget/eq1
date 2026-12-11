@@ -2,7 +2,7 @@
 
 Real-time EQ plugin (VST3/AU/AAX/CLAP) modeled on FabFilter Pro-Q 4, built with JUCE 9. Use the vocabulary in `GLOSSARY.md`; respect the decisions in `docs/adr/`.
 
-Checks: `scripts/check.sh` (its header lists them); run a few tests with `scripts/check.sh focus <regex>`.
+Checks run through plugkit's `scripts/check.sh` at the `PLUGKIT_TAG` that `plugkit.conf` pins, from eq1's root: eq1 has no copy. Once CMake has fetched plugkit it is `.deps/plugkit-src/scripts/check.sh` (its header lists the stages); a doc or comment naming `scripts/check.sh <stage>` means it. Run a few tests with its `focus <regex>` stage.
 
 Filter design (analog targets, decramping, test tolerances): `docs/dsp/filter-design.md`. Try a design in `tools/filter-lab/filterlab.py` before writing C++.
 
@@ -30,4 +30,4 @@ Building a ready-for-agent ticket: `docs/agents/builder.md`. Reviewing and mergi
 
 ### Worktrees
 
-The main checkout stays on `main`. Work on a branch in its own worktree, with its own `build/`: `git worktree add ../eq1-<ticket> -b <branch> origin/main`. A hook (`.claude/hooks/one-branch-per-worktree.sh`) blocks switching branches in the main checkout. An approved change that isn't applied at once, such as a retro's, goes on a branch or a draft PR, where other sessions can see it.
+The main checkout stays on `main`. Work on a branch in its own worktree, with its own `build/`: `git worktree add ../eq1-<ticket> -b <branch> origin/main`. A hook (plugkit's `.claude/hooks/one-branch-per-worktree.sh`, run from `.deps/plugkit-src` once CMake has fetched plugkit) blocks switching branches in the main checkout. An approved change that isn't applied at once, such as a retro's, goes on a branch or a draft PR, where other sessions can see it.

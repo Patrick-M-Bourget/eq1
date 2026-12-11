@@ -1,5 +1,5 @@
 #include "BandEditing.h"
-#include "EditHistory.h"
+#include "plugkit/ui/EditHistory.h"
 #include "Parameters.h"
 #include "PluginProcessor.h"
 

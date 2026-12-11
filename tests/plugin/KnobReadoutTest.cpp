@@ -4,10 +4,10 @@
 
 #include "DynamicRangeRing.h"
 #include "EditorHarness.h"
-#include "staple/TipWatchdog.h"
-#include "staple/controls/Knob.h"
-#include "staple/controls/KnobTooltip.h"
-#include "staple/controls/Overlay.h"
+#include "plugkit/ui/staple/TipWatchdog.h"
+#include "plugkit/ui/staple/controls/Knob.h"
+#include "plugkit/ui/staple/controls/KnobTooltip.h"
+#include "plugkit/ui/staple/controls/Overlay.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
@@ -23,7 +23,7 @@ namespace
 // it that the knob's Readout covers, and its Gain knob with the Dynamic Range ring. The panel has a Small Knob beside
 // its own, in the same body, without a label, and another at the foot of the layer the Readouts show on, whose Readout
 // sits above it: eq1's one Small Knob, the Slope, draws as a button.
-struct Hosted : harness::OpenEditor
+struct Hosted : harness::OpenEq1Editor
 {
     harness::HostWindow window { *editor };
     staple::Knob small { staple::tokens::knob::small, "Small" }, atFoot { staple::tokens::knob::small, "At Foot" };

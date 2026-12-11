@@ -1,4 +1,4 @@
-#include "AllocationGuard.h"
+#include "plugkit/test/AllocationGuard.h"
 #include "Measure.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -33,7 +33,7 @@ TEST_CASE ("Engine does not allocate while processing, taking new settings or be
     for (auto& band : settings.bands)
         band = { .inUse = true, .shape = Shape::Bell, .frequency = 1000.0, .gain = 6.0, .q = 1.0 };
 
-    test::AllocationGuard guard;
+    plugkit::test::AllocationGuard guard;
     for (int block = 0; block < 64; ++block)
     {
         // Glides, crossfades, Shape and Slope changes and slots coming in and out of use, all at once.
@@ -78,7 +78,7 @@ TEST_CASE ("Engine does not allocate with 24 Brickwall Bands")
     float* main[] = { left.data(), right.data() };
 
     Settings settings;
-    test::AllocationGuard guard;
+    plugkit::test::AllocationGuard guard;
     for (int block = 0; block < 64; ++block)
     {
         // Gliding Frequency and Q, and Brickwall switching on and off, on both Cuts.
@@ -107,7 +107,7 @@ TEST_CASE ("Engine does not allocate with 24 Dynamic Bands, one of them metered"
     const float* sidechainChannels[] = { sidechainLeft.data(), sidechainRight.data() };
 
     Settings settings;
-    test::AllocationGuard guard;
+    plugkit::test::AllocationGuard guard;
     for (int block = 0; block < 64; ++block)
     {
         // Loud and quiet in turn, so every Band moves; every dynamic Shape, Stereo Placement, Auto and

@@ -1,8 +1,8 @@
 #include "EditorHarness.h"
 #include "EqDisplay.h"
 #include "FooterBar.h"
-#include "OutputMeter.h"
 #include "PluginProcessor.h"
+#include "plugkit/ui/OutputMeter.h"
 #include "staple/Tokens.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -164,7 +164,7 @@ TEST_CASE ("During Global Bypass the Output Meter reads the input")
 
 TEST_CASE ("An Output Meter bar's peak rises at once and falls at 20 dB/s; its RMS is the RMS read")
 {
-    eq1::OutputMeterChannel channel;
+    plugkit::ui::OutputMeterChannel channel;
     channel.update ({ .peakDb = -6.0, .rmsDb = -9.0 }, 1.0 / 60.0);
     CHECK_THAT (channel.peakDb(), WithinAbs (-6.0, 1.0e-9));
     CHECK_THAT (channel.rmsDb(), WithinAbs (-9.0, 1.0e-9));
@@ -175,7 +175,7 @@ TEST_CASE ("An Output Meter bar's peak rises at once and falls at 20 dB/s; its R
 
 TEST_CASE ("An Output Meter bar's held-peak tick holds the highest peak for 1 s, then falls at 20 dB/s, never below the peak")
 {
-    eq1::OutputMeterChannel channel;
+    plugkit::ui::OutputMeterChannel channel;
     const auto quiet = eq1::OutputLevel {};
     channel.update ({ .peakDb = -3.0, .rmsDb = -6.0 }, 0.1);
     for (int frame = 0; frame < 9; ++frame)
@@ -198,9 +198,9 @@ TEST_CASE ("An Output Meter bar's held-peak tick holds the highest peak for 1 s,
 
 TEST_CASE ("The Output Meter repaints only while its levels move: not on silence, and at 60 Hz while a signal's peaks fall")
 {
-    harness::OpenEditor host;
+    harness::OpenEq1Editor host;
     harness::useLayout (host.processor, juce::AudioChannelSet::stereo());
-    auto* meter = harness::findChild<eq1::OutputMeter> (*host.editor);
+    auto* meter = harness::findChild<plugkit::ui::OutputMeter> (*host.editor);
     REQUIRE (meter != nullptr);
     REQUIRE (meter->isShowing());
     // Silent since it opened, the Analyzer off and the display's resting ghost faded in: at the floor,
@@ -225,13 +225,13 @@ TEST_CASE ("The Output Meter repaints only while its levels move: not on silence
 
 TEST_CASE ("The Output Meter's scale runs linearly in dB from -60 dBFS at the bottom to +6 dBFS at the top")
 {
-    CHECK_THAT (eq1::OutputMeter::position (-60.0), WithinAbs (0.0, 1.0e-9));
-    CHECK_THAT (eq1::OutputMeter::position (6.0), WithinAbs (1.0, 1.0e-9));
-    CHECK_THAT (eq1::OutputMeter::position (0.0), WithinAbs (60.0 / 66.0, 1.0e-9));
-    CHECK_THAT (eq1::OutputMeter::position (-27.0), WithinAbs (0.5, 1.0e-9));
-    CHECK_THAT (eq1::OutputMeter::position (-90.0), WithinAbs (0.0, 1.0e-9));
-    CHECK_THAT (eq1::OutputMeter::position (eq1::levelFloorDb), WithinAbs (0.0, 1.0e-9));
-    CHECK_THAT (eq1::OutputMeter::position (12.0), WithinAbs (1.0, 1.0e-9));
+    CHECK_THAT (plugkit::ui::OutputMeter::position (-60.0), WithinAbs (0.0, 1.0e-9));
+    CHECK_THAT (plugkit::ui::OutputMeter::position (6.0), WithinAbs (1.0, 1.0e-9));
+    CHECK_THAT (plugkit::ui::OutputMeter::position (0.0), WithinAbs (60.0 / 66.0, 1.0e-9));
+    CHECK_THAT (plugkit::ui::OutputMeter::position (-27.0), WithinAbs (0.5, 1.0e-9));
+    CHECK_THAT (plugkit::ui::OutputMeter::position (-90.0), WithinAbs (0.0, 1.0e-9));
+    CHECK_THAT (plugkit::ui::OutputMeter::position (eq1::levelFloorDb), WithinAbs (0.0, 1.0e-9));
+    CHECK_THAT (plugkit::ui::OutputMeter::position (12.0), WithinAbs (1.0, 1.0e-9));
 }
 
 TEST_CASE ("The output popover's Output Meter toggle hides the Output Meter, the EQ display taking its rail, and a reopened editor follows the choice")
@@ -244,8 +244,8 @@ TEST_CASE ("The output popover's Output Meter toggle hides the Output Meter, the
     editor->setSize (constrainer->getMinimumWidth(), constrainer->getMinimumHeight());
 
     auto* display = harness::findChild<eq1::EqDisplay> (*editor);
-    auto* meter = harness::findChild<eq1::OutputMeter> (*editor);
-    harness::findChild<eq1::OutputReadout> (*editor)->onClick();
+    auto* meter = harness::findChild<plugkit::ui::OutputMeter> (*editor);
+    harness::findChild<plugkit::ui::OutputReadout> (*editor)->onClick();
     auto* button = harness::findChild<juce::Button> (*editor, [] (juce::Button& b) { return b.getTitle() == "Output Meter"; });
     REQUIRE (display != nullptr);
     REQUIRE (meter != nullptr);
@@ -267,7 +267,7 @@ TEST_CASE ("The output popover's Output Meter toggle hides the Output Meter, the
 
     editor.reset (processor.createEditor());
     editor->setSize (constrainer->getMinimumWidth(), constrainer->getMinimumHeight());
-    CHECK_FALSE (harness::findChild<eq1::OutputMeter> (*editor)->isVisible());
+    CHECK_FALSE (harness::findChild<plugkit::ui::OutputMeter> (*editor)->isVisible());
     CHECK_FALSE (harness::findChild<juce::Button> (*editor, [] (juce::Button& b) { return b.getTitle() == "Output Meter"; })->getToggleState());
 }
 
@@ -275,7 +275,7 @@ namespace
 {
 
 // The Output Meter, height px tall in its 40 px rail, as it paints after reading the Output Level once.
-juce::Image paintMeter (eq1::OutputMeter& meter, int height)
+juce::Image paintMeter (plugkit::ui::OutputMeter& meter, int height)
 {
     meter.setBounds (0, 0, 40, height);
     return harness::paintImage (40, height, [&] (juce::Graphics& g) { meter.paintEntireComponent (g, false); });
@@ -306,7 +306,7 @@ bool near (juce::Colour actual, juce::Colour expected, int tolerance = 4)
 float yOf (double db, int height)
 {
     const float top = 22.0f, bottom = static_cast<float> (height - 12);
-    return bottom - static_cast<float> (eq1::OutputMeter::position (db)) * (bottom - top);
+    return bottom - static_cast<float> (plugkit::ui::OutputMeter::position (db)) * (bottom - top);
 }
 
 } // namespace
@@ -317,7 +317,7 @@ TEST_CASE ("The Output Meter's rail: a 6 x 4 Clip Light at the top and a 6 px ba
     eq1::PluginProcessor processor;
     const auto layout = GENERATE (juce::AudioChannelSet::mono(), juce::AudioChannelSet::stereo());
     harness::useLayout (processor, layout);
-    eq1::OutputMeter meter (processor);
+    plugkit::ui::OutputMeter meter (processor);
     const auto image = paintMeter (meter, 500);
 
     const std::vector<int> expected = layout.size() == 1 ? std::vector<int> { 17, 18, 19, 20, 21, 22 }
@@ -338,7 +338,7 @@ TEST_CASE ("The Output Meter's colours are fixed to the scale: -10 dBFS RMS draw
     harness::useLayout (processor, juce::AudioChannelSet::stereo());
     // A sine with RMS -10 dBFS (peak -7 dBFS).
     playSine (processor, static_cast<float> (std::sqrt (2.0) * std::pow (10.0, -0.5)));
-    eq1::OutputMeter meter (processor);
+    plugkit::ui::OutputMeter meter (processor);
     // -10 dBFS is 60 % of the way from meter2 at -16 dBFS to meter3 at -6 dBFS.
     const auto expected = staple::tokens::colour::meter2.interpolatedWith (staple::tokens::colour::meter3, 0.6f);
     for (const int height : { 300, 612 })
@@ -359,7 +359,7 @@ TEST_CASE ("A lit Clip Light draws in meterClip, and clicking either Clip Light 
     eq1::PluginProcessor processor;
     harness::useLayout (processor, juce::AudioChannelSet::stereo());
     playSine (processor, 2.0f, { 0 });
-    eq1::OutputMeter meter (processor);
+    plugkit::ui::OutputMeter meter (processor);
     auto image = paintMeter (meter, 500);
     CHECK (columnsIn (image, 12, staple::tokens::colour::meterClip) == std::vector<int> { 21, 22, 23, 24, 25, 26 });
     CHECK (columnsIn (image, 12, staple::tokens::colour::meterClipOff) == std::vector<int> { 12, 13, 14, 15, 16, 17 });
@@ -429,7 +429,7 @@ TEST_CASE ("An Output Meter opening after an over and then silence draws no peak
     harness::useLayout (processor, juce::AudioChannelSet::stereo());
     playSine (processor, 2.0f);
     playSine (processor, 0.0f); // longer than the 300 ms RMS window
-    eq1::OutputMeter meter (processor);
+    plugkit::ui::OutputMeter meter (processor);
     const auto image = paintMeter (meter, 500);
     const std::vector<int> bars { 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26 };
     CHECK (columnsIn (image, 300, staple::tokens::colour::meterTrack) == bars);

@@ -11,7 +11,7 @@ namespace
 const juce::KeyPress up (juce::KeyPress::upKey), down (juce::KeyPress::downKey), escape (juce::KeyPress::escapeKey),
     space (juce::KeyPress::spaceKey), returnKey (juce::KeyPress::returnKey);
 
-struct Analyzer : harness::OpenEditor
+struct Analyzer : harness::OpenEq1Editor
 {
     eq1::FooterBar& footer = *harness::findChild<eq1::FooterBar> (*editor);
     eq1::AnalyzerButton& button = *harness::findChild<eq1::AnalyzerButton> (*editor);

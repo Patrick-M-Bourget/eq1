@@ -2,18 +2,19 @@
 
 #include "Parameters.h"
 #include "PluginProcessor.h"
-#include "ValueText.h"
-#include "staple/Fonts.h"
-#include "staple/Light.h"
-#include "staple/Painting.h"
+#include "plugkit/ui/ValueText.h"
+#include "plugkit/ui/staple/Fonts.h"
+#include "plugkit/ui/staple/Light.h"
+#include "plugkit/ui/staple/Painting.h"
+#include "plugkit/ui/staple/controls/ParseValue.h"
 #include "staple/Tokens.h"
-#include "staple/controls/ParseValue.h"
 
 #include <cmath>
 #include <tuple>
 
 namespace eq1
 {
+namespace valueText = plugkit::ui::valueText;
 
 namespace
 {

@@ -1,12 +1,14 @@
 #pragma once
 
 #include "DisplayGeometry.h"
-#include "GridLayer.h"
+#include "plugkit/ui/display/GridLayer.h"
 
 #include <vector>
 
 namespace eq1::display
 {
+using plugkit::ui::display::Label;
+
 
 // The ghost Bell over empty space: where a double-click would add a Bell. Decorative, so it has no
 // accessible element.

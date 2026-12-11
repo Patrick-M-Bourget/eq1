@@ -1,8 +1,8 @@
 #include "BandPanel.h"
 #include "EditorHarness.h"
 #include "FooterBar.h"
-#include "HeaderBar.h"
-#include "OutputMeter.h"
+#include "plugkit/ui/HeaderBar.h"
+#include "plugkit/ui/OutputMeter.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
@@ -27,8 +27,8 @@ Areas areasOf (juce::AudioProcessorEditor& editor)
         REQUIRE (c != nullptr);
         return editor.getLocalArea (c->getParentComponent(), c->getBounds());
     };
-    auto* meter = findChild<eq1::OutputMeter> (editor);
-    return { in (findChild<eq1::HeaderBar> (editor)), in (findChild<eq1::EqDisplay> (editor)), in (meter),
+    auto* meter = findChild<plugkit::ui::OutputMeter> (editor);
+    return { in (findChild<plugkit::ui::HeaderBar> (editor)), in (findChild<eq1::EqDisplay> (editor)), in (meter),
              in (findChild<eq1::FooterBar> (editor)), meter->isVisible() };
 }
 
@@ -74,7 +74,7 @@ TEST_CASE ("The Band panel floats over the display's bottom, centred, 36 px abov
     std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
     auto* display = findChild<eq1::EqDisplay> (*editor);
     auto* panel = findChild<eq1::BandPanel> (*editor);
-    auto* scaleMenu = findChild<eq1::UiScaleMenu> (*editor);
+    auto* scaleMenu = findChild<plugkit::ui::UiScaleMenu> (*editor);
     REQUIRE (display != nullptr);
     REQUIRE (panel != nullptr);
     REQUIRE (scaleMenu != nullptr);

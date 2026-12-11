@@ -6,7 +6,7 @@
 #include <array>
 #include <string>
 
-using harness::OpenEditor;
+using harness::OpenEq1Editor;
 
 namespace
 {
@@ -18,7 +18,7 @@ struct Built
     bool operator== (const Built&) const = default;
 };
 
-Built built (const OpenEditor& host)
+Built built (const OpenEq1Editor& host)
 {
     Built b;
     for (int slot = 1; slot <= eq1::numBandSlots; ++slot)
@@ -29,7 +29,7 @@ Built built (const OpenEditor& host)
 }
 
 // Paints the display, as a window does on a frame: a test window never paints by itself.
-void paintFrame (OpenEditor& host)
+void paintFrame (OpenEq1Editor& host)
 {
     REQUIRE (host.display.createComponentSnapshot (host.display.getLocalBounds(), true, 1.0f).isValid());
 }
@@ -37,7 +37,7 @@ void paintFrame (OpenEditor& host)
 
 TEST_CASE ("An Analyzer frame with the Bands unchanged designs no Band curve, builds no sum and places no handle")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.addBand (1, 100.0f, 3.0f);
     host.addBand (2, 1000.0f, -4.0f);
     host.settle();
@@ -62,7 +62,7 @@ TEST_CASE ("An Analyzer frame with the Bands unchanged designs no Band curve, bu
 
 TEST_CASE ("Changing a Band's Gain designs its curve and the sum again on the next frame, and no other Band's")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.addBand (1, 100.0f, 3.0f);
     host.addBand (2, 1000.0f, -4.0f);
     host.settle();
@@ -83,7 +83,7 @@ TEST_CASE ("Changing a Band's Gain designs its curve and the sum again on the ne
 namespace
 {
 // The whole editor as a window would draw it at its size and UI Scale, at a display scale of 1.
-juce::Image editorFrame (OpenEditor& host)
+juce::Image editorFrame (OpenEq1Editor& host)
 {
     host.settle();
     return host.editor->createComponentSnapshot (host.editor->getLocalBounds(), true, 1.0f);
@@ -102,7 +102,7 @@ int differingPixels (const juce::Image& a, const juce::Image& b)
 }
 
 // An editor with two Bands, one selected, and the Analyzer off, so two of them draw alike.
-void prepare (OpenEditor& host)
+void prepare (OpenEq1Editor& host)
 {
     host.processor.setAnalyzerSettings ({ .showPreEq = false, .showPostEq = false });
     host.addBand (1, 100.0f, 3.0f);
@@ -117,7 +117,7 @@ TEST_CASE ("Resizing the editor, changing UI Scale or Display Range draws the ne
     // Each change of what the display's cached layers (its grid and labels, the handles' shadows, the
     // window's background) were drawn for: the next frame is drawn anew, not from the old layers.
     const auto change = GENERATE (as<std::string> {}, "size", "UI Scale", "Display Range");
-    const auto apply = [&] (OpenEditor& host) {
+    const auto apply = [&] (OpenEq1Editor& host) {
         if (change == "size")
             host.editor->setSize (1000, 640);
         else if (change == "UI Scale")
@@ -131,12 +131,12 @@ TEST_CASE ("Resizing the editor, changing UI Scale or Display Range draws the ne
     };
     INFO (change);
 
-    OpenEditor fresh;
+    OpenEq1Editor fresh;
     prepare (fresh);
     apply (fresh);
     const auto expected = editorFrame (fresh);
 
-    OpenEditor changed;
+    OpenEq1Editor changed;
     prepare (changed);
     const auto before = editorFrame (changed);
     apply (changed);

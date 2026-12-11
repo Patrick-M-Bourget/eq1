@@ -49,6 +49,34 @@ if(APPLE AND DEFINED FETCHCONTENT_BASE_DIR)
     endif()
 endif()
 
+# JUCE, the Plugin Shell's, is fetched before plugkit, so that plugkit-ui links eq1's pin (plugkit's README.md,
+# "Linking plugkit-ui"). An Engine-only build fetches no JUCE, and plugkit defines no plugkit::ui.
+if(EQ1_BUILD_PLUGIN)
+    FetchContent_Declare(JUCE
+        GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
+        GIT_TAG 9.0.3
+        GIT_SHALLOW TRUE
+        SYSTEM)
+    FetchContent_MakeAvailable(JUCE)
+endif()
+
+# plugkit, the library eq1 shares with comp1 (#231), at the one tag plugkit.conf pins (plugkit's ADR 0002). A
+# changed pin reconfigures.
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/plugkit.conf")
+file(STRINGS "${PROJECT_SOURCE_DIR}/plugkit.conf" eq1_plugkit_tag REGEX "^PLUGKIT_TAG=")
+string(REPLACE "PLUGKIT_TAG=" "" eq1_plugkit_tag "${eq1_plugkit_tag}")
+if(NOT eq1_plugkit_tag MATCHES "^(v[0-9]+\\.[0-9]+\\.[0-9]+|[0-9a-f]{40})$")
+    message(FATAL_ERROR "plugkit.conf pins plugkit to '${eq1_plugkit_tag}': PLUGKIT_TAG must be a release tag (vX.Y.Z) "
+        "or a full commit hash, never a branch (plugkit's ADR 0002)")
+endif()
+FetchContent_Declare(plugkit
+    GIT_REPOSITORY https://github.com/Patrick-M-Bourget/plugkit.git
+    GIT_TAG "${eq1_plugkit_tag}"
+    GIT_SHALLOW TRUE
+    SYSTEM
+    EXCLUDE_FROM_ALL)
+FetchContent_MakeAvailable(plugkit)
+
 add_subdirectory(engine)
 
 if(EQ1_BUILD_PLUGIN)

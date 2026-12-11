@@ -2,12 +2,13 @@
 
 #include "DynamicRangeRing.h"
 #include "DynamicsSection.h"
-#include "EditorTick.h"
-#include "KeyboardSlider.h"
-#include "staple/controls/EdgeSelector.h"
-#include "staple/controls/IconButton.h"
-#include "staple/controls/Knob.h"
-#include "staple/controls/Tween.h"
+#include "plugkit/ui/EditorTick.h"
+#include "plugkit/ui/KeyboardSlider.h"
+#include "plugkit/ui/staple/controls/EdgeSelector.h"
+#include "plugkit/ui/staple/controls/IconButton.h"
+#include "plugkit/ui/staple/controls/Knob.h"
+#include "plugkit/ui/staple/controls/Tween.h"
+#include "staple/Tokens.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -21,6 +22,9 @@
 
 namespace eq1
 {
+using plugkit::ui::EditorTick;
+
+using plugkit::ui::KeyboardSlider;
 
 class PluginProcessor;
 class BandEditing;
@@ -154,7 +158,7 @@ public:
     // The Slope list (BandMenu.h's slopeMenu), then "Type a value…", which opens the tooltip's type-in.
     // Its items do nothing once the panel no longer shows that Band, or the Band is no longer in use.
     juce::PopupMenu list();
-    // The list, as a click, Space or Return opens it, drawn with the editor's look (ShowMenu.h).
+    // The list, as a click, Space or Return opens it, drawn with the editor's look (plugkit/ui/ShowMenu.h).
     void openList();
     // Closes the open list unchosen: what the panel does as it stops showing the list's Band.
     void closeList();

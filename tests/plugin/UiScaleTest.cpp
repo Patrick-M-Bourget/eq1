@@ -1,7 +1,7 @@
 #include "EditorHarness.h"
 #include "FooterBar.h"
 #include "PluginProcessor.h"
-#include "UserSettings.h"
+#include "plugkit/ui/UserSettings.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
@@ -13,15 +13,15 @@
 namespace
 {
 
-eq1::UiScaleMenu& uiScaleMenu (juce::AudioProcessorEditor& editor)
+plugkit::ui::UiScaleMenu& uiScaleMenu (juce::AudioProcessorEditor& editor)
 {
-    auto* menu = harness::findChild<eq1::UiScaleMenu> (editor, [] (eq1::UiScaleMenu& c) { return c.getTitle() == "UI Scale"; });
+    auto* menu = harness::findChild<plugkit::ui::UiScaleMenu> (editor, [] (plugkit::ui::UiScaleMenu& c) { return c.getTitle() == "UI Scale"; });
     REQUIRE (menu != nullptr);
     return *menu;
 }
 
 // The UI Scale menu's items, in order, after its "UI Scale" title.
-std::vector<juce::String> uiScaleItems (eq1::UiScaleMenu& menu)
+std::vector<juce::String> uiScaleItems (plugkit::ui::UiScaleMenu& menu)
 {
     std::vector<juce::String> items;
     const auto popup = menu.menu();
@@ -226,11 +226,11 @@ TEST_CASE ("A user settings save that fails is reported, keeps this instance's U
         void logMessage (const juce::String& message) override { lines.add (message); }
     } log;
 
-    eq1::UserSettings settings (file);
+    plugkit::ui::UserSettings settings (eq1::productName, file);
     CHECK_FALSE (settings.setUiScalePercent (150));
     REQUIRE (log.lines.size() == 1);
     CHECK (log.lines[0].contains (file.getFullPathName()));
-    CHECK (eq1::UserSettings (file).uiScalePercent() == 100);
+    CHECK (plugkit::ui::UserSettings (eq1::productName, file).uiScalePercent() == 100);
 
     // The instance keeps the UI Scale it picked.
     eq1::PluginProcessor processor (file);
@@ -241,14 +241,14 @@ TEST_CASE ("A user settings save that fails is reported, keeps this instance's U
     // Writable now: the next pick saves.
     REQUIRE (blocking.getFile().deleteFile());
     CHECK (settings.setUiScalePercent (150));
-    CHECK (eq1::UserSettings (file).uiScalePercent() == 150);
+    CHECK (plugkit::ui::UserSettings (eq1::productName, file).uiScalePercent() == 150);
     CHECK (log.lines.size() == 2);
     file.getParentDirectory().deleteRecursively();
 }
 
 TEST_CASE ("The per-user settings file is in Application Support/eq1 on macOS and %APPDATA%/eq1 on Windows")
 {
-    const auto folder = eq1::UserSettings::defaultFile().getParentDirectory();
+    const auto folder = plugkit::ui::UserSettings::defaultFile (eq1::productName).getParentDirectory();
     CHECK (folder.getFileName() == "eq1");
 #if JUCE_MAC
     CHECK (folder.getParentDirectory() == juce::File ("~/Library/Application Support"));

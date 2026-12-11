@@ -1,11 +1,4 @@
 # The Plugin Shell: the JUCE layer around the DSP Engine.
-FetchContent_Declare(JUCE
-    GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
-    GIT_TAG 9.0.3
-    GIT_SHALLOW TRUE
-    SYSTEM)
-FetchContent_MakeAvailable(JUCE)
-
 # CLAP comes from clap-juce-extensions until JUCE ships native CLAP. Pinned to a main commit:
 # no release supports JUCE 9 yet (0.26.0 does not). The patch asks the host to rescan parameter
 # values after a state load (upstream PR free-audio/clap-juce-extensions#189); drop it once merged.
@@ -48,53 +41,18 @@ target_sources(eq1 PRIVATE
     DynamicRangeRing.cpp
     DynamicsSection.cpp
     EqDisplay.cpp
-    display/AnalyzerLayer.cpp
     display/CurvesLayer.cpp
     display/DisplayGeometry.cpp
-    display/EdgeFadeLayer.cpp
     display/GhostLayer.cpp
-    display/GridLayer.cpp
     display/HandlesLayer.cpp
     DisplayRange.cpp
     DisplayRangeChip.cpp
-    EditHistory.cpp
-    ABCompare.cpp
-    PresetSettings.cpp
     BandClipboard.cpp
-    PresetLibrary.cpp
-    PresetBar.cpp
-    PresetBrowser.cpp
     OutputPopover.cpp
-    HeaderBar.cpp
     AnalyzerPopover.cpp
     FooterBar.cpp
-    OutputMeter.cpp
-    EditorTick.cpp
     PluginEditor.cpp
-    AnalyzerSpectrum.cpp
-    staple/Accessibility.cpp
-    staple/Fonts.cpp
-    staple/Painting.cpp
-    staple/Icons.cpp
-    staple/LookAndFeel.cpp
-    staple/TipWatchdog.cpp
-    staple/TooltipWindow.cpp
-    staple/WindowBackground.cpp
-    Accessibility.cpp
-    ValueText.cpp
-    staple/controls/EdgeSelector.cpp
-    staple/controls/IconButton.cpp
-    staple/controls/Knob.cpp
-    staple/controls/KnobTooltip.cpp
-    staple/controls/Overlay.cpp
-    staple/controls/ParseValue.cpp
-    staple/controls/Popover.cpp
-    staple/controls/TextChip.cpp
-    staple/controls/Tween.cpp
-    staple/controls/TypeIn.cpp
-    KeyboardSlider.cpp
-    KeyboardControl.cpp
-    UserSettings.cpp)
+    PresetIdentity.cpp)
 
 # The Factory Presets, bundled into the plugin: every file in presets/factory, found again at each
 # build (CONFIGURE_DEPENDS), so adding or removing one needs no edit here.
@@ -104,19 +62,8 @@ juce_add_binary_data(eq1_factory_presets
     HEADER_NAME FactoryPresets.h
     SOURCES ${eq1_factory_preset_files})
 
-# Staple's one font, Manrope (SIL Open Font License 1.1, assets/fonts/OFL.txt), bundled so the editor
-# never falls back to a system font.
-juce_add_binary_data(eq1_staple_fonts
-    NAMESPACE StapleFonts
-    HEADER_NAME StapleFonts.h
-    SOURCES
-        ${PROJECT_SOURCE_DIR}/assets/fonts/manrope-regular.ttf
-        ${PROJECT_SOURCE_DIR}/assets/fonts/manrope-medium.ttf
-        ${PROJECT_SOURCE_DIR}/assets/fonts/manrope-semibold.ttf
-        ${PROJECT_SOURCE_DIR}/assets/fonts/manrope-bold.ttf)
-
 # eq1 reads and writes no audio file and loads no image file: Presets are XML, the icons are SVG
-# paths, the font is a TTF, and the only image written is the screens tests' PNG. Every codec JUCE
+# paths, the font is a TTF (plugkit-ui's), and the only image written is the screens tests' PNG. Every codec JUCE
 # would otherwise compile in is off; the PNG writer, libpng and zlib stay for the screens tests.
 target_compile_definitions(eq1 PUBLIC
     JUCE_WEB_BROWSER=0
@@ -133,7 +80,9 @@ target_link_libraries(eq1
     PRIVATE
         eq1::engine
         eq1_factory_presets
-        eq1_staple_fonts
+        # Staple, the UI kit, with its font, and the rest of the Plugin Shell eq1 shares with comp1 (#231): its
+        # sources compile here, with eq1's JUCE settings, and only here (plugkit's README.md, "Linking plugkit-ui").
+        plugkit::ui
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC

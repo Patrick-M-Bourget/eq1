@@ -10,13 +10,11 @@ include(Catch)
 
 # One source per line, sorted, so tickets adding tests in parallel merge cleanly.
 add_executable(eq1_engine_tests
-    engine/AllocationGuard.cpp
     engine/AnalysisTapTest.cpp
     engine/BandSlotTest.cpp
     engine/BellResponseTest.cpp
     engine/BellStabilityTest.cpp
     engine/ClickFreeTest.cpp
-    engine/Double2Test.cpp
     engine/DynamicsTest.cpp
     engine/FootprintTest.cpp
     engine/IdentitySectionsTest.cpp
@@ -30,11 +28,10 @@ add_executable(eq1_engine_tests
     engine/SampleRateAndBlockSizeTest.cpp
     engine/SettingsHandoffTest.cpp
     engine/ShapeResponseTest.cpp
-    engine/SmootherTest.cpp
     engine/SoloTest.cpp
     engine/StereoPlacementTest.cpp
 )
-target_link_libraries(eq1_engine_tests PRIVATE eq1::engine Catch2::Catch2WithMain)
+target_link_libraries(eq1_engine_tests PRIVATE eq1::engine plugkit::test_support Catch2::Catch2WithMain)
 catch_discover_tests(eq1_engine_tests ADD_TAGS_AS_LABELS)
 
 if(EQ1_BUILD_PLUGIN)
@@ -43,7 +40,6 @@ if(EQ1_BUILD_PLUGIN)
         plugin/ABCompareTest.cpp
         plugin/AccessibilityTest.cpp
         plugin/AnalyzerPopoverTest.cpp
-        plugin/AnalyzerSpectrumTest.cpp
         plugin/BandClipboardTest.cpp
         plugin/BandEditingTest.cpp
         plugin/BandMenuTest.cpp
@@ -77,16 +73,18 @@ if(EQ1_BUILD_PLUGIN)
         plugin/StateFuzzTest.cpp
         plugin/StateTest.cpp
         plugin/UiScaleTest.cpp
-        plugin/ValueTextTest.cpp
     )
+    # plugkit-ui's headers, not its sources: they compile into eq1 alone (plugkit's README.md, "Linking plugkit-ui").
     target_include_directories(eq1_plugin_tests PRIVATE
         ${PROJECT_SOURCE_DIR}/plugin
-        $<TARGET_PROPERTY:eq1,INCLUDE_DIRECTORIES>)
+        $<TARGET_PROPERTY:eq1,INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:plugkit-ui,INTERFACE_INCLUDE_DIRECTORIES>)
     target_compile_definitions(eq1_plugin_tests PRIVATE
         $<TARGET_PROPERTY:eq1,COMPILE_DEFINITIONS>
+        PLUGKIT_HARNESS_VAR_PREFIX="EQ1_"
         EQ1_TEST_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/plugin/fixtures"
         EQ1_FACTORY_PRESETS="${PROJECT_SOURCE_DIR}/presets/factory")
-    target_link_libraries(eq1_plugin_tests PRIVATE eq1 eq1::engine Catch2::Catch2WithMain)
+    target_link_libraries(eq1_plugin_tests PRIVATE eq1 eq1::engine plugkit::editor_harness Catch2::Catch2WithMain)
     # Tests tagged [clipboard] use the system clipboard, one per machine, so they never run at once.
     catch_discover_tests(eq1_plugin_tests TEST_SPEC "~[clipboard]")
     catch_discover_tests(eq1_plugin_tests TEST_SPEC "[clipboard]" PROPERTIES RESOURCE_LOCK system_clipboard)

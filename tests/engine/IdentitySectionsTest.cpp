@@ -1,4 +1,4 @@
-#include "../../engine/src/RunGrid.h"
+#include "plugkit/RunGrid.h"
 #include "Measure.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -8,6 +8,8 @@
 #include <cstdint>
 #include <numbers>
 #include <vector>
+
+using plugkit::runSamples;
 
 using namespace eq1;
 

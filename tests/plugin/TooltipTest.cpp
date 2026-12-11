@@ -2,11 +2,11 @@
 #include "BandPanel.h"
 #include "EditorHarness.h"
 #include "FooterBar.h"
-#include "HeaderBar.h"
-#include "OutputMeter.h"
-#include "PresetBar.h"
-#include "staple/controls/Knob.h"
-#include "staple/controls/KnobTooltip.h"
+#include "plugkit/ui/HeaderBar.h"
+#include "plugkit/ui/OutputMeter.h"
+#include "plugkit/ui/PresetBar.h"
+#include "plugkit/ui/staple/controls/Knob.h"
+#include "plugkit/ui/staple/controls/KnobTooltip.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -22,7 +22,7 @@ namespace
 {
 
 // The open editor, its Tooltips shown as JUCE shows them on a rest.
-struct Tooltips : harness::OpenEditor
+struct Tooltips : harness::OpenEq1Editor
 {
     juce::TooltipWindow& window = *harness::findChild<juce::TooltipWindow> (*editor);
 
@@ -149,9 +149,9 @@ TEST_CASE ("The Slope's Knob Readout sits below the Slope button, clear of the S
 TEST_CASE ("A header button's Tooltip sits centred below it, clear of the buttons beside it")
 {
     Tooltips host;
-    auto& header = *harness::findChild<eq1::HeaderBar> (*host.editor);
+    auto& header = *harness::findChild<plugkit::ui::HeaderBar> (*host.editor);
     auto& copy = *host.findAll<juce::Button> ([] (juce::Button& b) { return b.getName() == "Copy"; }).front();
-    for (auto* button : { static_cast<juce::Component*> (&host.showing<eq1::CompareButton> ("A/B Compare")), static_cast<juce::Component*> (&copy) })
+    for (auto* button : { static_cast<juce::Component*> (&host.showing<plugkit::ui::CompareButton> ("A/B Compare")), static_cast<juce::Component*> (&copy) })
     {
         CAPTURE (button->getTitle());
         const auto tip = host.tooltipOf (*button);
@@ -167,8 +167,8 @@ TEST_CASE ("The Preset name's Tooltip sits centred below the name, clear of the 
     Tooltips host;
     host.processor.loadPreset (host.processor.presetState(), "Vocal - Presence Lift");
     host.settle (300);
-    auto& bar = *harness::findChild<eq1::PresetBar> (*host.editor);
-    auto& name = host.showing<eq1::PresetNameButton>();
+    auto& bar = *harness::findChild<plugkit::ui::PresetBar> (*host.editor);
+    auto& name = host.showing<plugkit::ui::PresetNameButton>();
     const auto tip = host.tooltipOf (name);
     checkCentredBelow (tip, host.inEditor (name));
     for (const auto& neighbour : host.neighboursOf (name, bar))
@@ -180,7 +180,7 @@ TEST_CASE ("A footer control's Tooltip sits centred above it, inside the window"
     Tooltips host;
     auto& footer = *harness::findChild<eq1::FooterBar> (*host.editor);
     juce::Component* controls[] = { &host.showing ("Global Bypass"), &host.showing<eq1::AnalyzerButton>(), &host.showing<eq1::GainScaleReadout>(),
-                                    &host.showing<eq1::OutputReadout>(), &host.showing<eq1::UiScaleMenu>() };
+                                    &host.showing<plugkit::ui::OutputReadout>(), &host.showing<plugkit::ui::UiScaleMenu>() };
     for (auto* control : controls)
     {
         CAPTURE (control->getTitle());
@@ -208,7 +208,7 @@ TEST_CASE ("A Tooltip in the Analyzer or output popover sits centred below its t
     }
     SECTION ("the output popover")
     {
-        host.showing<eq1::OutputReadout>().onClick();
+        host.showing<plugkit::ui::OutputReadout>().onClick();
         host.settleAnimations (300);
         auto& phaseInvert = host.showing ("Phase Invert");
         checkCentredBelow (host.tooltipOf (phaseInvert), host.inEditor (phaseInvert));
@@ -218,7 +218,7 @@ TEST_CASE ("A Tooltip in the Analyzer or output popover sits centred below its t
 TEST_CASE ("The Output Meter's Tooltip sits left of the meter, centred on the pointer's height")
 {
     Tooltips host;
-    auto& meter = host.showing<eq1::OutputMeter>();
+    auto& meter = host.showing<plugkit::ui::OutputMeter>();
     const auto at = juce::Point<int> (meter.getWidth() / 2, meter.getHeight() / 3);
     const auto tip = host.tooltipOf (meter, at);
     const auto pointer = host.editor->getLocalPoint (&meter, at);
@@ -230,10 +230,10 @@ TEST_CASE ("The Output Meter's Tooltip sits left of the meter, centred on the po
 TEST_CASE ("At 150% UI Scale a header button's Tooltip still sits centred below it")
 {
     Tooltips host;
-    host.showing<eq1::UiScaleMenu>().pick (150);
+    host.showing<plugkit::ui::UiScaleMenu>().pick (150);
     host.settle();
     REQUIRE (host.editor->getWidth() == 1800);
-    auto& compare = host.showing<eq1::CompareButton> ("A/B Compare");
+    auto& compare = host.showing<plugkit::ui::CompareButton> ("A/B Compare");
     const auto tip = host.tooltipOf (compare);
     const auto at = host.inEditor (compare);
     CHECK (tip.getY() >= at.getBottom());

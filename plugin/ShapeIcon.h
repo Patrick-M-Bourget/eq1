@@ -1,7 +1,7 @@
 #pragma once
 
 #include "eq1/Settings.h"
-#include "staple/Icons.h"
+#include "plugkit/ui/staple/Icons.h"
 
 namespace eq1
 {

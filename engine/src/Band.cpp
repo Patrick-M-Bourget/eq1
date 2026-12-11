@@ -1,7 +1,7 @@
 #include "Band.h"
 
 #include "Crossfade.h"
-#include "Placement.h"
+#include "plugkit/Placement.h"
 
 #include <algorithm>
 #include <cmath>
@@ -11,6 +11,24 @@
 
 namespace eq1
 {
+
+using plugkit::BiquadCoefficients;
+using plugkit::Double2;
+using plugkit::biquadStep;
+using plugkit::decodeLeft;
+using plugkit::decodeRight;
+using plugkit::designShape;
+using plugkit::encodeMid;
+using plugkit::encodeSide;
+using plugkit::fill2;
+using plugkit::glideTimeConstantSeconds;
+using plugkit::isIdentity;
+using plugkit::lane0;
+using plugkit::lane1;
+using plugkit::make2;
+using plugkit::routePlacement;
+using plugkit::runSamples;
+using plugkit::structureOf;
 
 void Band::Chain::clear()
 {
@@ -208,7 +226,7 @@ void Band::prepare (double newSampleRate, int numChannels)
 void Band::setSettings (const BandSettings& settings, bool snap)
 {
     const double audible = settings.inUse && ! settings.bypass ? 1.0 : 0.0;
-    const Setup setup { structureOf (settings), settings.placement };
+    const Setup setup { structureOf (bandShape (settings)), settings.placement };
 
     // A silent Band has nothing to glide or crossfade from: it takes its new settings at once and fades in.
     if (snap || isSilent())

@@ -2,7 +2,7 @@
 
 #include "Parameters.h"
 #include "PluginProcessor.h"
-#include "staple/LookAndFeel.h"
+#include "plugkit/ui/staple/LookAndFeel.h"
 #include "staple/Tokens.h"
 
 #include <cmath>

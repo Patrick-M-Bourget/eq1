@@ -1,18 +1,18 @@
 #pragma once
 
-#include "AnalyzerSettings.h"
 #include "BandEditing.h"
-#include "EditorTick.h"
 #include "HoverCard.h"
 #include "Parameters.h"
-#include "AnalyzerSpectrum.h"
 #include "display/CurvesLayer.h"
 #include "display/DisplayFrame.h"
 #include "display/DisplayGeometry.h"
-#include "display/EdgeFadeLayer.h"
+#include "plugkit/ui/display/EdgeFadeLayer.h"
 #include "display/GhostLayer.h"
-#include "display/GridLayer.h"
-#include "staple/Painting.h"
+#include "plugkit/ui/display/GridLayer.h"
+#include "plugkit/ui/AnalyzerSettings.h"
+#include "plugkit/ui/AnalyzerSpectrum.h"
+#include "plugkit/ui/EditorTick.h"
+#include "plugkit/ui/staple/Painting.h"
 #include "staple/Tokens.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -23,8 +23,17 @@
 #include <set>
 #include <vector>
 
+namespace eq1::display
+{
+using plugkit::ui::display::CachedLabels;
+using plugkit::ui::display::EdgeFadeOverlay;
+} // namespace eq1::display
+
 namespace eq1
 {
+using plugkit::ui::AnalyzerSettings;
+using plugkit::ui::AnalyzerSpectrum;
+using plugkit::ui::EditorTick;
 
 class PluginProcessor;
 enum class AnalysisTap;

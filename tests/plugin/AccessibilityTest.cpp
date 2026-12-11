@@ -1,9 +1,9 @@
 #include "DetectionRangeBar.h"
 #include "EditorHarness.h"
-#include "PresetLibrary.h"
-#include "staple/controls/Knob.h"
-#include "staple/controls/Popover.h"
-#include "staple/controls/TextChip.h"
+#include "PresetIdentity.h"
+#include "plugkit/ui/staple/controls/Knob.h"
+#include "plugkit/ui/staple/controls/Popover.h"
+#include "plugkit/ui/staple/controls/TextChip.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
@@ -11,7 +11,7 @@
 #include <algorithm>
 #include <vector>
 
-using harness::OpenEditor;
+using harness::OpenEq1Editor;
 
 namespace
 {
@@ -37,7 +37,7 @@ bool isInteractive (juce::Component& c, juce::AccessibilityRole role)
            || role == Role::editableText || isBandHandle (c);
 }
 
-struct Editor : OpenEditor
+struct Editor : OpenEq1Editor
 {
     // Every element showing, at any depth, that a screen reader is told about.
     std::vector<Element> elements()
@@ -167,7 +167,7 @@ TEST_CASE ("Every control in the editor has an accessible name in the glossary's
         host.closeCallOut();
     }
     // The Preset browser lists the subfolders of this machine's User folder too: not the editor's own names.
-    const eq1::PresetLibrary library;
+    const auto library = eq1::presetLibrary();
     for (const auto& folder : eq1::PresetLibrary::folders (library.listing(), library.userSubfolders()))
         if (folder.depth > 0)
             std::erase (names, folder.name);

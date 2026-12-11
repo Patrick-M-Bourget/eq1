@@ -1,13 +1,18 @@
 #include "EditorHarness.h"
-#include "EditorTick.h"
+#include "plugkit/ui/EditorTick.h"
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <thread>
 
+namespace eq1
+{
+using plugkit::ui::EditorTick;
+} // namespace eq1
+
 TEST_CASE ("An idle editor ticks at 10 Hz, and a parameter change wakes the tick to 60 Hz at once")
 {
-    harness::OpenEditor host;
+    harness::OpenEq1Editor host;
     auto& tick = host.editorTick();
     // Analyzer off (it shows Pre and Post until asked otherwise), silence, nothing animating: idle, once
     // what the editor opened with has settled.
@@ -27,7 +32,7 @@ TEST_CASE ("An idle editor ticks at 10 Hz, and a parameter change wakes the tick
 
 TEST_CASE ("The Analyzer keeps the tick at 60 Hz while it shows, and lets it idle once off")
 {
-    harness::OpenEditor host;
+    harness::OpenEq1Editor host;
     auto& tick = host.editorTick();
     host.settle (100);
     CHECK (tick.rateHz() == eq1::EditorTick::activeHz);
@@ -37,7 +42,7 @@ TEST_CASE ("The Analyzer keeps the tick at 60 Hz while it shows, and lets it idl
 
 TEST_CASE ("Host Automation from another thread wakes the tick on its next callback, with no message posted")
 {
-    harness::OpenEditor host;
+    harness::OpenEq1Editor host;
     auto& tick = host.editorTick();
     host.processor.setAnalyzerSettings ({ .showPreEq = false, .showPostEq = false });
     REQUIRE (host.settleUntil ([&] { return tick.rateHz() == eq1::EditorTick::idleHz; }));
@@ -45,14 +50,14 @@ TEST_CASE ("Host Automation from another thread wakes the tick on its next callb
     // A Client that notes the change on the tick that first shows it, and the rate of the tick after.
     struct Probe final : juce::Component, eq1::EditorTick::Client
     {
-        explicit Probe (harness::OpenEditor& h) : Client (static_cast<juce::Component&> (*this)), host (h) {}
+        explicit Probe (harness::OpenEq1Editor& h) : Client (static_cast<juce::Component&> (*this)), host (h) {}
         void tick (double) override
         {
             if (saw && rateAfter == 0)
                 rateAfter = host.editorTick().rateHz();
             saw = saw || host.value ("gain_scale") == 50.0f;
         }
-        harness::OpenEditor& host;
+        harness::OpenEq1Editor& host;
         bool saw = false;
         int rateAfter = 0;
     } probe { host };

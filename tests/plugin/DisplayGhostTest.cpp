@@ -42,7 +42,7 @@ TEST_CASE ("With no Bands the ghost rests at 1 kHz at half the Display Range")
 TEST_CASE ("Frequency labels within 46 px of the ghost's readout fade to 12 %")
 {
     const DisplayGeometry geometry { .width = 1134, .height = 612, .rangeDb = 12 };
-    const auto labels = eq1::display::gridLabels (geometry);
+    const auto labels = plugkit::ui::display::gridLabels (geometry);
     const auto ghost = eq1::display::ghostBell (geometry, { geometry.xOf (1100.0), 100.0f });
     const auto faded = eq1::display::fadedForGhost (labels, geometry, ghost);
     REQUIRE (faded.size() == labels.size());

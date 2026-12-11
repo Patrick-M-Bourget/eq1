@@ -1,7 +1,7 @@
 #include "EditorHarness.h"
 #include "PluginProcessor.h"
-#include "PresetLibrary.h"
-#include "PresetSettings.h"
+#include "PresetIdentity.h"
+#include "plugkit/ui/PresetSettings.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
@@ -268,7 +268,7 @@ TEST_CASE ("Save and reload keep each side's Loaded Preset and Modified state, e
     juce::ScopedJuceInitialiser_GUI juce;
     juce::TemporaryFile folder;
     REQUIRE (folder.getFile().createDirectory());
-    const eq1::PresetLibrary library (folder.getFile());
+    const auto library = eq1::presetLibrary (folder.getFile());
     const auto savePreset = [&] (const juce::String& name, const std::initializer_list<std::pair<const char*, float>> values) {
         eq1::PluginProcessor maker;
         for (const auto& [id, v] : values)
@@ -281,10 +281,10 @@ TEST_CASE ("Save and reload keep each side's Loaded Preset and Modified state, e
     const auto kick = savePreset ("Kick", { { "band1_in_use", 1.0f }, { "band1_gain", 4.0f }, { "output_pan", -13.0f } });
 
     eq1::PluginProcessor saved;
-    saved.loadPreset (eq1::PresetLibrary::read (vocal), "Vocal");
+    saved.loadPreset (eq1::readPreset (vocal), "Vocal");
     set (saved, "band2_gain", 3.0f);
     saved.selectCompareSide (eq1::CompareSide::B);
-    saved.loadPreset (eq1::PresetLibrary::read (kick), "Kick");
+    saved.loadPreset (eq1::readPreset (kick), "Kick");
     const auto xml = harness::savedXml (saved);
     REQUIRE (xml != nullptr);
     folder.getFile().deleteRecursively();
@@ -427,7 +427,7 @@ TEST_CASE ("A state with nan, inf and out-of-range values restores to finite, in
 
 TEST_CASE ("A restored number is itself within its range, the nearer end outside it, and the default when it isn't a finite number")
 {
-    using eq1::restoredNumber;
+    using plugkit::ui::restoredNumber;
     CHECK (restoredNumber (juce::var (2.5), 1.0, 0.0, 6.0) == 2.5);
     CHECK (restoredNumber (juce::var (0.0), 1.0, 0.0, 6.0) == 0.0);
     CHECK (restoredNumber (juce::var (6.0), 1.0, 0.0, 6.0) == 6.0);

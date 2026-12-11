@@ -1,7 +1,7 @@
 #pragma once
 
-#include "ShapeDesign.h"
-#include "SquaredMagnitude.h"
+#include "plugkit/ShapeDesign.h"
+#include "plugkit/SquaredMagnitude.h"
 #include "eq1/Settings.h"
 
 #include <array>
@@ -9,11 +9,14 @@
 namespace eq1
 {
 
+using plugkit::SquaredMagnitude;
+using plugkit::maxSections;
+
 // Auto Gain's estimate (eq1/Response.h, autoGainDb), worked out a few points at a time so the audio
 // thread can spread it over several blocks. Pink noise has equal power in every octave, so its
 // average power through the curve is the mean of the curve's power gain at frequencies spaced
 // evenly in log frequency from 20 Hz to 20 kHz. Each section's power gain is read in real
-// arithmetic (SquaredMagnitude.h): no complex division, pow or polar per point.
+// arithmetic (plugkit/SquaredMagnitude.h): no complex division, pow or polar per point.
 class AutoGainEstimate
 {
 public:

@@ -16,7 +16,7 @@
 // audio as paint-display (harness::writeSnapshot).
 TEST_CASE ("Paint time: the editor at 1200 x 760 and 2x with 24 Dynamic Bells, every spectrum and the Output Meter", "[.paint]")
 {
-    harness::OpenEditor host;
+    harness::OpenEq1Editor host;
     host.editor->setSize (1200, 760);
     auto& processor = host.processor;
     harness::useLayout (processor, juce::AudioChannelSet::stereo(), juce::AudioChannelSet::stereo()); // with a stereo Sidechain
@@ -87,7 +87,7 @@ TEST_CASE ("Paint time: the editor at 1200 x 760 and 2x with 24 Dynamic Bells, e
 // tick's own work). Hidden like the paint time, and run with it.
 TEST_CASE ("Idle frame, Analyzer on: the display at 2x with 24 Bells, one selected, nothing changing", "[.paint]")
 {
-    harness::OpenEditor host;
+    harness::OpenEq1Editor host;
     host.editor->setSize (1200, 760);
     harness::useLayout (host.processor, juce::AudioChannelSet::stereo());
     for (int slot = 1; slot <= 24; ++slot)
@@ -126,7 +126,7 @@ TEST_CASE ("Idle frame, Analyzer on: the display at 2x with 24 Bells, one select
 // screenshot (harness::writeSnapshot).
 TEST_CASE ("Screenshot: the editor with a few Bands, the Analyzer and a selected Dynamic Band", "[.screens]")
 {
-    harness::OpenEditor host;
+    harness::OpenEq1Editor host;
     host.editor->setSize (1200, 760);
     auto& processor = host.processor;
     constexpr double sampleRate = 48000.0;

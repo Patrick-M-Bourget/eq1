@@ -1,7 +1,7 @@
 #include "EditorHarness.h"
 #include "display/CurvesLayer.h"
-#include "display/EdgeFadeLayer.h"
-#include "display/GridLayer.h"
+#include "plugkit/ui/display/EdgeFadeLayer.h"
+#include "plugkit/ui/display/GridLayer.h"
 #include "staple/Tokens.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -11,11 +11,27 @@
 #include <algorithm>
 #include <vector>
 
+namespace eq1::display
+{
+using plugkit::ui::display::analyzerScaleLabels;
+using plugkit::ui::display::edgeFadeOverlay;
+using plugkit::ui::display::gridLabels;
+using plugkit::ui::display::gridLines;
+using plugkit::ui::display::Label;
+using plugkit::ui::display::paintEdgeFades;
+} // namespace eq1::display
+
 using Catch::Matchers::WithinAbs;
 using eq1::display::DisplayGeometry;
 
 namespace
 {
+
+// eq1's display's fades (layout::fade*), as EqDisplay passes them.
+const plugkit::ui::display::EdgeFades eq1Fades { .top = staple::tokens::layout::fadeTop,
+                                                 .bottom = staple::tokens::layout::fadeBottom,
+                                                 .left = staple::tokens::layout::fadeLeft,
+                                                 .right = staple::tokens::layout::fadeRight };
 const juce::String minus = juce::String::charToString (0x2212);
 
 std::vector<juce::String> texts (const std::vector<eq1::display::Label>& labels)
@@ -170,7 +186,7 @@ TEST_CASE ("The display's edges fade into what lies behind it over 18 px at the 
         g.setGradientFill (juce::ColourGradient (juce::Colours::black, 0.0f, 0.0f, juce::Colours::blue, 600.0f, 0.0f, false));
         g.fillAll();
     };
-    const auto overlay = eq1::display::edgeFadeOverlay (geometry, scale, behind);
+    const auto overlay = eq1::display::edgeFadeOverlay (geometry, eq1Fades, scale, behind);
     const auto image = harness::paintImage (juce::roundToInt (600 * scale), juce::roundToInt (400 * scale), [&] (juce::Graphics& g) {
         g.addTransform (juce::AffineTransform::scale (scale));
         g.fillAll (juce::Colours::white);
@@ -204,7 +220,7 @@ TEST_CASE ("The display's edge fades are drawn back pixel for pixel at a UI Scal
     // 601 x 401 at 1.25: 751.25 x 501.25 device pixels.
     const float scale = 1.25f;
     const DisplayGeometry geometry { .width = 601, .height = 401 };
-    const auto overlay = eq1::display::edgeFadeOverlay (geometry, scale, [] (juce::Graphics& g) {
+    const auto overlay = eq1::display::edgeFadeOverlay (geometry, eq1Fades, scale, [] (juce::Graphics& g) {
         g.setGradientFill (juce::ColourGradient (juce::Colours::black, 0.0f, 0.0f, juce::Colours::blue, 601.0f, 0.0f, false));
         g.fillAll();
     });
@@ -299,7 +315,7 @@ TEST_CASE ("Under Global Bypass every curve is in its bypassed style at 45 % of 
 
 TEST_CASE ("Display Range screenshot: the editor at 6 dB with one Bell", "[.screens]")
 {
-    harness::OpenEditor host;
+    harness::OpenEq1Editor host;
     host.editor->setSize (1200, 760);
     host.processor.setAnalyzerSettings ({ .showPreEq = false, .showPostEq = false });
     host.processor.setDisplayRangeDb (6);

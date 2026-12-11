@@ -1,19 +1,19 @@
 #include "EditorHarness.h"
-#include "HeaderBar.h"
+#include "plugkit/ui/HeaderBar.h"
 #include "HoverCard.h"
 #include "Parameters.h"
-#include "staple/controls/IconButton.h"
+#include "plugkit/ui/staple/controls/IconButton.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
 using Catch::Matchers::WithinAbs;
 using harness::actionOf;
-using harness::OpenEditor;
+using harness::OpenEq1Editor;
 
 namespace
 {
-eq1::HoverCard& cardOf (OpenEditor& host)
+eq1::HoverCard& cardOf (OpenEq1Editor& host)
 {
     auto* card = harness::findChild<eq1::HoverCard> (*host.editor);
     REQUIRE (card != nullptr);
@@ -31,10 +31,10 @@ T& control (eq1::HoverCard& card, const juce::String& title)
 }
 
 // The pointer comes to rest at position on the display.
-void rest (OpenEditor& host, juce::Point<float> position) { host.display.mouseMove (host.mouseEvent (position, {}, position)); }
+void rest (OpenEq1Editor& host, juce::Point<float> position) { host.display.mouseMove (host.mouseEvent (position, {}, position)); }
 
-// Rests the pointer on a handle until the card shows slot's (OpenEditor::restUntil), and checks it does.
-void showCard (OpenEditor& host, juce::Point<float> handle, int slot)
+// Rests the pointer on a handle until the card shows slot's (OpenEq1Editor::restUntil), and checks it does.
+void showCard (OpenEq1Editor& host, juce::Point<float> handle, int slot)
 {
     REQUIRE (host.restUntil (handle, [&] { return cardOf (host).shownSlot() == slot; }));
 }
@@ -42,7 +42,7 @@ void showCard (OpenEditor& host, juce::Point<float> handle, int slot)
 
 TEST_CASE ("Resting 300 ms on a Band's handle shows its Hover Card")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.addBand (4, 1000.0f, 0.0f);
     host.settle();
     auto& card = cardOf (host);
@@ -59,7 +59,7 @@ TEST_CASE ("Resting 300 ms on a Band's handle shows its Hover Card")
 
 TEST_CASE ("The Hover Card hides 220 ms after the pointer leaves its handle and the card, and switches straight to another handle's")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.addBand (4, 1000.0f, 0.0f);
     host.addBand (2, 200.0f, 0.0f);
     host.settle();
@@ -92,7 +92,7 @@ TEST_CASE ("The Hover Card hides 220 ms after the pointer leaves its handle and 
 
 TEST_CASE ("The Hover Card stays up while the pointer is on it, and hides 220 ms after it leaves")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.addBand (4, 1000.0f, 0.0f);
     host.settle();
     auto& card = cardOf (host);
@@ -112,7 +112,7 @@ TEST_CASE ("The Hover Card stays up while the pointer is on it, and hides 220 ms
 
 TEST_CASE ("No Hover Card on a Band's curve or its Dynamic Range Handle, or while a handle is pressed or dragged")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.addBand (4, 1000.0f, 6.0f);
     host.settle();
     auto& card = cardOf (host);
@@ -145,7 +145,7 @@ TEST_CASE ("No Hover Card on a Band's curve or its Dynamic Range Handle, or whil
 
 TEST_CASE ("Pressing a handle or a click elsewhere hides the Hover Card, and the ghost Bell stays hidden while it is up")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.addBand (4, 1000.0f, 0.0f);
     host.addBand (2, 200.0f, 0.0f);
     host.settle();
@@ -169,7 +169,7 @@ TEST_CASE ("Pressing a handle or a click elsewhere hides the Hover Card, and the
 
 TEST_CASE ("The Hover Card is 172 x 70 px, centred 18 px above its handle, below it near the top, and kept 6 px inside the display")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.addBand (4, 1000.0f, 0.0f);
     host.addBand (5, 1000.0f, 11.5f);
     host.addBand (6, 10.0f, 0.0f);
@@ -196,7 +196,7 @@ TEST_CASE ("The Hover Card is 172 x 70 px, centred 18 px above its handle, below
 
 TEST_CASE ("The Hover Card follows its Band moved by automation, and hides at once when the Band is deleted or taken out of use")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.addBand (4, 1000.0f, 0.0f);
     host.settle();
     auto& card = cardOf (host);
@@ -217,7 +217,7 @@ namespace
 // Band 4's card up, with Bands 2 and 4 selected and Band 6 elsewhere.
 struct CardOnBand4
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     eq1::HoverCard* card = nullptr;
 
     CardOnBand4()
@@ -325,7 +325,7 @@ TEST_CASE ("The Hover Card is a group named for its Band, its controls are named
 
 TEST_CASE ("The Hover Card's values read \"1.00 kHz\", \"+3.00 dB\" and \"Q 0.707\", are named for the Band, and have no Tooltip")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.addBand (4, 1000.0f, 3.0f);
     host.set (4, "q", 0.707f);
     host.settle();
@@ -425,7 +425,7 @@ TEST_CASE ("Double-clicking a Hover Card value types it: Enter sets it as one un
 
 TEST_CASE ("On a Cut the Hover Card shows its Slope in Gain's place, on other gainless Shapes \"No Gain\", read-only; a Bypassed Band's values fade and stay editable")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.addBand (4, 1000.0f, 0.0f, static_cast<float> (eq1::Shape::LowCut));
     host.set (4, "slope", 24.0f);
     host.settle();
@@ -491,7 +491,7 @@ TEST_CASE ("The Hover Card's Shape opens a strip of every Shape under the card, 
 
 TEST_CASE ("The Hover Card's Shape strip opens above the card when there is no room under it")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.addBand (4, 1000.0f, -12.0f);
     host.settle();
     showCard (host, host.at (1000.0, -12.0), 4);
@@ -503,7 +503,7 @@ TEST_CASE ("The Hover Card's Shape strip opens above the card when there is no r
 
 TEST_CASE ("Hover Card screenshots", "[.screens]")
 {
-    OpenEditor host;
+    OpenEq1Editor host;
     host.editor->setSize (1200, 760);
     host.addBand (1, 120.0f, 4.0f);
     host.addBand (4, 1000.0f, 3.0f);
@@ -548,7 +548,7 @@ TEST_CASE ("A click anywhere else in the editor hides the Hover Card, even with 
     clickOn (*card.shapeStrip());
     CHECK (card.shownSlot() == 4);
 
-    auto* header = harness::findChild<eq1::HeaderBar> (*host.editor);
+    auto* header = harness::findChild<plugkit::ui::HeaderBar> (*host.editor);
     REQUIRE (header != nullptr);
     clickOn (*header);
     CHECK (card.shownSlot() == 0);

@@ -1,9 +1,9 @@
 #pragma once
 
-#include "AnalyzerSettings.h"
-#include "EditorTick.h"
-#include "staple/controls/Popover.h"
-#include "staple/controls/TextChip.h"
+#include "plugkit/ui/AnalyzerSettings.h"
+#include "plugkit/ui/EditorTick.h"
+#include "plugkit/ui/staple/controls/Popover.h"
+#include "plugkit/ui/staple/controls/TextChip.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -12,6 +12,8 @@
 
 namespace eq1
 {
+using plugkit::ui::AnalyzerSettings;
+using plugkit::ui::EditorTick;
 
 class PluginProcessor;
 

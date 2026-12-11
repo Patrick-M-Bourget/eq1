@@ -1,9 +1,14 @@
 #include "HandlesLayer.h"
 
-#include "../ValueText.h"
-#include "../staple/Fonts.h"
-#include "../staple/Painting.h"
 #include "../staple/Tokens.h"
+#include "plugkit/ui/ValueText.h"
+#include "plugkit/ui/staple/Fonts.h"
+#include "plugkit/ui/staple/Painting.h"
+
+namespace eq1
+{
+namespace valueText = plugkit::ui::valueText;
+} // namespace eq1
 
 namespace eq1::display
 {
@@ -57,7 +62,7 @@ std::vector<DynamicRangeHandle> dynamicRangeHandles (const DisplayGeometry& geom
         const bool shown = alone ? hasGain (band.shape) && ! band.bypass : isDynamic (band) && ! band.dynamicsBypass;
         if (! shown)
             continue;
-        const auto centre = geometry.handleOf (band);
+        const auto centre = handleOf (geometry, band);
         const float y = band.dynamicRange != 0.0 ? geometry.yOf (band.gain + band.dynamicRange) : centre.y + token::belowHandle;
         const float hover = frame.hover[static_cast<size_t> (slot - 1)];
         handles.push_back ({ slot,
@@ -156,7 +161,7 @@ void paintHandles (juce::Graphics& g, const DisplayGeometry& geometry, const Dis
                                           .hover = frame.hover[static_cast<size_t> (slot - 1)],
                                           .dragged = frame.dragging && selected,
                                           .globalBypass = frame.globalBypass });
-        const auto centre = geometry.handleOf (band);
+        const auto centre = handleOf (geometry, band);
         paintHandle (g, centre, style, bandColour (slot), shadows, origin);
         if (slot == frame.soloedSlot)
             paintSoloCue (g, centre, style.diameter);
@@ -170,7 +175,7 @@ void paintHandles (juce::Graphics& g, const DisplayGeometry& geometry, const Dis
         for (int slot : frame.selected)
         {
             const auto& band = frame.bands.bands[static_cast<size_t> (slot - 1)];
-            paintReadout (g, geometry, geometry.handleOf (band), dragReadout (slot, band));
+            paintReadout (g, geometry, handleOf (geometry, band), dragReadout (slot, band));
         }
 
     if (frame.marquee)

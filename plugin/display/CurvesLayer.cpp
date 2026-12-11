@@ -46,8 +46,8 @@ CurveStyle bandCurveStyle (const CurveState& state)
     unbypassed.bypassed = false;
     auto bypassed = ownStyle (unbypassed);
     bypassed.colour = tokens::bandBypassed[static_cast<size_t> (state.slot - 1)];
-    bypassed.lineAlpha *= curveStyle::globalBypassScale;
-    bypassed.fillAlpha *= curveStyle::globalBypassScale;
+    bypassed.lineAlpha *= tokens::motion::globalBypassScale;
+    bypassed.fillAlpha *= tokens::motion::globalBypassScale;
     bypassed.glowAlpha = 0.0f;
     const float t = state.globalBypass;
     return { own.colour.interpolatedWith (bypassed.colour, t), juce::jmap (t, own.lineWidth, bypassed.lineWidth),
@@ -58,7 +58,7 @@ CurveStyle bandCurveStyle (const CurveState& state)
 float dynamicRangeWashAlpha (bool bypassed, float globalBypass)
 {
     return juce::jmap (globalBypass, bypassed ? curveStyle::bypassedWashAlpha : curveStyle::washAlpha,
-                       curveStyle::washAlpha * curveStyle::globalBypassScale);
+                       curveStyle::washAlpha * tokens::motion::globalBypassScale);
 }
 
 float sumCurveAlpha (float globalBypass)
@@ -289,9 +289,9 @@ void CurveCache::paint (juce::Graphics& g, const DisplayFrame& frame) const
         g.setColour (colour.withMultipliedAlpha (alpha));
         g.strokePath (sum.path, juce::PathStrokeType (width, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     };
-    stroke (tokens::colour::curveMainHalo.withMultipliedAlpha (curveStyle::sumOuterHaloAlpha), curveStyle::sumOuterHalo);
-    stroke (tokens::colour::curveMainHalo, curveStyle::sumHalo);
-    stroke (tokens::colour::curveMain, curveStyle::sum);
+    stroke (tokens::colour::curveMainHalo.withMultipliedAlpha (curveStyle::mainOuterHaloAlpha), curveStyle::mainOuterHalo);
+    stroke (tokens::colour::curveMainHalo, curveStyle::mainHalo);
+    stroke (tokens::colour::curveMain, curveStyle::mainLine);
 }
 
 } // namespace eq1::display

@@ -1,9 +1,10 @@
 #pragma once
 
-#include "../AnalyzerSettings.h"
-#include "../AnalyzerSpectrum.h"
-#include "../AssumedSampleRate.h"
 #include "../staple/Tokens.h"
+#include "plugkit/ui/AnalyzerSettings.h"
+#include "plugkit/ui/AnalyzerSpectrum.h"
+#include "plugkit/ui/display/AnalyzerFrame.h"
+#include "plugkit/ui/AssumedSampleRate.h"
 
 #include "eq1/Settings.h"
 
@@ -12,6 +13,13 @@
 #include <array>
 #include <optional>
 #include <set>
+
+namespace eq1
+{
+using plugkit::ui::AnalyzerSettings;
+using plugkit::ui::AnalyzerSpectrum;
+using plugkit::ui::assumedSampleRate;
+} // namespace eq1
 
 namespace eq1::display
 {
@@ -31,14 +39,6 @@ struct DisplayFrame
     bool mono = false;
     std::array<float, numBandSlots> hover {}; // each Band's hover fade, 0 to 1
     float globalBypass = 0.0f;                 // Global Bypass's fade, 0 to 1
-};
-
-// The Analyzer's spectra this frame.
-struct AnalyzerFrame
-{
-    const AnalyzerSettings& settings;
-    const AnalyzerSpectrum &preEq, &postEq, &sidechain;
-    const AnalyzerSpectrum* held = nullptr; // the spectrum Peak Hold is drawn for, if any
 };
 
 // Exactly the same in everything the display draws or reads out, field by field, so any change at all

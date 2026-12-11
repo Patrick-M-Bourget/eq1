@@ -1,5 +1,5 @@
 #include "PluginProcessor.h"
-#include "PresetLibrary.h"
+#include "PresetIdentity.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
@@ -9,6 +9,11 @@
 using Catch::Matchers::WithinAbs;
 using Catch::Matchers::WithinRel;
 using eq1::PresetLibrary;
+using eq1::factoryPresets;
+using eq1::presetFileExtension;
+using eq1::presetLibrary;
+using eq1::productName;
+using eq1::readPreset;
 
 namespace
 {
@@ -44,14 +49,14 @@ struct Folder
 
 TEST_CASE ("User Presets are kept in Documents/eq1/Presets by default")
 {
-    CHECK (PresetLibrary::defaultUserFolder()
+    CHECK (PresetLibrary::defaultUserFolder (productName)
            == juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("eq1").getChildFile ("Presets"));
 }
 
 TEST_CASE ("A User Preset saves as a file in the User folder and loads back")
 {
     Folder user;
-    const PresetLibrary library (user.folder);
+    const auto library = presetLibrary (user.folder);
     Host saved;
     saved.edit ("band3_in_use", 1.0f);
     saved.edit ("band3_frequency", 4200.0f);
@@ -68,7 +73,7 @@ TEST_CASE ("A User Preset saves as a file in the User folder and loads back")
     CHECK (presets.front() == file);
 
     Host loaded;
-    loaded.processor.loadPreset (PresetLibrary::read (file), file.getFileNameWithoutExtension());
+    loaded.processor.loadPreset (readPreset (file), file.getFileNameWithoutExtension());
     CHECK (loaded.value ("band3_in_use") == 1.0f);
     CHECK_THAT (loaded.value ("band3_frequency"), WithinAbs (4200.0, 1.0e-2));
     CHECK_THAT (loaded.value ("band3_dynamic_range"), WithinAbs (-9.0, 1.0e-4));
@@ -81,7 +86,7 @@ TEST_CASE ("A User Preset file is portable: copied into another machine's folder
     Host saved;
     saved.edit ("band1_in_use", 1.0f);
     saved.edit ("band1_gain", 3.5f);
-    const auto saving = PresetLibrary (here.folder).save ("Warm", saved.processor.presetState());
+    const auto saving = presetLibrary (here.folder).save ("Warm", saved.processor.presetState());
     REQUIRE (saving.has_value());
     const auto file = *saving;
     const auto copy = there.folder.getChildFile (file.getFileName());
@@ -94,10 +99,10 @@ TEST_CASE ("A User Preset file is portable: copied into another machine's folder
     CHECK (xml->hasTagName ("eq1"));
     CHECK_FALSE (xml->toString().contains (here.folder.getFullPathName()));
 
-    const auto presets = PresetLibrary (there.folder).userPresets();
+    const auto presets = presetLibrary (there.folder).userPresets();
     REQUIRE (presets.size() == 1);
     Host loaded;
-    loaded.processor.loadPreset (PresetLibrary::read (presets.front()), presets.front().getFileNameWithoutExtension());
+    loaded.processor.loadPreset (readPreset (presets.front()), presets.front().getFileNameWithoutExtension());
     CHECK (loaded.value ("band1_in_use") == 1.0f);
     CHECK_THAT (loaded.value ("band1_gain"), WithinAbs (3.5, 1.0e-4));
 }
@@ -105,7 +110,7 @@ TEST_CASE ("A User Preset file is portable: copied into another machine's folder
 TEST_CASE ("Saving under an existing name replaces that Preset; a name a file can't hold is made safe")
 {
     Folder user;
-    const PresetLibrary library (user.folder);
+    const auto library = presetLibrary (user.folder);
     Host host;
     library.save ("Kick", host.processor.presetState());
     host.edit ("band1_in_use", 1.0f);
@@ -118,14 +123,14 @@ TEST_CASE ("Saving under an existing name replaces that Preset; a name a file ca
     CHECK (odd->existsAsFile());
     CHECK (odd->getParentDirectory() == user.folder);
     Host loaded;
-    loaded.processor.loadPreset (PresetLibrary::read (user.folder.getChildFile ("Kick.eq1preset")), "Kick");
+    loaded.processor.loadPreset (readPreset (user.folder.getChildFile ("Kick.eq1preset")), "Kick");
     CHECK (loaded.value ("band1_in_use") == 1.0f);
 }
 
 TEST_CASE ("A Preset name of only characters a file name can't hold is refused: nothing is saved, no hidden file")
 {
     Folder user;
-    const PresetLibrary library (user.folder);
+    const auto library = presetLibrary (user.folder);
     Host host;
     for (const auto* name : { ":/\\", "  ?*  ", "\"<>|", "" })
     {
@@ -146,7 +151,7 @@ TEST_CASE ("The User folder lists only Presets, by name; a missing folder lists 
 {
     Folder user;
     user.folder.getChildFile ("notes.txt").replaceWithText ("not a Preset");
-    const PresetLibrary library (user.folder);
+    const auto library = presetLibrary (user.folder);
     Host host;
     library.save ("b", host.processor.presetState());
     library.save ("A", host.processor.presetState());
@@ -155,7 +160,7 @@ TEST_CASE ("The User folder lists only Presets, by name; a missing folder lists 
     CHECK (presets[0].getFileNameWithoutExtension() == "A");
     CHECK (presets[1].getFileNameWithoutExtension() == "b");
 
-    CHECK (PresetLibrary (user.folder.getChildFile ("missing")).userPresets().empty());
+    CHECK (presetLibrary (user.folder.getChildFile ("missing")).userPresets().empty());
 }
 
 TEST_CASE ("Saving where a file can't be written gives nothing")
@@ -164,7 +169,7 @@ TEST_CASE ("Saving where a file can't be written gives nothing")
     const auto notAFolder = user.folder.getChildFile ("file");
     REQUIRE (notAFolder.replaceWithText ("in the way"));
     Host host;
-    CHECK_FALSE (PresetLibrary (notAFolder).save ("Kick", host.processor.presetState()).has_value());
+    CHECK_FALSE (presetLibrary (notAFolder).save ("Kick", host.processor.presetState()).has_value());
 }
 
 TEST_CASE ("A file that isn't a Preset reads as nothing")
@@ -172,11 +177,11 @@ TEST_CASE ("A file that isn't a Preset reads as nothing")
     Folder user;
     const auto file = user.folder.getChildFile ("broken.eq1preset");
     file.replaceWithText ("not XML");
-    CHECK_FALSE (PresetLibrary::read (file).isValid());
-    CHECK_FALSE (PresetLibrary::read (user.folder.getChildFile ("missing.eq1preset")).isValid());
+    CHECK_FALSE (readPreset (file).isValid());
+    CHECK_FALSE (readPreset (user.folder.getChildFile ("missing.eq1preset")).isValid());
     const auto other = user.folder.getChildFile ("other.eq1preset");
     other.replaceWithText ("<other/>");
-    CHECK_FALSE (PresetLibrary::read (other).isValid());
+    CHECK_FALSE (readPreset (other).isValid());
 }
 
 namespace
@@ -204,15 +209,15 @@ TEST_CASE ("The browser lists Factory, then the User folder's Presets, then its 
 {
     Folder user;
     for (const auto* path : { "b", "A", "Drums/kick", "Drums/Snare", "Drums/Acoustic/Room", "bass/Sub" })
-        writePreset (user.folder.getChildFile (juce::String (path) + PresetLibrary::fileExtension));
+        writePreset (user.folder.getChildFile (juce::String (path) + presetFileExtension));
     user.folder.getChildFile ("notes.txt").replaceWithText ("not a Preset");
     user.folder.getChildFile ("Drums/kick.wav").replaceWithText ("not a Preset");
-    user.folder.getChildFile ("broken" + PresetLibrary::fileExtension).replaceWithText ("not XML");
+    user.folder.getChildFile ("broken" + presetFileExtension).replaceWithText ("not XML");
     REQUIRE (user.folder.getChildFile ("Empty").createDirectory());
 
-    const PresetLibrary library (user.folder);
+    const auto library = presetLibrary (user.folder);
     const auto listing = library.listing();
-    const auto factory = PresetLibrary::factoryPresets();
+    const auto factory = factoryPresets();
     REQUIRE (listing.size() == factory.size() + 6);
     for (std::size_t i = 0; i < factory.size(); ++i)
     {
@@ -233,16 +238,16 @@ TEST_CASE ("The browser lists Factory, then the User folder's Presets, then its 
     // The User Presets' files in the same order (with / between folders on every OS), a file with a Preset's name that doesn't read as one included.
     juce::StringArray files;
     for (const auto& file : library.userPresets())
-        files.add (file.getRelativePathFrom (user.folder).replaceCharacter ('\\', '/').upToLastOccurrenceOf (PresetLibrary::fileExtension, false, false));
+        files.add (file.getRelativePathFrom (user.folder).replaceCharacter ('\\', '/').upToLastOccurrenceOf (presetFileExtension, false, false));
     CHECK (files == juce::StringArray ({ "A", "b", "broken", "bass/Sub", "Drums/kick", "Drums/Snare", "Drums/Acoustic/Room" }));
 }
 
 TEST_CASE ("A Preset added to the User folder on disk is listed the next time the library is read")
 {
     Folder user;
-    const PresetLibrary library (user.folder);
+    const auto library = presetLibrary (user.folder);
     const auto before = library.listing().size();
-    writePreset (user.folder.getChildFile ("Vocals/Air" + PresetLibrary::fileExtension));
+    writePreset (user.folder.getChildFile ("Vocals/Air" + presetFileExtension));
     const auto after = library.listing();
     REQUIRE (after.size() == before + 1);
     CHECK (after.back().name == "Air");
@@ -354,11 +359,11 @@ TEST_CASE ("The browser's folders include each User subfolder on disk that holds
 {
     Folder user;
     for (const auto* path : { "Drums/Kick", "bass/Sub" })
-        writePreset (user.folder.getChildFile (juce::String (path) + PresetLibrary::fileExtension));
+        writePreset (user.folder.getChildFile (juce::String (path) + presetFileExtension));
     for (const auto* path : { "Empty", "Drums/Acoustic/Large", "Drums/Brushes" })
         REQUIRE (user.folder.getChildFile (path).createDirectory());
 
-    const PresetLibrary library (user.folder);
+    const auto library = presetLibrary (user.folder);
     CHECK (library.userSubfolders()
            == std::vector<juce::String> { "User/bass", "User/Drums", "User/Drums/Acoustic", "User/Drums/Acoustic/Large", "User/Drums/Brushes", "User/Empty" });
     juce::StringArray shown;
@@ -369,5 +374,5 @@ TEST_CASE ("The browser's folders include each User subfolder on disk that holds
            == juce::StringArray ({ "User 0", "  bass 1", "  Drums 1", "    Acoustic 0", "      Large 0", "    Brushes 0", "  Empty 0" }));
 
     // No User folder yet: no subfolders.
-    CHECK (PresetLibrary (user.folder.getChildFile ("Missing")).userSubfolders().empty());
+    CHECK (presetLibrary (user.folder.getChildFile ("Missing")).userSubfolders().empty());
 }

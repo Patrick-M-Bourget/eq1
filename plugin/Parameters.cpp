@@ -245,16 +245,6 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     return layout;
 }
 
-void setTogether (const std::vector<NewValue>& values)
-{
-    for (const auto& [parameter, value] : values)
-        parameter->beginChangeGesture();
-    for (const auto& [parameter, value] : values)
-        parameter->setValueNotifyingHost (value);
-    for (const auto& [parameter, value] : values)
-        parameter->endChangeGesture();
-}
-
 juce::RangedAudioParameter& lookUp (juce::AudioProcessorValueTreeState& parameters, const juce::String& id)
 {
     if (auto* found = parameters.getParameter (id))
