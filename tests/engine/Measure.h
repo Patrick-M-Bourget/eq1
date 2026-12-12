@@ -7,14 +7,15 @@
 
 #include "eq1/Engine.h"
 #include "plugkit/test/Measure.h"
+#include "plugkit/test/Signals.h"
 
 #include <catch2/generators/catch_generators.hpp>
 
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <functional>
-#include <random>
 #include <vector>
 
 namespace eq1::test
@@ -35,18 +36,13 @@ using plugkit::test::frequenciesUpToNyquist;
 using plugkit::test::magnitudeDb;
 using plugkit::test::phase;
 
-// White noise between -1 and 1: the same sequence for the same seed, so a test repeats exactly. eq1's own,
-// not plugkit::test::Noise, whose sequence differs: the null check's scenes (render/RenderScenes.h) play this
-// one, and a new sequence would fail the check against every earlier build.
-class Noise
+// White noise between -1 and 1: the same sequence for the same seed, so a test repeats exactly. plugkit's Noise,
+// playing the sequence eq1 always has (std::uniform_real_distribution<float> over std::mt19937): the null check's
+// scenes (render/RenderScenes.h) play it, and a new sequence would fail the check against every earlier build.
+class Noise : public plugkit::test::Noise
 {
 public:
-    explicit Noise (std::mt19937::result_type seed) : random (seed) {}
-    float operator()() { return unit (random); }
-
-private:
-    std::mt19937 random;
-    std::uniform_real_distribution<float> unit { -1.0f, 1.0f };
+    explicit Noise (std::uint32_t seed) : plugkit::test::Noise (seed, plugkit::test::NoiseSequence::standardLibrary) {}
 };
 
 // A scene of all 24 Band slots in use, spread geometrically across the spectrum: slot n at
