@@ -57,19 +57,10 @@ public:
         // exactly, so the rest is mixed with those as constants, sample for sample the same.
         int i = 0;
         for (; i < numSamples && ! settled(); ++i)
-        {
-            const double ll = amounts[0].next(), lr = amounts[1].next(), rl = amounts[2].next(), rr = amounts[3].next();
-            const double l = left[i], r = right[i];
-            left[i] = static_cast<float> (ll * l + lr * r);
-            right[i] = static_cast<float> (rl * l + rr * r);
-        }
-        const double ll = amounts[0].value(), lr = amounts[1].value(), rl = amounts[2].value(), rr = amounts[3].value();
+            mixSample (left, right, i, { amounts[0].next(), amounts[1].next(), amounts[2].next(), amounts[3].next() });
+        const Mix settledMix { amounts[0].value(), amounts[1].value(), amounts[2].value(), amounts[3].value() };
         for (; i < numSamples; ++i)
-        {
-            const double l = left[i], r = right[i];
-            left[i] = static_cast<float> (ll * l + lr * r);
-            right[i] = static_cast<float> (rl * l + rr * r);
-        }
+            mixSample (left, right, i, settledMix);
     }
 
 private:
@@ -90,6 +81,21 @@ private:
         return { same, cross, cross, same };
     }
 
+    // The one body of the stereo mix, for a gliding or a settled sample alike.
+    static void mixSample (float* left, float* right, int i, const Mix& mix)
+    {
+        const double l = left[i], r = right[i];
+        left[i] = static_cast<float> (mix[0] * l + mix[1] * r);
+        right[i] = static_cast<float> (mix[2] * l + mix[3] * r);
+    }
+
+    // The one body of the mono gain, for a gliding or a settled sample alike.
+    static void gainSample (float* const* channels, int channelCount, int i, double gain)
+    {
+        for (int ch = 0; ch < channelCount; ++ch)
+            channels[ch][i] = static_cast<float> (gain * channels[ch][i]);
+    }
+
     void processMono (float* const* channels, int channelCount, int numSamples)
     {
         if (! moving() && amounts[0].value() == 1.0)
@@ -99,14 +105,11 @@ private:
         {
             for (size_t a = 1; a < amounts.size(); ++a)
                 amounts[a].next();
-            const double gain = amounts[0].next();
-            for (int ch = 0; ch < channelCount; ++ch)
-                channels[ch][i] = static_cast<float> (gain * channels[ch][i]);
+            gainSample (channels, channelCount, i, amounts[0].next());
         }
-        const double gain = amounts[0].value();
-        for (int ch = 0; ch < channelCount; ++ch)
-            for (int n = i; n < numSamples; ++n)
-                channels[ch][n] = static_cast<float> (gain * channels[ch][n]);
+        const double settledGain = amounts[0].value();
+        for (; i < numSamples; ++i)
+            gainSample (channels, channelCount, i, settledGain);
     }
 
     bool moving() const
