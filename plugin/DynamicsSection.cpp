@@ -120,7 +120,7 @@ void ThresholdFader::paint (juce::Graphics& g)
     else
     {
         g.setColour (colour::thumbLine);
-        g.fillRoundedRectangle (juce::Rectangle<float> (12.0f, 2.0f).withCentre (thumb.getCentre()), 1.0f);
+        g.fillRoundedRectangle (juce::Rectangle<float> (12.0f, 2.0f).withCentre (thumb.getCentre()), layout::faderThumbLineRadius);
     }
 }
 
