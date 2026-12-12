@@ -1,5 +1,6 @@
 #include "EditorHarness.h"
 #include "display/CurvesLayer.h"
+#include "plugkit/ui/display/DisplayFades.h"
 #include "plugkit/ui/display/EdgeFadeLayer.h"
 #include "plugkit/ui/display/GridLayer.h"
 #include "staple/Tokens.h"
@@ -27,11 +28,8 @@ using eq1::display::DisplayGeometry;
 namespace
 {
 
-// eq1's display's fades (layout::fade*), as EqDisplay passes them.
-const plugkit::ui::display::EdgeFades eq1Fades { .top = staple::tokens::layout::fadeTop,
-                                                 .bottom = staple::tokens::layout::fadeBottom,
-                                                 .left = staple::tokens::layout::fadeLeft,
-                                                 .right = staple::tokens::layout::fadeRight };
+// eq1's display's fades: plugkit's design fades, as EqDisplay uses them.
+const plugkit::ui::display::EdgeFades eq1Fades = plugkit::ui::display::DisplayFades::designFades;
 const juce::String minus = juce::String::charToString (0x2212);
 
 std::vector<juce::String> texts (const std::vector<eq1::display::Label>& labels)

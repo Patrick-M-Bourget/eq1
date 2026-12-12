@@ -29,8 +29,6 @@ namespace layout
     // with the Frequency labels, and the maximum.
     constexpr int windowWidth = 1200, windowHeight = 760;
     constexpr int minimumWidth = 960, minimumHeight = 600, maximumWidth = 2560, maximumHeight = 1600;
-    // The display's edges dissolve over these distances (grid, Analyzer and curve fills only).
-    constexpr float fadeTop = 18.0f, fadeBottom = 84.0f, fadeLeft = 36.0f, fadeRight = 56.0f;
     // Below this display width the grid drops its minor Frequency lines and every other Frequency label.
     constexpr int narrowDisplayWidth = 800;
     constexpr int bandPanelAboveBottom = 36, bandPanelBell = 22;

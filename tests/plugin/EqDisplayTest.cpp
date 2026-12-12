@@ -2,6 +2,7 @@
 #include "BandClipboard.h"
 #include "DisplayRangeChip.h"
 #include "Parameters.h"
+#include "plugkit/ui/display/DisplayFades.h"
 #include "staple/Tokens.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -139,7 +140,7 @@ TEST_CASE ("The display's edges fade, but not a handle or a label there")
     host.settle();
     const auto image = snapshot (host);
     const auto handle = host.at (12.0);
-    REQUIRE (handle.x < staple::tokens::layout::fadeLeft);
+    REQUIRE (handle.x < plugkit::ui::display::DisplayFades::designFades.left);
     CHECK (brightest (image, juce::Rectangle<float> (4.0f, 4.0f).withCentre (handle.translated (0.0f, -6.0f))) > 0.8f);
     // "20k" inside the bottom's fade, at the bottom right.
     const auto width = static_cast<float> (host.display.getWidth()), height = static_cast<float> (host.display.getHeight());
@@ -747,7 +748,7 @@ TEST_CASE ("The ghost Bell's curve fades into the display's left edge, but its l
     };
     // Its line inside the left edge's fade; and away from it, clear of x = 0 to 220.
     const float nearEdge = 30.0f, away = 420.0f;
-    REQUIRE (nearEdge < staple::tokens::layout::fadeLeft);
+    REQUIRE (nearEdge < plugkit::ui::display::DisplayFades::designFades.left);
     const auto withGhost = ghostAt (nearEdge), without = ghostAt (away);
 
     // How much the ghost near the edge adds to a column of the display, at its strongest between the
@@ -758,7 +759,7 @@ TEST_CASE ("The ghost Bell's curve fades into the display's left edge, but its l
             most = std::max (most, std::abs (colourAt (image, { x, y }).getBrightness() - colourAt (under, { x, y }).getBrightness()));
         return most;
     };
-    const float top = staple::tokens::layout::fadeTop, bottom = height - staple::tokens::layout::fadeBottom;
+    const float top = plugkit::ui::display::DisplayFades::designFades.top, bottom = height - plugkit::ui::display::DisplayFades::designFades.bottom;
     // The curve, around its peak 60 px from the top: nearly gone 2 px from the left edge, plain 60 px in.
     const auto inFade = added (withGhost, without, 2.0f, top, height / 2.0f);
     const auto clear = added (withGhost, without, nearEdge + 60.0f, top, height / 2.0f);
