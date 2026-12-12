@@ -1,7 +1,7 @@
 #include "plugkit/test/AllocationGuard.h"
 
-#include "../../engine/src/AnalysisFifo.h"
 #include "plugkit/OutputLevelTap.h"
+#include "plugkit/TapRing.h"
 #include "eq1/Engine.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -10,6 +10,7 @@
 #include <iostream>
 
 using plugkit::OutputLevelTap;
+using AnalysisFifo = plugkit::TapRing<float, 1>;
 
 using namespace eq1;
 

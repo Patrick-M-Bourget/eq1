@@ -1,6 +1,5 @@
 #include "eq1/Engine.h"
 
-#include "AnalysisFifo.h"
 #include "AutoGain.h"
 #include "Band.h"
 #include "plugkit/Crossfade.h"
@@ -12,6 +11,7 @@
 #include "plugkit/OutputLevelTap.h"
 #include "plugkit/Placement.h"
 #include "plugkit/RunGrid.h"
+#include "plugkit/TapRing.h"
 #include "plugkit/Smoother.h"
 #include "Solo.h"
 
@@ -28,6 +28,9 @@ namespace eq1
 using plugkit::LatestValue;
 using plugkit::NoSubnormals;
 using plugkit::OutputLevelTap;
+
+// An Analyzer tap's ring of mono samples (docs/performance.md, "Footprint").
+using AnalysisFifo = plugkit::TapRing<float, 1>;
 using plugkit::Smoother;
 using plugkit::encodeMid;
 using plugkit::encodeSide;
