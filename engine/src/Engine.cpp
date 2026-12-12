@@ -3,7 +3,7 @@
 #include "AnalysisFifo.h"
 #include "AutoGain.h"
 #include "Band.h"
-#include "Crossfade.h"
+#include "plugkit/Crossfade.h"
 #include "DetectionLevelTap.h"
 #include "Dynamics.h"
 #include "plugkit/LatestValue.h"
@@ -375,16 +375,16 @@ void Engine::process (AudioBlock main, const ConstAudioBlock* sidechain)
         {
             if (partChannels > 0)
                 impl->soloRegion.process (impl->soloPartChannels.data(), partChannels, impl->gridRun, position, count);
-            // In double, so a full mix plays the region exactly.
-            crossfade<double> (impl->heldMix, impl->subBlock.data(), channels, count,
-                               [&] (int ch, int i) { return impl->heldSample (partChannels, ch, i); });
+            // A full mix plays the region exactly (plugkit::crossfade copies it).
+            plugkit::crossfade (impl->heldMix, { impl->subBlock.data(), channels, count },
+                                [&] (int ch, int i) { return impl->heldSample (partChannels, ch, i); });
         }
 
         impl->output.process (impl->subBlock.data(), channels, count);
 
         if (bypassing)
-            crossfade<float> (impl->bypassMix, impl->subBlock.data(), channels, count,
-                              [&] (int ch, int i) { return impl->dry[static_cast<size_t> (ch)][static_cast<size_t> (i)]; });
+            plugkit::crossfade (impl->bypassMix, { impl->subBlock.data(), channels, count },
+                                [&] (int ch, int i) { return impl->dry[static_cast<size_t> (ch)][static_cast<size_t> (i)]; });
 
         // A non-finite input sample never reaches the output (docs/adr/0008-performance-never-costs-sound.md,
         // "Non-finite input"): whatever the input or a Band's state made of it plays as 0. The Bands
