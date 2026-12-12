@@ -6,12 +6,13 @@
 #include "display/CurvesLayer.h"
 #include "display/DisplayFrame.h"
 #include "display/DisplayGeometry.h"
-#include "plugkit/ui/display/EdgeFadeLayer.h"
+#include "plugkit/ui/display/DisplayFades.h"
 #include "display/GhostLayer.h"
 #include "plugkit/ui/display/GridLayer.h"
 #include "plugkit/ui/AnalyzerSettings.h"
 #include "plugkit/ui/AnalyzerSpectrum.h"
 #include "plugkit/ui/EditorTick.h"
+#include "plugkit/ui/GlobalBypassFade.h"
 #include "plugkit/ui/staple/Painting.h"
 #include "staple/Tokens.h"
 
@@ -239,13 +240,13 @@ private:
     juce::uint32 allInUseMessageUntil = 0; // shows "All 24 Bands are in use" until this time
 
     // The curves' fades, all stepped on the tick: each Band's hover (the handle under the
-    // mouse) and Global Bypass's, read from its parameter each frame. Each runs from 0 to 1.
+    // mouse) and Global Bypass's (plugkit::ui::GlobalBypassFade), read from its parameter each frame.
+    // Each runs from 0 to 1.
     int hoveredSlot = 0;
     std::optional<juce::Point<float>> pointer; // the mouse, while over the display
     float ghostFade = 0.0f;                    // the ghost Bell's fade in, from when it appears
     std::array<float, numBandSlots> hoverFades {};
-    float globalBypassFade = 0.0f;
-    bool isGlobalBypassOn() const;
+    plugkit::ui::GlobalBypassFade globalBypassFade;
 
     // The Hover Card, in the editor's overlay layer so it draws over the Band panel. It shows once the
     // pointer has rested on a handle (restingSlot's, from restingSince) for hoverCard::restMs.
@@ -262,17 +263,9 @@ private:
     // The mouse is pressed here: a drag, a marquee, a Dynamic Range Handle or a Spectrum Grab under way.
     bool isPressed() const;
 
-    // The window's background under the display's edges (display::edgeFadeOverlay), built again only
-    // when the display's place in the window, the window's size or the scale it is drawn at changes.
-    struct EdgeFadeFor
-    {
-        juce::Rectangle<int> display, window;
-        float scale = 0.0f;
-        bool operator== (const EdgeFadeFor& other) const { return display == other.display && window == other.window && juce::exactlyEqual (scale, other.scale); }
-    };
-    display::EdgeFadeOverlay edgeFade;
-    std::optional<EdgeFadeFor> edgeFadeFor;
-    const display::EdgeFadeOverlay& edgeFadeAt (float scale);
+    // The window's background under the display's edges (plugkit::ui::display::DisplayFades), built again
+    // only when the display's place in the window, its size or the scale it is drawn at changes.
+    plugkit::ui::display::DisplayFades edgeFades;
     // The labels, each drawn once into an image and from it on every frame until it changes
     // (display::CachedLabels): the grid's, and the Analyzer's dB scale.
     display::CachedLabels gridLabelImages, analyzerLabelImages;
