@@ -113,3 +113,8 @@ target_link_libraries(eq1_cpu_budget PRIVATE eq1::engine Catch2::Catch2)
 # Linked against the Engine only, and Catch2 without its main for the shared helpers' generators.
 add_executable(eq1_render render/RenderTool.cpp)
 target_link_libraries(eq1_render PRIVATE eq1::engine Catch2::Catch2)
+# plugkit::test_support's headers only, for the shared helpers: linking it would replace operator new and delete in
+# these tools (AllocationGuard).
+foreach(tool eq1_cpu_budget eq1_render)
+    target_include_directories(${tool} PRIVATE $<TARGET_PROPERTY:plugkit-test-support,INTERFACE_INCLUDE_DIRECTORIES>)
+endforeach()
