@@ -65,14 +65,23 @@ endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/plugkit.conf")
 file(STRINGS "${PROJECT_SOURCE_DIR}/plugkit.conf" eq1_plugkit_tag REGEX "^PLUGKIT_TAG=")
 string(REPLACE "PLUGKIT_TAG=" "" eq1_plugkit_tag "${eq1_plugkit_tag}")
-if(NOT eq1_plugkit_tag MATCHES "^(v[0-9]+\\.[0-9]+\\.[0-9]+|[0-9a-f]{40})$")
+# CMake's regular expressions have no {n}, so a commit hash is checked as hex digits and its length as 40.
+string(LENGTH "${eq1_plugkit_tag}" eq1_plugkit_tag_length)
+if(NOT (eq1_plugkit_tag MATCHES "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+        OR (eq1_plugkit_tag MATCHES "^[0-9a-f]+$" AND eq1_plugkit_tag_length EQUAL 40)))
     message(FATAL_ERROR "plugkit.conf pins plugkit to '${eq1_plugkit_tag}': PLUGKIT_TAG must be a release tag (vX.Y.Z) "
         "or a full commit hash, never a branch (plugkit's ADR 0002)")
+endif()
+# A tag is cloned shallow. A commit hash can't be (git clone --branch takes no hash), so it's cloned whole.
+if(eq1_plugkit_tag MATCHES "^v")
+    set(eq1_plugkit_shallow TRUE)
+else()
+    set(eq1_plugkit_shallow FALSE)
 endif()
 FetchContent_Declare(plugkit
     GIT_REPOSITORY https://github.com/Patrick-M-Bourget/plugkit.git
     GIT_TAG "${eq1_plugkit_tag}"
-    GIT_SHALLOW TRUE
+    GIT_SHALLOW ${eq1_plugkit_shallow}
     SYSTEM
     EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(plugkit)
