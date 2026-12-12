@@ -6,7 +6,7 @@
 #include "PluginProcessor.h"
 #include "plugkit/ui/display/AnalyzerLayer.h"
 #include "display/CurvesLayer.h"
-#include "plugkit/ui/display/EdgeFadeLayer.h"
+#include "plugkit/ui/display/DisplayFades.h"
 #include "plugkit/ui/display/GridLayer.h"
 #include "display/HandlesLayer.h"
 #include "plugkit/ui/Accessibility.h"
@@ -21,12 +21,8 @@
 namespace eq1::display
 {
 using plugkit::ui::display::analyzerScaleLabels;
-using plugkit::ui::display::EdgeFadeOverlay;
-using plugkit::ui::display::EdgeFades;
-using plugkit::ui::display::edgeFadeOverlay;
 using plugkit::ui::display::gridLabels;
 using plugkit::ui::display::paintAnalyzer;
-using plugkit::ui::display::paintEdgeFades;
 using plugkit::ui::display::paintGrid;
 using plugkit::ui::display::spectrumYAt;
 } // namespace eq1::display
@@ -145,7 +141,7 @@ private:
 };
 
 EqDisplay::EqDisplay (PluginProcessor& p, BandEditing& e)
-    : EditorTick::Client (static_cast<juce::Component&> (*this)), processor (p), editing (e), output (p.hostSettings().outputValues()), card (p, e)
+    : EditorTick::Client (static_cast<juce::Component&> (*this)), processor (p), editing (e), output (p.hostSettings().outputValues()), globalBypassFade (*output.globalBypass), card (p, e)
 {
     setName ("EQ Display");
     setTitle ("EQ display");
@@ -163,8 +159,6 @@ EqDisplay::EqDisplay (PluginProcessor& p, BandEditing& e)
     // The taps filled up while no editor read them: the first frame shows only audio from now on.
     for (auto tap : { AnalysisTap::PreEq, AnalysisTap::PostEq, AnalysisTap::Sidechain })
         processor.skipAnalysis (tap);
-    // An editor opened under Global Bypass shows it at once.
-    globalBypassFade = isGlobalBypassOn() ? 1.0f : 0.0f;
 }
 
 bool EqDisplay::updateAnalyzer (double seconds)
@@ -409,11 +403,6 @@ void EqDisplay::tick (double seconds)
     }
 }
 
-bool EqDisplay::isGlobalBypassOn() const
-{
-    return parameters::isOn (output.globalBypass);
-}
-
 bool EqDisplay::stepFades (double seconds)
 {
     const auto elapsed = static_cast<float> (seconds * 1000.0); // ms
@@ -425,7 +414,8 @@ bool EqDisplay::stepFades (double seconds)
         return changed;
     };
     namespace motion = staple::tokens::motion;
-    bool moved = toward (globalBypassFade, isGlobalBypassOn(), motion::globalBypassFadeMs);
+    // An editor opened under Global Bypass shows it at once (GlobalBypassFade's constructor).
+    bool moved = globalBypassFade.step (seconds);
     for (int slot = 1; slot <= numBandSlots; ++slot)
         moved = toward (hoverFades[static_cast<size_t> (slot - 1)], slot == hoveredSlot, motion::hoverFadeMs) || moved;
     // The ghost fades in as it appears, and goes at once.
@@ -601,7 +591,7 @@ display::DisplayFrame EqDisplay::frame() const
                                    .sampleRate = sampleRateOrAssumed (processor),
                                    .mono = ! processor.isStereoPlacementAvailable(),
                                    .hover = hoverFades,
-                                   .globalBypass = globalBypassFade };
+                                   .globalBypass = globalBypassFade.value() };
     for (int slot = 1; slot <= numBandSlots; ++slot)
         result.drawnGains[static_cast<size_t> (slot - 1)] = drawnGain (slot, shown.bands[static_cast<size_t> (slot - 1)]);
     return result;
@@ -622,26 +612,6 @@ int EqDisplay::areaUnderPointer() const
     return pointerArea->slot;
 }
 
-const display::EdgeFadeOverlay& EqDisplay::edgeFadeAt (float scale)
-{
-    const auto* window = getParentComponent();
-    // The window's background is painted over its content's bounds, which this is a child of.
-    jassert (window == nullptr || (window->getPosition().isOrigin() && dynamic_cast<const juce::AudioProcessorEditor*> (window->getParentComponent()) != nullptr));
-    const auto windowBounds = window != nullptr ? window->getLocalBounds() : getLocalBounds();
-    const EdgeFadeFor wanted { getBounds(), windowBounds, scale };
-    if (edgeFadeFor != wanted)
-    {
-        edgeFadeFor = wanted;
-        namespace layout = staple::tokens::layout;
-        const display::EdgeFades fades { .top = layout::fadeTop, .bottom = layout::fadeBottom, .left = layout::fadeLeft, .right = layout::fadeRight };
-        edgeFade = display::edgeFadeOverlay (geometry(), fades, scale, [&] (juce::Graphics& g) {
-            g.addTransform (juce::AffineTransform::translation (-getPosition().toFloat()));
-            staple::paintWindowBackground (g, windowBounds.toFloat());
-        });
-    }
-    return edgeFade;
-}
-
 void EqDisplay::paint (juce::Graphics& g)
 {
     const auto shape = geometry();
@@ -656,7 +626,7 @@ void EqDisplay::paint (juce::Graphics& g)
     if (shownGhost)
         display::paintGhostCurve (g, shape, *shownGhost, frame.sampleRate, ghostFade);
     // The handles, the labels and the ghost's line, glow and readout go over the edge fades, unfaded.
-    display::paintEdgeFades (g, edgeFadeAt (g.getInternalContext().getPhysicalPixelScaleFactor()));
+    edgeFades.paint (g, *this);
     // Where the display starts in the window, whose top left is on a whole device pixel: the cached
     // layers draw from their images only where this is one too.
     const auto origin = getPosition().toFloat();
