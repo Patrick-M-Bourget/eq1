@@ -1,6 +1,6 @@
 #include "Band.h"
 
-#include "Crossfade.h"
+#include "plugkit/Crossfade.h"
 #include "plugkit/Placement.h"
 
 #include <algorithm>
@@ -373,10 +373,10 @@ void Band::process (float* const* channels, int numChannels, std::uint64_t run, 
     {
         copyInput (previousWetChannels);
         countSkipped (previous.runPlaced (previousWetChannels.data(), numChannels, lines, { position, numSamples }));
-        crossfade<float> (shapeCrossfade, previousWetChannels.data(), numChannels, numSamples, [&] (int ch, int i) { return sampleOf (wet, ch, i); });
+        plugkit::crossfade (shapeCrossfade, { previousWetChannels.data(), numChannels, numSamples }, [&] (int ch, int i) { return sampleOf (wet, ch, i); });
         filtered = &previousWet;
     }
-    crossfade<float> (mix, channels, numChannels, numSamples, [&] (int ch, int i) { return sampleOf (*filtered, ch, i); });
+    plugkit::crossfade (mix, { channels, numChannels, numSamples }, [&] (int ch, int i) { return sampleOf (*filtered, ch, i); });
 
     // Faded out: start clean when the Band next fades in.
     if (isSilent())
