@@ -92,7 +92,7 @@ juce::String DetectionRangeBar::Segment::valueText() const
 void DetectionRangeBar::Segment::paint (juce::Graphics& g)
 {
     g.setColour (colour);
-    g.fillRoundedRectangle (getLocalBounds().toFloat().withSizeKeepingCentre (static_cast<float> (getWidth()), layout::segmentHeight), 2.0f);
+    g.fillRoundedRectangle (getLocalBounds().toFloat().withSizeKeepingCentre (static_cast<float> (getWidth()), layout::segmentHeight), layout::segmentRadius);
 }
 
 void DetectionRangeBar::Segment::mouseDown (const juce::MouseEvent& e)

@@ -43,9 +43,11 @@ namespace layout
     constexpr int dynamicsSectionWidth = 134, dynamicsSectionHeight = 108, bandPanelOpenGrowth = 11;
     constexpr int dynamicsSectionPaddingY = 6, dynamicsSectionPaddingX = 10, dynamicsSectionGap = 10;
     constexpr int faderWidth = 26, faderTrack = 80, faderTrackWidth = 7, faderThumbHeight = 16;
+    constexpr float faderThumbLineRadius = 1.0f; // the corners of the line across the Threshold fader's thumb
     constexpr int dynamicsColumnWidth = 78, detectionRangeButtonHeight = 24;
     // The Detection Range bar: its pill handles, the segment's hit height, the labels above and the column.
     constexpr int pillWidth = 12, pillHeight = 20, segmentHitHeight = 12, segmentHeight = 3;
+    constexpr float segmentRadius = 2.0f; // the segment's corners
     constexpr int detectionLabelAbove = 26, detectionColumnHeight = 190;
 } // namespace layout
 
