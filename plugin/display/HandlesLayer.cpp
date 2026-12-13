@@ -82,7 +82,7 @@ Readout dragReadout (int slot, const BandSettings& band)
     juce::String value = valueText::frequency (band.frequency);
     if (hasGain (band.shape))
         value << "  " << valueText::signedDb (band.gain);
-    value << "  Q " << juce::String (band.q, 2);
+    value << "  Q " << valueText::q (band.q);
     return { "Band " + juce::String (slot), value };
 }
 
