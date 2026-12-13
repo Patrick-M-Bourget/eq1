@@ -216,6 +216,7 @@ TEST_CASE ("Every control in the editor has an accessible name in the glossary's
                                          "Gain Scale",
                                          "Global Bypass",
                                          "Hide Band 4 dynamics",
+                                         "Hide help",
                                          juce::String::fromUTF8 ("Load Preset File\xe2\x80\xa6"),
                                          "Next Band",
                                          "Next Preset",

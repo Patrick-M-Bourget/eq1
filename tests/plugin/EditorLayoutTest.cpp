@@ -42,21 +42,22 @@ TEST_CASE ("The window is a 52 px header, the display with the meter's 40 px rai
     REQUIRE (editor->getWidth() == 1200);
     REQUIRE (editor->getHeight() == 760);
 
-    // 14 px padding and 12 px gaps; the display runs flush to the window's left edge.
+    // 14 px padding and 12 px gaps; the display runs flush to the window's left edge. Under the footer, plugkit's help
+    // strip (EditorShell::helpGap and HelpStrip::openHeight) takes 26 px from the display.
     auto areas = areasOf (*editor);
     CHECK (areas.header == juce::Rectangle<int> (14, 14, 1172, 52));
-    CHECK (areas.display == juce::Rectangle<int> (0, 78, 1134, 612));
+    CHECK (areas.display == juce::Rectangle<int> (0, 78, 1134, 586));
     CHECK (areas.meterShown);
-    CHECK (areas.meter == juce::Rectangle<int> (1146, 78, 40, 612));
-    CHECK (areas.footer == juce::Rectangle<int> (14, 702, 1172, 44));
+    CHECK (areas.meter == juce::Rectangle<int> (1146, 78, 40, 586));
+    CHECK (areas.footer == juce::Rectangle<int> (14, 676, 1172, 44));
 
     // Larger: the header and footer keep their height and the rail its width.
     editor->setSize (1500, 900);
     areas = areasOf (*editor);
     CHECK (areas.header == juce::Rectangle<int> (14, 14, 1472, 52));
-    CHECK (areas.display == juce::Rectangle<int> (0, 78, 1434, 752));
-    CHECK (areas.meter == juce::Rectangle<int> (1446, 78, 40, 752));
-    CHECK (areas.footer == juce::Rectangle<int> (14, 842, 1472, 44));
+    CHECK (areas.display == juce::Rectangle<int> (0, 78, 1434, 726));
+    CHECK (areas.meter == juce::Rectangle<int> (1446, 78, 40, 726));
+    CHECK (areas.footer == juce::Rectangle<int> (14, 816, 1472, 44));
 
     // With the meter hidden the display takes its rail and gap.
     editor->setSize (1200, 760);
@@ -64,7 +65,7 @@ TEST_CASE ("The window is a 52 px header, the display with the meter's 40 px rai
     editor->resized();
     areas = areasOf (*editor);
     CHECK_FALSE (areas.meterShown);
-    CHECK (areas.display == juce::Rectangle<int> (0, 78, 1186, 612));
+    CHECK (areas.display == juce::Rectangle<int> (0, 78, 1186, 586));
 }
 
 TEST_CASE ("The Band panel floats over the display's bottom, centred, 36 px above it, at every size and UI Scale, and takes clicks on its slab and bell only")

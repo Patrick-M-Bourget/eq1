@@ -956,7 +956,7 @@ TEST_CASE ("With the dynamics section open the slab grows 11 px up, its bottom w
         CHECK (slab.getWidth() == slabWidth);
         CHECK (slab.getHeight() == slabHeight);
         CHECK (near (slab.getY(), slabTop));
-        CHECK (slab.getBottom() == 654);
+        CHECK (slab.getBottom() == 628);
         for (auto* title : { "Band 1 Bypass", "Band 1 Solo", "Previous Band", "Next Band", "Band 1 Delete" })
         {
             INFO (title);
@@ -969,19 +969,19 @@ TEST_CASE ("With the dynamics section open the slab grows 11 px up, its bottom w
         }
         CHECK (near (at (host.control ("Band 1 Slope")).getY(), slopeTop));
     };
-    check (492, 115, 539, 545, 570, 612);
+    check (492, 115, 513, 519, 544, 586);
 
     host.set (1, "dynamic_range", -6.0f);
     host.settleAnimations (400);
     REQUIRE (panel.isDynamicsOpen());
-    check (634, 126, 528, 534, 565, 607);
+    check (634, 126, 502, 508, 539, 581);
     // The dynamics section inside the slab.
     auto& section = *host.findAll<eq1::DynamicsSection>().front();
     CHECK (panel.slabBounds().contains (panel.getParentComponent()->getLocalArea (&section, section.getLocalBounds())));
 
     host.control<juce::Button> ("Hide Band 1 dynamics").onClick();
     host.settleAnimations (400);
-    check (492, 115, 539, 545, 570, 612);
+    check (492, 115, 513, 519, 544, 586);
 }
 
 TEST_CASE ("The Threshold fader's top step is Auto: a double-click sets Auto, and a drag is one undo step across Threshold and Auto")
