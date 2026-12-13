@@ -88,6 +88,9 @@ if(EQ1_BUILD_PLUGIN)
     # Tests tagged [clipboard] use the system clipboard, one per machine, so they never run at once.
     catch_discover_tests(eq1_plugin_tests TEST_SPEC "~[clipboard]")
     catch_discover_tests(eq1_plugin_tests TEST_SPEC "[clipboard]" PROPERTIES RESOURCE_LOCK system_clipboard)
+
+    # Every parameter's text reads back through the CLAP, as a host converts it.
+    plugkit_add_clap_text_test(eq1)
 endif()
 
 if(EQ1_BUILD_PLUGIN)
