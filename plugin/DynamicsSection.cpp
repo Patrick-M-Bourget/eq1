@@ -2,20 +2,15 @@
 
 #include "Parameters.h"
 #include "PluginProcessor.h"
-#include "plugkit/ui/ValueText.h"
 #include "plugkit/ui/staple/Fonts.h"
 #include "plugkit/ui/staple/Light.h"
 #include "plugkit/ui/staple/Painting.h"
-#include "plugkit/ui/staple/controls/ParseValue.h"
 #include "staple/Tokens.h"
 
-#include <cmath>
 #include <tuple>
 
 namespace eq1
 {
-namespace valueText = plugkit::ui::valueText;
-
 namespace
 {
 namespace tokens = staple::tokens;
@@ -25,128 +20,6 @@ namespace layout = tokens::layout;
 // Threshold's top in dB; the fader's position above it is Auto.
 constexpr double thresholdTopDb = parameterRanges::threshold.high;
 } // namespace
-
-//==============================================================================
-ThresholdFader::ThresholdFader (PluginProcessor& p)
-    : KeyboardSlider ("Threshold"), EditorTick::Client (static_cast<juce::Component&> (*this)), processor (p)
-{
-    setSliderStyle (juce::Slider::LinearVertical);
-    setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
-    setHasFocusOutline (true);
-    setRange (parameterRanges::threshold.low, autoPosition, 0.1);
-    setDoubleClickReturnValue (true, autoPosition);
-    textFromValueFunction = [] (double value) { return isAuto (value) ? juce::String ("Auto") : valueText::signedDb (value); };
-    valueFromTextFunction = [] (const juce::String& text) {
-        if (text.trim().equalsIgnoreCase ("Auto"))
-            return autoPosition;
-        return juce::jmin (thresholdTopDb, staple::parseValue (text, "dB").value_or (text.getDoubleValue()));
-    };
-    // Between 0 dB and Auto there are no values: a step up from 0 dB is Auto, a step down from Auto 0 dB.
-    landStep = [] (double from, double to) {
-        if (isAuto (from))
-            return to < from ? thresholdTopDb : from;
-        return isAuto (to) ? autoPosition : to;
-    };
-    ballistics.reset();
-    level = levelFloorDb;
-}
-
-juce::Rectangle<float> ThresholdFader::track() const
-{
-    return getLocalBounds().toFloat().withSizeKeepingCentre (static_cast<float> (layout::faderTrackWidth), static_cast<float> (getHeight()));
-}
-
-float ThresholdFader::thumbCentreY (double position)
-{
-    const float thumb = layout::faderThumbHeight;
-    const auto travel = static_cast<float> (getHeight()) - thumb;
-    return thumb / 2.0f + (1.0f - static_cast<float> (valueToProportionOfLength (juce::jlimit (getMinimum(), getMaximum(), position)))) * travel;
-}
-
-float ThresholdFader::levelTopY (double levelDb)
-{
-    if (levelDb < getMinimum())
-        return static_cast<float> (getHeight());
-    return thumbCentreY (std::min (levelDb, thresholdTopDb));
-}
-
-void ThresholdFader::tick (double seconds)
-{
-    // A newly metered Band starts from nothing rather than from the last one's falling level.
-    if (const int slot = processor.meteredSlot(); slot != meteredSlot)
-    {
-        meteredSlot = slot;
-        ballistics.reset();
-    }
-    const double read = ballistics.update (processor.readDetectionLevel(), seconds);
-    moving = ! juce::exactlyEqual (read, level);
-    if (isShowing() && std::abs (levelTopY (read) - levelTopY (level)) > 0.1f)
-        repaint();
-    level = read;
-}
-
-void ThresholdFader::paint (juce::Graphics& g)
-{
-    // The track, with the meter's colours faint behind it and the Detection Level filling it.
-    const auto bar = track();
-    juce::Path shape;
-    shape.addRoundedRectangle (bar, tokens::size::r1);
-    g.setColour (colour::faderTrack);
-    g.fillPath (shape);
-    {
-        const juce::Graphics::ScopedSaveState saved (g);
-        g.reduceClipRegion (shape);
-        // The meter's colours up the whole track.
-        const auto gradient = staple::meterGradient (bar.getBottom(), bar.getY(), tokens::dynamics::meterStop2, tokens::dynamics::meterStop3);
-        auto faint = gradient;
-        faint.multiplyOpacity (tokens::dynamics::meterBehindAlpha);
-        g.setGradientFill (faint);
-        g.fillRect (bar);
-        g.setGradientFill (gradient);
-        g.fillRect (bar.withTop (levelTopY (level)));
-    }
-
-    // The thumb: "A" at Auto, else a line.
-    const float thumbY = thumbCentreY (getValue());
-    const auto thumb = juce::Rectangle<float> (static_cast<float> (getWidth()), static_cast<float> (layout::faderThumbHeight))
-                           .withCentre ({ static_cast<float> (getWidth()) / 2.0f, thumbY });
-    staple::drawPillThumb (g, thumb, tokens::size::r1, colour::thumbTop, colour::thumbBottom, tokens::size::r1);
-    if (isAuto (getValue()))
-    {
-        g.setColour (colour::text1);
-        g.setFont (staple::font (tokens::size::fs1, staple::Weight::semiBold));
-        g.drawText ("A", thumb, juce::Justification::centred, false);
-    }
-    else
-    {
-        g.setColour (colour::thumbLine);
-        g.fillRoundedRectangle (juce::Rectangle<float> (12.0f, 2.0f).withCentre (thumb.getCentre()), layout::faderThumbLineRadius);
-    }
-}
-
-void ThresholdFader::mouseDown (const juce::MouseEvent& e)
-{
-    if (isEnabled() && e.mods.isLeftButtonDown())
-        startMouseDrag (e);
-}
-
-void ThresholdFader::mouseDrag (const juce::MouseEvent& e)
-{
-    continueMouseDrag (e);
-}
-
-void ThresholdFader::mouseUp (const juce::MouseEvent&)
-{
-    endMouseDrag();
-}
-
-double ThresholdFader::valueDraggedBy (double from, float pixels, bool)
-{
-    const auto travel = static_cast<float> (getHeight() - layout::faderThumbHeight);
-    const double value = proportionOfLengthToValue (juce::jlimit (0.0, 1.0, valueToProportionOfLength (from) + pixels / travel));
-    // The top step is Auto, whole.
-    return isAuto (value) ? autoPosition : value;
-}
 
 //==============================================================================
 class DynamicsSection::DetectionRangeButton final : public juce::Button
@@ -210,9 +83,19 @@ private:
 
 //==============================================================================
 DynamicsSection::DynamicsSection (PluginProcessor& p)
-    : processor (p), threshold (p), detectionRange (std::make_unique<DetectionRangeButton>()), attack (tokens::knob::small, "Attack"),
+    : processor (p), threshold (parameterRanges::threshold.low, thresholdTopDb), detectionRange (std::make_unique<DetectionRangeButton>()), attack (tokens::knob::small, "Attack"),
       release (tokens::knob::small, "Release")
 {
+    threshold.setAuto ("Auto", "A");
+    // A newly metered Band starts from nothing rather than from the last one's falling level.
+    threshold.readLevel = [this] {
+        if (const int metered = processor.meteredSlot(); metered != meteredSlot)
+        {
+            meteredSlot = metered;
+            threshold.resetLevel();
+        }
+        return processor.readDetectionLevel();
+    };
     threshold.onDragStart = [this] {
         thresholdDragging = true;
         thresholdAttachment->beginGesture();
@@ -355,7 +238,7 @@ void DynamicsSection::showThreshold()
     auto& state = processor.parameterState();
     const auto& level = parameters::lookUp (state, parameters::thresholdId (slot));
     const bool automatic = parameters::isOn (parameters::lookUp (state, parameters::thresholdAutoId (slot)));
-    threshold.setValue (automatic ? ThresholdFader::autoPosition : level.convertFrom0to1 (level.getValue()), juce::dontSendNotification);
+    threshold.setValue (automatic ? threshold.autoPosition() : level.convertFrom0to1 (level.getValue()), juce::dontSendNotification);
 }
 
 void DynamicsSection::storeThreshold()
@@ -363,7 +246,7 @@ void DynamicsSection::storeThreshold()
     if (slot == 0 || thresholdAttachment == nullptr)
         return;
     const double value = threshold.getValue();
-    const bool automatic = ThresholdFader::isAuto (value);
+    const bool automatic = threshold.isAuto (value);
     // A drag is one gesture on both parameters; a key step or a typed value is one undo step too.
     if (thresholdDragging)
     {

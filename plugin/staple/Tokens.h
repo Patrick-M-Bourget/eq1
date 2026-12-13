@@ -1,7 +1,7 @@
 #pragma once
-// eq1's own Staple tokens, beside the kit's (plugkit/ui/staple/Tokens.h, which this includes): the Band palette,
-// the window's size and its display's, Band panel's and Detection Range bar's layout, and the dynamics, handle,
-// Dynamic Range Handle, ghost, Hover Card and Band curve tokens. The values are in docs/staple-handoff/tokens.json
+// eq1's own Staple tokens, beside the kit's (plugkit/ui/staple/Tokens.h, which this includes and which holds the
+// suite's Band palette, the point and range handles' sizes and the range bar's): the window's size and its
+// display's and Band panel's layout, and the dynamics, ghost, Hover Card and Band curve tokens. The values are in docs/staple-handoff/tokens.json
 // and HANDOFF.md's visual spec, kept by hand. The only place in plugin/ a colour is written as a number
 // (scripts/check.sh docs).
 #include "plugkit/ui/staple/Tokens.h"
@@ -10,16 +10,6 @@
 
 namespace staple::tokens
 {
-// 24 band colours (slot 1-24) and their desaturated bypassed variants
-inline const juce::Colour band[24] = {
-    juce::Colour (0xFF58C0F8), juce::Colour (0xFFF19E63), juce::Colour (0xFF7FC982), juce::Colour (0xFFDC98E0), juce::Colour (0xFF28CBDA), juce::Colour (0xFFFA938C), juce::Colour (0xFFBAA4FB), juce::Colour (0xFFD9AD4C), juce::Colour (0xFF8DB2FF), juce::Colour (0xFFB2BE5A), juce::Colour (0xFFF291B8), juce::Colour (0xFF46CEB0),
-    juce::Colour (0xFF9BD0FF), juce::Colour (0xFFF3C085), juce::Colour (0xFF92DEB5), juce::Colour (0xFFF5B3DE), juce::Colour (0xFF7FD9F5), juce::Colour (0xFFFFB69C), juce::Colour (0xFFDEBAF9), juce::Colour (0xFFD9CC83), juce::Colour (0xFFBEC4FF), juce::Colour (0xFFB6D795), juce::Colour (0xFFFFB1BC), juce::Colour (0xFF7ADFD8)
-};
-inline const juce::Colour bandBypassed[24] = {
-    juce::Colour (0xFF8AAABD), juce::Colour (0xFFBC9E8A), juce::Colour (0xFF94AD94), juce::Colour (0xFFB49BB4), juce::Colour (0xFF84ADB2), juce::Colour (0xFFBF9A96), juce::Colour (0xFFA6A0BE), juce::Colour (0xFFB2A385), juce::Colour (0xFF97A5C2), juce::Colour (0xFFA3A888), juce::Colour (0xFFBD99A6), juce::Colour (0xFF88AEA3),
-    juce::Colour (0xFF90A7C0), juce::Colour (0xFFB7A087), juce::Colour (0xFF8DAE9B), juce::Colour (0xFFB99AAE), juce::Colour (0xFF86ACB8), juce::Colour (0xFFBE9C90), juce::Colour (0xFFAD9DBA), juce::Colour (0xFFABA686), juce::Colour (0xFF9EA2C1), juce::Colour (0xFF9BAB8D), juce::Colour (0xFFBF999E), juce::Colour (0xFF85AEAB)
-};
-
 // eq1's window and its areas at 100 % UI scale (HANDOFF.md §2, §4, §9), beside the kit's padding, gap, header,
 // footer, meter rail and menus.
 namespace layout
@@ -42,43 +32,9 @@ namespace layout
     // bandPanelOpenGrowth upwards while it is open.
     constexpr int dynamicsSectionWidth = 134, dynamicsSectionHeight = 108, bandPanelOpenGrowth = 11;
     constexpr int dynamicsSectionPaddingY = 6, dynamicsSectionPaddingX = 10, dynamicsSectionGap = 10;
-    constexpr int faderWidth = 26, faderTrack = 80, faderTrackWidth = 7, faderThumbHeight = 16;
-    constexpr float faderThumbLineRadius = 1.0f; // the corners of the line across the Threshold fader's thumb
+    constexpr int faderWidth = 26, faderTrack = 80; // the Threshold fader's box; its look is plugkit's (tokens::slideOut)
     constexpr int dynamicsColumnWidth = 78, detectionRangeButtonHeight = 24;
-    // The Detection Range bar: its pill handles, the segment's hit height, the labels above and the column.
-    constexpr int pillWidth = 12, pillHeight = 20, segmentHitHeight = 12, segmentHeight = 3;
-    constexpr float segmentRadius = 2.0f; // the segment's corners
-    constexpr int detectionLabelAbove = 26, detectionColumnHeight = 190;
 } // namespace layout
-
-// The dynamics section and the Detection Range bar: the meter gradient behind the Threshold fader's
-// track (its stops at 55 % and 78 % up), and the column of the Band's colour over the bar.
-namespace dynamics
-{
-    constexpr float meterBehindAlpha = 0.16f, meterStop2 = 0.55f, meterStop3 = 0.78f;
-    constexpr float columnAlpha = 0.16f;
-} // namespace dynamics
-
-// Band handles on the display (HANDOFF.md §4 "Band handles"): sizes in px, alphas 0 to 1.
-namespace handle
-{
-    constexpr float diameter = 16.0f, hoverScale = 1.15f, selectedDiameter = 22.0f;
-    constexpr float selectedRing = 2.0f, glow = 10.0f, glowAlpha = 0.4f, sheenAlpha = 0.16f;
-    constexpr float sheenReach = 0.7f;                            // of the radius, where the sheen reaches 0
-    constexpr float ring = 1.0f;                                  // handleRing, around an unselected handle
-    constexpr float bypassedAlpha = 0.85f, bypassedRingAlpha = 0.6f; // a Bypassed handle, and its selected ring
-    constexpr float hitRadius = 9.0f;                             // at least, from the centre
-    constexpr float soloRing = 2.0f, soloRingOffset = 5.0f;       // the Solo cue's ring, outside the handle
-} // namespace handle
-
-// The Dynamic Range Handle on the display: two triangles in the Band's colour, in a hit area.
-namespace dynamicRangeHandle
-{
-    constexpr float triangleWidth = 10.0f, triangleHeight = 7.0f, gap = 3.0f;
-    constexpr float width = 18.0f, height = 26.0f;
-    constexpr float belowHandle = 26.0f, edgeInset = 14.0f; // with no Dynamic Range; kept inside the top and bottom
-    constexpr float restingAlpha = 0.55f;                   // other Dynamic Bands' handles, until hovered
-} // namespace dynamicRangeHandle
 
 // The ghost Bell over empty space (HANDOFF.md §5.1).
 namespace ghost

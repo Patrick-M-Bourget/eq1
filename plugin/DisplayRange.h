@@ -13,9 +13,8 @@ namespace eq1
 using HeardGains = std::array<std::optional<double>, numBandSlots>;
 HeardGains heardGains (const Settings& settings);
 
-// The Display Range once the Heard Gains have gone from seen to now. When a Band's Heard Gain has
-// changed to strictly beyond rangeDb, the smallest of 6, 12 and 30 that fits every Band, or 30 when
-// none does; otherwise rangeDb, even with a Band beyond it: it never zooms back in by itself.
+// The Display Range once the Heard Gains have gone from seen to now: plugkit's fit (plugkit::ui::display::
+// fittedDisplayRangeDb), zooming out only when a Band's Heard Gain changes beyond it.
 int fittedDisplayRangeDb (int rangeDb, const HeardGains& seen, const HeardGains& now);
 
 } // namespace eq1
