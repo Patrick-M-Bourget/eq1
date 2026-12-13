@@ -2,6 +2,7 @@
 
 #include "PluginProcessor.h"
 #include "plugkit/ui/ShowMenu.h"
+#include "plugkit/ui/ValueText.h"
 
 namespace eq1
 {
@@ -13,9 +14,10 @@ constexpr int ranges[] = { 6, 12, 30 };
 // The menu's width and rows (HANDOFF.md, the Display Range listbox).
 constexpr int menuWidth = 93, menuRowHeight = 26;
 
+// "±12 dB": plus or minus the range, in whole dB (ValueText's dB with no sign of its own).
 juce::String rangeText (int rangeDb)
 {
-    return juce::String::charToString (0x00B1) + juce::String (rangeDb) + " dB";
+    return juce::String::charToString (0x00B1) + plugkit::ui::valueText::signedDb (rangeDb, { .decimals = 0, .plus = false });
 }
 } // namespace
 
