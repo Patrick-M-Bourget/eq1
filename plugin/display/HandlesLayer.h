@@ -3,6 +3,7 @@
 #include "DisplayFrame.h"
 #include "DisplayGeometry.h"
 #include "plugkit/ui/staple/Painting.h"
+#include "plugkit/ui/staple/controls/HandlePainting.h"
 
 #include <vector>
 
@@ -19,17 +20,12 @@ struct HandleState
     bool dragged = false;      // being dragged
     float globalBypass = 0.0f; // 0 to 1, through Global Bypass's fade
 };
-struct HandleStyle
-{
-    float diameter = 0.0f;
-    juce::Colour fill, ring;
-    float ringWidth = 0.0f;
-    float glowAlpha = 0.0f; // of the Band's colour, around a selected handle
-    juce::DropShadow shadow;
-};
-// A flat 16 px dot in the Band's colour with a 1 px dark ring, x1.15 on hover; selected 22 px with a
-// 2 px white ring and a 40 % glow; x1.15 while dragged. Bypassed, and every handle under Global Bypass,
-// in the bypassed colour at 85 % with no glow, a selected one's ring at 60 % white.
+using HandleStyle = staple::handles::PointStyle;
+
+// The Band's point handle (plugkit's, staple::handles::pointStyle) in its colour from the suite's palette: a flat 16 px
+// dot with a 1 px dark ring, x1.15 on hover; selected 22 px with a 2 px white ring and a 40 % glow; x1.15 while
+// dragged. Bypassed, and every handle under Global Bypass, in the bypassed colour at 85 % with no glow, a selected
+// one's ring at 60 % white.
 HandleStyle handleStyle (const HandleState& state);
 
 // A Dynamic Range Handle: the ▲▼ on the display that sets a Band's Dynamic Range.
@@ -44,7 +40,7 @@ struct DynamicRangeHandle
 // Dynamics Bypass, at 55 % until hovered. Each sits at its Band's Frequency and Heard Gain + Dynamic
 // Range, or 26 px below its handle with none, and 14 px inside the top and bottom.
 std::vector<DynamicRangeHandle> dynamicRangeHandles (const DisplayGeometry& geometry, const DisplayFrame& frame);
-// A Dynamic Range Handle's 18 x 26 px hit area.
+// A Dynamic Range Handle's 18 x 26 px hit area (plugkit's range handle's).
 juce::Rectangle<float> dynamicRangeHandleArea (juce::Point<float> centre);
 
 // What the readout beside a dragged Band says: "Band 4" over "1.00 kHz  +3.0 dB  Q 1.00", Gain left out

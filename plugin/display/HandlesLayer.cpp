@@ -18,7 +18,6 @@ namespace
 namespace tokens = staple::tokens;
 namespace colour = staple::tokens::colour;
 namespace size = staple::tokens::size;
-namespace handle = staple::tokens::handle;
 
 // How far up and right of its handle the readout's card sits.
 constexpr float readoutOffset = 12.0f;
@@ -27,26 +26,12 @@ constexpr float readoutOffset = 12.0f;
 HandleStyle handleStyle (const HandleState& state)
 {
     const auto index = static_cast<size_t> (state.slot - 1);
-    // How far into the bypassed look: all the way when Bypassed, else as far as Global Bypass has faded.
-    const float t = state.bypassed ? 1.0f : state.globalBypass;
-    HandleStyle style;
-    const float scale = state.dragged || ! state.selected ? juce::jmap (state.dragged ? 1.0f : state.hover, 1.0f, handle::hoverScale) : 1.0f;
-    style.diameter = (state.selected ? handle::selectedDiameter : handle::diameter) * scale;
-    style.fill = tokens::band[index].interpolatedWith (tokens::bandBypassed[index].withAlpha (handle::bypassedAlpha), t);
-    if (state.selected)
-    {
-        style.ring = colour::handleSelectedRing.interpolatedWith (colour::handleSelectedRing.withAlpha (handle::bypassedRingAlpha), t);
-        style.ringWidth = handle::selectedRing;
-        style.glowAlpha = handle::glowAlpha * (1.0f - t);
-        style.shadow = tokens::shadow::selectedHandle;
-    }
-    else
-    {
-        style.ring = colour::handleRing;
-        style.ringWidth = handle::ring;
-        style.shadow = tokens::shadow::handle;
-    }
-    return style;
+    return staple::handles::pointStyle ({ .selected = state.selected,
+                                          .bypassed = state.bypassed,
+                                          .hover = state.hover,
+                                          .dragged = state.dragged,
+                                          .globalBypass = state.globalBypass },
+                                        tokens::band[index], tokens::bandBypassed[index]);
 }
 
 std::vector<DynamicRangeHandle> dynamicRangeHandles (const DisplayGeometry& geometry, const DisplayFrame& frame)
@@ -74,7 +59,7 @@ std::vector<DynamicRangeHandle> dynamicRangeHandles (const DisplayGeometry& geom
 
 juce::Rectangle<float> dynamicRangeHandleArea (juce::Point<float> centre)
 {
-    return juce::Rectangle<float> (tokens::dynamicRangeHandle::width, tokens::dynamicRangeHandle::height).withCentre (centre);
+    return staple::handles::rangeHandleArea (centre);
 }
 
 Readout dragReadout (int slot, const BandSettings& band)
@@ -88,38 +73,6 @@ Readout dragReadout (int slot, const BandSettings& band)
 
 namespace
 {
-void paintDynamicRangeHandle (juce::Graphics& g, const DynamicRangeHandle& dynamicRangeHandle, juce::Colour bandColour)
-{
-    namespace size = tokens::dynamicRangeHandle;
-    const auto c = dynamicRangeHandle.centre;
-    const float half = size::triangleWidth / 2.0f, offset = size::gap / 2.0f;
-    juce::Path triangles;
-    triangles.addTriangle (c.x, c.y - offset - size::triangleHeight, c.x + half, c.y - offset, c.x - half, c.y - offset);
-    triangles.addTriangle (c.x, c.y + offset + size::triangleHeight, c.x + half, c.y + offset, c.x - half, c.y + offset);
-    g.setColour (bandColour.withMultipliedAlpha (dynamicRangeHandle.alpha));
-    g.fillPath (triangles);
-}
-
-void paintHandle (juce::Graphics& g, juce::Point<float> centre, const HandleStyle& style, juce::Colour bandColour, staple::SoftShadowCache& shadows, juce::Point<float> origin)
-{
-    const float r = style.diameter / 2.0f;
-    const auto circle = juce::Rectangle<float> (style.diameter, style.diameter).withCentre (centre);
-    // The shadow and the glow are stacked translucent circles, with no blur.
-    shadows.draw (g, origin, circle, r, style.shadow);
-    // The glow, on the selected handles only, is drawn directly: from an image, its faint layers of
-    // colour round off past what the screens allow (docs/performance.md, "Paint time").
-    if (style.glowAlpha > 0.0f)
-        staple::drawSoftShadow (g, circle.expanded (1.0f), r + 1.0f, { bandColour.withAlpha (style.glowAlpha), static_cast<int> (handle::glow), {} });
-    g.setColour (style.fill);
-    g.fillEllipse (circle);
-    // A centred white sheen, gone at 70 % of the radius.
-    const auto sheen = colour::sheen.withAlpha (handle::sheenAlpha);
-    g.setGradientFill (juce::ColourGradient (sheen, centre, sheen.withAlpha (0.0f), centre.translated (r * handle::sheenReach, 0.0f), true));
-    g.fillEllipse (circle);
-    g.setColour (style.ring);
-    g.drawEllipse (circle.reduced (style.ringWidth / 2.0f), style.ringWidth);
-}
-
 void paintReadout (juce::Graphics& g, const DisplayGeometry& geometry, juce::Point<float> handleCentre, const Readout& readout)
 {
     constexpr auto height = static_cast<float> (staple::readoutCard::height);
@@ -129,27 +82,12 @@ void paintReadout (juce::Graphics& g, const DisplayGeometry& geometry, juce::Poi
     staple::drawReadoutCard (g, box, readout.title, readout.value);
 }
 
-void paintSoloCue (juce::Graphics& g, juce::Point<float> centre, float diameter)
-{
-    const float r = diameter / 2.0f + handle::soloRingOffset;
-    g.setColour (colour::text1);
-    g.drawEllipse (juce::Rectangle<float> (2.0f * r, 2.0f * r).withCentre (centre), handle::soloRing);
-    const auto font = staple::font (size::fs1);
-    const juce::String text ("Solo");
-    const auto pill = juce::Rectangle<float> (static_cast<float> (staple::textWidth (font, text)) + 8.0f, 14.0f)
-                          .withCentre ({ centre.x, centre.y - r - 4.0f - 7.0f });
-    g.setColour (colour::menu);
-    g.fillRoundedRectangle (pill, size::r1);
-    g.setColour (colour::text1);
-    g.setFont (font);
-    g.drawText (text, pill, juce::Justification::centred, false);
-}
 } // namespace
 
 void paintHandles (juce::Graphics& g, const DisplayGeometry& geometry, const DisplayFrame& frame, staple::SoftShadowCache& shadows, juce::Point<float> origin)
 {
     for (const auto& dynamicRangeHandle : dynamicRangeHandles (geometry, frame))
-        paintDynamicRangeHandle (g, dynamicRangeHandle, bandColour (dynamicRangeHandle.slot));
+        staple::handles::paintRangeHandle (g, dynamicRangeHandle.centre, bandColour (dynamicRangeHandle.slot), dynamicRangeHandle.alpha);
 
     // The selected handles go on top.
     const auto draw = [&] (int slot) {
@@ -162,9 +100,9 @@ void paintHandles (juce::Graphics& g, const DisplayGeometry& geometry, const Dis
                                           .dragged = frame.dragging && selected,
                                           .globalBypass = frame.globalBypass });
         const auto centre = handleOf (geometry, band);
-        paintHandle (g, centre, style, bandColour (slot), shadows, origin);
+        staple::handles::paintPoint (g, centre, style, bandColour (slot), shadows, origin);
         if (slot == frame.soloedSlot)
-            paintSoloCue (g, centre, style.diameter);
+            staple::handles::paintSoloCue (g, centre, style.diameter);
     };
     for (int pass = 0; pass < 2; ++pass)
         for (int slot = 1; slot <= numBandSlots; ++slot)

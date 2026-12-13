@@ -988,9 +988,9 @@ TEST_CASE ("The Threshold fader's top step is Auto: a double-click sets Auto, an
 {
     DynamicEditor host;
     auto& history = host.processor.editHistory();
-    auto& fader = host.control<eq1::ThresholdFader> ("Band 1 Threshold");
+    auto& fader = host.control<staple::ThresholdFader> ("Band 1 Threshold");
     REQUIRE (host.value (1, "threshold_auto") == 1.0f);
-    const float thumbAuto = fader.thumbCentreY (eq1::ThresholdFader::autoPosition);
+    const float thumbAuto = fader.thumbCentreY (fader.autoPosition());
     CHECK_THAT (thumbAuto, WithinAbs (8.0, 1.0e-4)); // the top of the travel
 
     // A click doesn't move it.
@@ -1017,14 +1017,14 @@ TEST_CASE ("The Threshold fader's top step is Auto: a double-click sets Auto, an
 TEST_CASE ("The Detection Level reaches the Threshold fader's thumb for the Threshold it equals, and never Auto")
 {
     DynamicEditor host;
-    auto& fader = host.control<eq1::ThresholdFader> ("Band 1 Threshold");
+    auto& fader = host.control<staple::ThresholdFader> ("Band 1 Threshold");
     for (double level : { -60.0, -42.5, -12.0, 0.0 })
     {
         CAPTURE (level);
         CHECK_THAT (fader.levelTopY (level), WithinAbs (fader.thumbCentreY (level), 1.0e-4));
     }
     // Above 0 dB it stops at 0 dB, short of Auto; below the fader's bottom the track is empty.
-    CHECK (fader.thumbCentreY (0.0) > fader.thumbCentreY (eq1::ThresholdFader::autoPosition));
+    CHECK (fader.thumbCentreY (0.0) > fader.thumbCentreY (fader.autoPosition()));
     CHECK_THAT (fader.levelTopY (6.0), WithinAbs (fader.thumbCentreY (0.0), 1.0e-4));
     CHECK_THAT (fader.levelTopY (-70.0), WithinAbs (fader.getHeight(), 1.0e-4));
     CHECK_THAT (fader.levelTopY (eq1::levelFloorDb), WithinAbs (fader.getHeight(), 1.0e-4));
