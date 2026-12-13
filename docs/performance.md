@@ -114,7 +114,7 @@ Of the arm64 VST3's 2.76 MB saved, `strip -x` alone would have taken 1.71 MB (th
 
 What remains of code eq1 never runs: libjpg (94 KB; JUCE has no flag for it, `JUCE_INCLUDE_JPEGLIB_CODE=0` wants an external libjpeg instead), and lunasvg (98 KB), JUCE's SVG parser. libpng and zlib stay on purpose: the screens tests write PNGs. harfbuzz (0.67 MB) shapes every string the editor draws.
 
-**Engine heap.** `tests/engine/FootprintTest.cpp` (tagged `[footprint]`, in the normal test run) constructs one `Engine`, prepares it stereo, and reads from `eq1::test::AllocationGuard` what the heap holds: the bytes the allocator gave out, less what was freed meanwhile, in the allocator's own block sizes (`malloc_size`, `_msize`). It fails above its ceilings, `heapCeilingBytes48k` and `heapCeilingBytes192k`, set about 5% above the figures measured here; a change that shrinks the Engine lowers them.
+**Engine heap.** `tests/engine/FootprintTest.cpp` (tagged `[footprint]`, in the normal test run) constructs one `Engine`, prepares it stereo, and reads from plugkit's `plugkit::test::AllocationGuard` (`plugkit/test/AllocationGuard.h`) what the heap holds: the bytes the allocator gave out, less what was freed meanwhile, in the allocator's own block sizes (`malloc_size`, `_msize`). It fails above its ceilings, `heapCeilingBytes48k` and `heapCeilingBytes192k`, set about 5% above the figures measured here; a change that shrinks the Engine lowers them.
 
 | Sample rate | Heap per stereo Engine | Ceiling |
 | --- | --- | --- |

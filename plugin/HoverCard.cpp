@@ -91,7 +91,7 @@ juce::String HoverCard::Value::text()
         case Kind::gain:
             return valueText::signedDb (value, { .decimals = 2 });
         case Kind::q:
-            return "Q " + juce::String (value, value < 1.0 ? 3 : 2);
+            return "Q " + valueText::q (value, value < 1.0 ? 3 : 2);
     }
     return {};
 }

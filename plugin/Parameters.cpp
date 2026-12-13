@@ -221,9 +221,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     // right (or Side).
     const auto outputGainText = juce::AudioParameterFloatAttributes()
                                     .withLabel ("dB")
-                                    .withStringFromValueFunction ([] (float value, int) {
-                                        return value <= outputGainSilentDb ? juce::String ("-inf") : juce::String (value, 2);
-                                    })
+                                    // The parameter's own text, which hosts show and save (not ValueText's).
+                                    .withStringFromValueFunction ([] (float value, int) { return value <= outputGainSilentDb ? juce::String ("-inf") : juce::String (value, 2); })
                                     .withValueFromStringFunction ([] (const juce::String& text) {
                                         return text.trim().equalsIgnoreCase ("-inf") ? outputGainSilentDb : text.getFloatValue();
                                     });

@@ -4,12 +4,11 @@
 #include "OutputPopover.h"
 #include "Parameters.h"
 #include "plugkit/ui/EditorTick.h"
+#include "plugkit/ui/FooterBypass.h"
 #include "plugkit/ui/KeyboardSlider.h"
 #include "plugkit/ui/OutputReadout.h"
 #include "plugkit/ui/UiScaleMenu.h"
-#include "plugkit/ui/staple/controls/IconButton.h"
 #include "plugkit/ui/staple/controls/TextChip.h"
-#include "plugkit/ui/staple/controls/Tween.h"
 
 #include "eq1/Settings.h"
 
@@ -60,8 +59,8 @@ private:
     bool notApplied = false;
 };
 
-// The window's footer (HANDOFF.md §4, §5.7, §5.12): from the left, Global Bypass (with "Bypassed"
-// beside it while on) and the Analyzer button; at the right, the Gain Scale and Output readouts and the
+// The window's footer (HANDOFF.md §4, §5.7, §5.12): from the left, Global Bypass (plugkit's FooterBypass, with
+// "Bypassed" beside it while on) and the Analyzer button; at the right, the Gain Scale and Output readouts and the
 // UI Scale menu. Under Global Bypass the readouts are drawn in text4, not applied. Output opens the
 // output popover; the Analyzer button, which reads the sources the Analyzer shows, opens the Analyzer
 // popover. It follows Global Bypass, the Output readout's level and the Analyzer's sources on the
@@ -72,7 +71,6 @@ public:
     explicit FooterBar (PluginProcessor& processor);
     ~FooterBar() override;
 
-    void paint (juce::Graphics& g) override;
     void resized() override;
 
     // After a UI Scale is picked, with its percent.
@@ -82,7 +80,7 @@ public:
 
     // Toggles Global Bypass as a click on its button does (Cmd/Ctrl+B).
     void toggleGlobalBypass();
-    bool isBypassedLabelShown() const { return bypassedShown; }
+    bool isBypassedLabelShown() const { return globalBypass.isBypassedLabelShown(); }
 
     OutputPopover& getOutputPopover() { return outputPopover; }
     AnalyzerPopover& getAnalyzerPopover() { return analyzerPopover; }
@@ -90,23 +88,19 @@ public:
 private:
     void tick (double seconds) override;
     void showAnalyzerSources();
-    void showBypass();
+    void showBypass (bool on);
     void showOutputLevel();
 
-    using ButtonAttachment = juce::AudioProcessorValueTreeState::ButtonAttachment;
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
 
     PluginProcessor& processor;
-    staple::IconButton globalBypass { "Global Bypass", staple::Icon::power };
+    plugkit::ui::FooterBypass globalBypass;
     juce::Label analyzerLabel;
     AnalyzerButton analyzer;
     GainScaleReadout gainScale;
     OutputReadout output;
     UiScaleMenu uiScale;
     std::unique_ptr<SliderAttachment> gainScaleAttachment, outputGainAttachment;
-    std::unique_ptr<ButtonAttachment> globalBypassAttachment;
-    bool bypassedShown = false;
-    staple::Tween bypassedFade { staple::tokens::motion::dur2Ms, 0.0f }; // "Bypassed" fading in
     // Auto Gain's estimate, and the inputs it was worked out for (autoGainInputs).
     Settings estimatedFor;
     double estimateDb = 0.0;

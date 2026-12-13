@@ -25,13 +25,13 @@ namespace
 {
 namespace colour = staple::tokens::colour;
 namespace size = staple::tokens::size;
+// The footer's inset, item height, gaps and Output's least width are the suite's (plugkit's tokens::footer, from
+// eq1's); the readouts' padding and Gain Scale's least width are eq1's own.
+namespace footer = staple::tokens::footer;
 
-constexpr int readoutHeight = 28, gainScaleWidth = 54, outputWidth = 70, readoutPadding = 10;
-constexpr int footerGap = 18, bypassedOverlap = 10, analyzerLabelGap = 8;
-const juce::String bypassedText { "Bypassed" };
+constexpr int gainScaleWidth = 54, readoutPadding = 10;
 
 juce::Font readoutFont() { return staple::font (size::fs3); }
-juce::Font bypassedFont() { return staple::font (size::fs3, staple::Weight::medium); }
 } // namespace
 
 GainScaleReadout::GainScaleReadout() : KeyboardSlider ("Gain Scale")
@@ -81,18 +81,13 @@ double GainScaleReadout::valueDraggedBy (double from, float pixels, bool fine)
 }
 
 FooterBar::FooterBar (PluginProcessor& p)
-    : EditorTick::Client (static_cast<juce::Component&> (*this)), processor (p), uiScale (p.session()), analyzerPopover (p), outputPopover (p)
+    : EditorTick::Client (static_cast<juce::Component&> (*this)), processor (p), globalBypass (p.parameterState(), parameters::globalBypassId),
+      uiScale (p.session()), analyzerPopover (p), outputPopover (p)
 {
-    bypassedFade.apply = [this] (float) { repaint(); };
     auto& state = processor.parameterState();
 
-    globalBypass.setClickingTogglesState (true);
-    globalBypass.setOffLook (true);
-    globalBypass.setIconSize (14.0f);
-    globalBypassAttachment = std::make_unique<ButtonAttachment> (state, parameters::globalBypassId, globalBypass);
-    globalBypass.setTitle (parameters::lookUp (state, parameters::globalBypassId).getName (100));
-    globalBypass.setTooltip ("Global Bypass (Cmd/Ctrl+B)");
-    globalBypass.onStateChange = [this] { showBypass(); };
+    // The power button, with "Bypassed" fading in beside it while on (plugkit's FooterBypass).
+    globalBypass.onChange = [this] (bool on) { showBypass (on); };
     addAndMakeVisible (globalBypass);
 
     analyzerLabel.setText ("Analyzer", juce::dontSendNotification);
@@ -154,38 +149,36 @@ FooterBar::FooterBar (PluginProcessor& p)
     for (juce::Component* child : std::initializer_list<juce::Component*> { &globalBypass, &analyzer, &gainScale, &output, &uiScale })
         child->setExplicitFocusOrder (++order);
 
-    showBypass();
+    showBypass (globalBypass.isBypassedLabelShown());
     showOutputLevel();
     showAnalyzerSources();
 }
 
 FooterBar::~FooterBar()
 {
+    globalBypass.onChange = nullptr;
     outputPopover.onClose = nullptr;
     analyzerPopover.onClose = nullptr;
 }
 
 void FooterBar::toggleGlobalBypass()
 {
-    globalBypass.setToggleState (! globalBypass.getToggleState(), juce::sendNotificationSync);
+    auto& button = globalBypass.button();
+    button.setToggleState (! button.getToggleState(), juce::sendNotificationSync);
 }
 
 void FooterBar::tick (double)
 {
-    showBypass();
+    showBypass (globalBypass.isBypassedLabelShown());
     showOutputLevel();
     showAnalyzerSources();
 }
 
-void FooterBar::showBypass()
+// Under Global Bypass the readouts are drawn not applied; the footer lays out again around "Bypassed".
+void FooterBar::showBypass (bool on)
 {
-    const bool on = globalBypass.getToggleState();
-    if (on == bypassedShown)
+    if (on == gainScale.isNotApplied())
         return;
-    bypassedShown = on;
-    bypassedFade.jump (0.0f);
-    if (on)
-        bypassedFade.towards (1.0f);
     gainScale.setNotApplied (on);
     output.setNotApplied (on);
     resized();
@@ -226,42 +219,26 @@ void FooterBar::showAnalyzerSources()
     }
 }
 
-void FooterBar::paint (juce::Graphics& g)
-{
-    if (! bypassedShown)
-        return;
-    // "Bypassed" fades in beside Global Bypass over dur2.
-    const auto font = bypassedFont();
-    const int width = staple::textWidth (font, bypassedText);
-    g.setFont (font);
-    g.setColour (colour::stateOff.withMultipliedAlpha (bypassedFade.value()));
-    g.drawText (bypassedText, globalBypass.getRight() + footerGap - bypassedOverlap, 0, width, getHeight(), juce::Justification::centredLeft, false);
-}
-
 void FooterBar::resized()
 {
     // Padded 0 0 0 6.
-    auto row = getLocalBounds().withTrimmedLeft (6);
-    row = row.withSizeKeepingCentre (row.getWidth(), readoutHeight);
+    auto row = getLocalBounds().withTrimmedLeft (footer::inset);
+    row = row.withSizeKeepingCentre (row.getWidth(), footer::itemHeight);
 
-    globalBypass.setBounds (row.removeFromLeft (readoutHeight));
-    row.removeFromLeft (footerGap);
-    if (bypassedShown)
-    {
-        const int width = staple::textWidth (bypassedFont(), bypassedText);
-        row.removeFromLeft (width - bypassedOverlap + footerGap);
-    }
+    // Global Bypass, with "Bypassed" while on, then the next piece a gap after it.
+    globalBypass.setBounds (row.removeFromLeft (globalBypass.getIdealWidth()));
+    row.removeFromLeft (footer::gap);
     // "Analyzer", then its button, 8 apart.
     const int labelWidth = staple::textWidth (analyzerLabel.getFont(), analyzerLabel.getText());
     analyzerLabel.setBounds (row.removeFromLeft (labelWidth));
-    row.removeFromLeft (analyzerLabelGap);
+    row.removeFromLeft (footer::labelGap);
     analyzer.setBounds (row.removeFromLeft (analyzer.getIdealWidth()));
 
-    uiScale.setBounds (row.removeFromRight (readoutHeight));
-    row.removeFromRight (footerGap);
+    uiScale.setBounds (row.removeFromRight (footer::itemHeight));
+    row.removeFromRight (footer::gap);
     // The readouts, 2 apart, 4 in from the UI Scale menu's gap.
     row.removeFromRight (4);
-    output.setBounds (row.removeFromRight (std::max (outputWidth, output.getIdealWidth() + 2 * (readoutPadding - 6))));
+    output.setBounds (row.removeFromRight (std::max (footer::outputWidth, output.getIdealWidth() + 2 * (readoutPadding - 6))));
     row.removeFromRight (2);
     const int gainScaleText = staple::textWidth (readoutFont(), "200%");
     gainScale.setBounds (row.removeFromRight (std::max (gainScaleWidth, gainScaleText + 2 * readoutPadding)));
