@@ -71,7 +71,7 @@ target_link_libraries(eq1
     PRIVATE
         eq1::engine
         eq1_factory_presets
-        # Staple, the UI kit, with its font, and the rest of the Plugin Shell eq1 shares with comp1 (#231): its
+        # Staple, the UI kit, with its font, and the rest of the Plugin Shell eq1 shares with the suite (#231): its
         # sources compile here, with eq1's JUCE settings, and only here (plugkit's README.md, "Linking plugkit-ui").
         plugkit::ui
         juce::juce_audio_utils

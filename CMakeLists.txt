@@ -60,8 +60,8 @@ if(EQ1_BUILD_PLUGIN)
     FetchContent_MakeAvailable(JUCE)
 endif()
 
-# plugkit, the library eq1 shares with comp1 (#231), at the one tag plugkit.conf pins (plugkit's ADR 0002). A
-# changed pin reconfigures.
+# plugkit, the library eq1 shares with the suite's other plugins (comp1, gate1, delay1 and reverb1; #231), at the one
+# tag plugkit.conf pins (plugkit's ADR 0002). A changed pin reconfigures.
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/plugkit.conf")
 file(STRINGS "${PROJECT_SOURCE_DIR}/plugkit.conf" eq1_plugkit_tag REGEX "^PLUGKIT_TAG=")
 string(REPLACE "PLUGKIT_TAG=" "" eq1_plugkit_tag "${eq1_plugkit_tag}")
