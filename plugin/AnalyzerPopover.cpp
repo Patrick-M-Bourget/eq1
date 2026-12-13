@@ -27,7 +27,8 @@ constexpr int numRows = 4;
 constexpr int cardHeight = edge + padding + sourceHeight + 2 * sourcePadding + gap + numRows * rowHeight + gap + 1 + gap + peakHoldHeight + padding + edge;
 constexpr float dotSize = 5.0f, dotGap = 7.0f;
 constexpr int buttonMinimumWidth = 92;
-constexpr float buttonPaddingLeft = 12.0f, buttonPaddingRight = 10.0f;
+// The button's padding either side of its text is the suite's footer selector's (plugkit's tokens::footer, from eq1's).
+constexpr float buttonPaddingLeft = staple::tokens::footer::selectorPaddingLeft, buttonPaddingRight = staple::tokens::footer::selectorPaddingRight;
 
 // Analyzer Tilt's listed values, which a click cycles through; the arrow keys step it by tiltStep.
 constexpr std::array<double, 4> listedTilts { 0.0, 3.0, 4.5, 6.0 };
