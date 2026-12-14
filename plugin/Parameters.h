@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ParameterRanges.h"
 #include "eq1/Settings.h"
 #include "plugkit/ui/OutputParameters.h"
 

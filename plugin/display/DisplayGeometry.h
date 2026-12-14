@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../staple/Tokens.h"
+#include "../ParameterRanges.h"
 #include "eq1/Settings.h"
 #include "plugkit/ui/display/DisplayGeometry.h"
 
