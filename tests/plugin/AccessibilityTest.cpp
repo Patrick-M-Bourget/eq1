@@ -371,12 +371,11 @@ TEST_CASE ("A slider reads its value with its unit, as the control shows it")
     CHECK (host.element ("Output Gain").value == juce::String::charToString (0x2212) + "inf dB");
 }
 
-// Attack and Release are Knobs, whose tooltip shows what a screen reader reads; Output Pan is a slider
-// whose labels show "40 L" or "40 R" (plugkit::ui::outputPanText) and which a screen reader reads in percent.
-TEST_CASE ("Output Pan, Attack and Release read whole percent with a true minus, as Attack's and Release's tooltips show")
+// Attack and Release are Knobs, whose tooltip shows what a screen reader reads; Output Pan is the ring on the Output Gain
+// knob, read as the knob's Readout shows it, "40 L" or "40 R" (plugkit::ui::outputPanText).
+TEST_CASE ("Attack and Release read whole percent, as their tooltips show, and Output Pan as its ring's Readout shows it")
 {
     EveryControl host;
-    const auto minus = juce::String::charToString (0x2212);
     const auto knobShows = [&host] (const juce::String& title, const juce::String& expected) {
         CAPTURE (title, expected);
         const auto element = host.element (title);
@@ -399,10 +398,10 @@ TEST_CASE ("Output Pan, Attack and Release read whole percent with a true minus,
     host.settle();
     host.set ("output_pan", -40.0f);
     host.settle();
-    CHECK (host.element ("Output Pan").value == minus + "40%");
+    CHECK (host.element ("Output Pan").value == "40 L");
     host.set ("output_pan", 40.0f);
     host.settle();
-    CHECK (host.element ("Output Pan").value == "40%");
+    CHECK (host.element ("Output Pan").value == "40 R");
     host.closeCallOut();
 }
 
