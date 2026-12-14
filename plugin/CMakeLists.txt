@@ -39,7 +39,6 @@ target_sources(eq1 PRIVATE
     DisplayRange.cpp
     DisplayRangeChip.cpp
     BandClipboard.cpp
-    OutputPopover.cpp
     AnalyzerPopover.cpp
     FooterBar.cpp
     PluginEditor.cpp

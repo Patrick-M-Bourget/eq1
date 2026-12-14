@@ -80,9 +80,23 @@ double GainScaleReadout::valueDraggedBy (double from, float pixels, bool fine)
     return juce::jlimit (getMinimum(), getMaximum(), static_cast<double> (juce::roundToInt (from + pixels * (fine ? 0.25 : 1.0))));
 }
 
+namespace
+{
+// plugkit's output popover with eq1's Output Meter toggle and eq1's Auto Gain tooltip; its parameter IDs are eq1's.
+OutputPopover::Options outputPopoverOptions (PluginProcessor& p)
+{
+    OutputPopover::Options options;
+    options.isMeterShown = [&p] { return p.isOutputMeterShown(); };
+    options.setMeterShown = [&p] (bool shown) { p.setOutputMeterShown (shown); };
+    options.autoGainTooltip = "Auto Gain: compensates the output level so EQ changes are heard without a loudness bias";
+    return options;
+}
+} // namespace
+
 FooterBar::FooterBar (PluginProcessor& p)
     : EditorTick::Client (static_cast<juce::Component&> (*this)), processor (p), globalBypass (p.parameterState(), parameters::globalBypassId),
-      uiScale (p.session()), analyzerPopover (p), outputPopover (p)
+      uiScale (p.session()), analyzerPopover (p),
+      outputPopover (p, p.parameterState(), outputPopoverOptions (p))
 {
     auto& state = processor.parameterState();
 

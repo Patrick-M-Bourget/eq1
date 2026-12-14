@@ -1,7 +1,7 @@
 #include "AnalyzerPopover.h"
 #include "EditorHarness.h"
 #include "FooterBar.h"
-#include "OutputPopover.h"
+#include "plugkit/ui/OutputPopover.h"
 #include "plugkit/ui/OutputMeter.h"
 
 #include "eq1/Response.h"
@@ -23,7 +23,7 @@ struct Footer : harness::OpenEq1Editor
     eq1::FooterBar& footer = *harness::findChild<eq1::FooterBar> (*editor);
     eq1::GainScaleReadout& gainScale = *harness::findChild<eq1::GainScaleReadout> (*editor);
     plugkit::ui::OutputReadout& output = *harness::findChild<plugkit::ui::OutputReadout> (*editor);
-    eq1::OutputPopover& popover = footer.getOutputPopover();
+    plugkit::ui::OutputPopover& popover = footer.getOutputPopover();
 
     template <typename T>
     T& titled (const juce::String& title)
@@ -377,9 +377,9 @@ TEST_CASE ("The output popover's controls set their parameters")
     host.set ("output_pan", -40.0f);
     host.set ("pan_mode", 0.0f);
     CHECK (host.popover.panReadout() == "40 L");
-    CHECK (eq1::outputPanText (20.0, true) == "20 S");
-    CHECK (eq1::outputPanText (-20.0, true) == "20 M");
-    CHECK (eq1::outputPanText (0.0, false) == "Centre");
+    CHECK (plugkit::ui::outputPanText (20.0, true) == "20 S");
+    CHECK (plugkit::ui::outputPanText (-20.0, true) == "20 M");
+    CHECK (plugkit::ui::outputPanText (0.0, false) == "Centre");
 
     for (const auto& [title, id] : { std::pair { "Phase Invert", "phase_invert" }, std::pair { "Auto Gain", "auto_gain" } })
     {

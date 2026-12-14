@@ -3,6 +3,7 @@
 #include "EditorHarness.h"
 #include "FooterBar.h"
 #include "plugkit/ui/HeaderBar.h"
+#include "plugkit/ui/HelpStrip.h"
 #include "plugkit/ui/OutputMeter.h"
 #include "plugkit/ui/staple/LookAndFeel.h"
 #include "plugkit/ui/staple/controls/Popover.h"
@@ -297,7 +298,9 @@ std::vector<juce::String> focusProblems (OpenEq1Editor& host)
         const bool control = dynamic_cast<juce::Button*> (&c) != nullptr || dynamic_cast<juce::Slider*> (&c) != nullptr
                              || dynamic_cast<juce::ComboBox*> (&c) != nullptr || dynamic_cast<eq1::EqDisplay*> (&c) != nullptr
                              || dynamic_cast<plugkit::ui::OutputMeter*> (&c) != nullptr || c.getName().startsWith ("Band ");
-        return control && c.isShowing() && c.isEnabled();
+        // plugkit's help strip keeps its button out of Tab's order (HelpStrip), so a plugin's controls keep theirs.
+        const bool inHelpStrip = c.findParentComponentOfClass<plugkit::ui::HelpStrip>() != nullptr;
+        return control && ! inHelpStrip && c.isShowing() && c.isEnabled();
     });
     for (auto* control : interactive)
         if (const auto times = std::count (order.begin(), order.end(), control); times != 1)

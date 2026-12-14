@@ -216,6 +216,7 @@ TEST_CASE ("Every control in the editor has an accessible name in the glossary's
                                          "Gain Scale",
                                          "Global Bypass",
                                          "Hide Band 4 dynamics",
+                                         "Hide help",
                                          juce::String::fromUTF8 ("Load Preset File\xe2\x80\xa6"),
                                          "Next Band",
                                          "Next Preset",
@@ -371,7 +372,7 @@ TEST_CASE ("A slider reads its value with its unit, as the control shows it")
 }
 
 // Attack and Release are Knobs, whose tooltip shows what a screen reader reads; Output Pan is a slider
-// whose labels show "40 L" or "40 R" (outputPanText) and which a screen reader reads in percent.
+// whose labels show "40 L" or "40 R" (plugkit::ui::outputPanText) and which a screen reader reads in percent.
 TEST_CASE ("Output Pan, Attack and Release read whole percent with a true minus, as Attack's and Release's tooltips show")
 {
     EveryControl host;
