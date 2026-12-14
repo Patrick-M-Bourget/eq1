@@ -1,6 +1,7 @@
 #pragma once
 
 #include "eq1/Settings.h"
+#include "plugkit/ui/OutputParameters.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -39,15 +40,16 @@ juce::String detectionHighId (int slot);
 
 // The whole-plugin controls.
 inline const juce::String gainScaleId { "gain_scale" };
-inline const juce::String autoGainId { "auto_gain" };
-inline const juce::String outputGainId { "output_gain" };
-inline const juce::String outputPanId { "output_pan" };
-inline const juce::String panModeId { "pan_mode" };
-inline const juce::String phaseInvertId { "phase_invert" };
+// The Output section's are plugkit's (plugkit/ui/OutputParameters.h, OutputParameterIds), which are eq1's.
+inline const juce::String autoGainId { plugkit::ui::OutputParameterIds {}.autoGain };
+inline const juce::String outputGainId { plugkit::ui::OutputParameterIds {}.outputGain };
+inline const juce::String outputPanId { plugkit::ui::OutputParameterIds {}.outputPan };
+inline const juce::String panModeId { plugkit::ui::OutputParameterIds {}.panMode };
+inline const juce::String phaseInvertId { plugkit::ui::OutputParameterIds {}.phaseInvert };
 inline const juce::String globalBypassId { "global_bypass" };
 
-// Output Gain's bottom, in dB: silence, shown as -inf.
-inline constexpr float outputGainSilentDb = static_cast<float> (parameterRanges::outputGain.low);
+// Output Gain's bottom, in dB: silence, shown as -inf (plugkit's).
+using plugkit::ui::outputGainSilentDb;
 
 // The Shape choices, in the order of the Shape enum: Pro-Q 4's order, frozen by ADR 0003.
 const juce::StringArray& shapeNames();
@@ -60,8 +62,8 @@ const juce::StringArray& placementNames();
 const juce::StringArray& detectionSourceNames();
 const juce::StringArray& detectionRangeNames();
 
-// The Pan Mode choices, in the order of the PanMode enum; frozen at release too.
-const juce::StringArray& panModeNames();
+// The Pan Mode choices, in the order of the PanMode enum; frozen at release too (plugkit's).
+using plugkit::ui::panModeNames;
 
 juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 
@@ -108,11 +110,8 @@ struct SlotValues
 struct OutputValues
 {
     std::atomic<float>* gainScale;
-    std::atomic<float>* autoGain;
-    std::atomic<float>* outputGain;
-    std::atomic<float>* outputPan;
-    std::atomic<float>* panMode;
-    std::atomic<float>* phaseInvert;
+    // Auto Gain and the Output section's settings (plugkit's reader).
+    plugkit::ui::OutputParameterReader outputSection;
     std::atomic<float>* globalBypass;
 
     static OutputValues of (juce::AudioProcessorValueTreeState& parameters);
