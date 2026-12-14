@@ -73,6 +73,7 @@ if(EQ1_BUILD_PLUGIN)
         plugin/StapleTest.cpp
         plugin/StateFuzzTest.cpp
         plugin/StateTest.cpp
+        plugin/TierTest.cpp
         plugin/UiScaleTest.cpp
     )
     # plugkit-ui's headers, not its sources: they compile into eq1 alone (plugkit's README.md, "Linking plugkit-ui").

@@ -8,6 +8,7 @@
 #include "FooterBar.h"
 #include "plugkit/ui/EditorShell.h"
 #include "plugkit/ui/OutputMeter.h"
+#include "plugkit/ui/Upgrade.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -31,6 +32,13 @@ public:
     // unless it is on the card.
     void mouseDown (const juce::MouseEvent& e) override;
 
+    // The Tier's pieces (plugkit's Upgrade.h), when the processor has licensing: the prompt at the Band Cap, the
+    // banner over a session over it, the License Key dialog and the header's Tier badge. nullptr without.
+    plugkit::ui::UpgradePrompt* upgradePrompt() { return prompt.get(); }
+    plugkit::ui::CapBanner* capBanner() { return banner.get(); }
+    plugkit::ui::LicenseDialog* licenseDialog() { return dialog.get(); }
+    plugkit::ui::TierBadge* tierBadge() { return badge.get(); }
+
 private:
     void layOutBody (juce::Rectangle<int> area) override;
 
@@ -49,6 +57,22 @@ private:
         void tick (double) override;
         PluginEditor& editor;
     } meterFollower { *this };
+
+    std::unique_ptr<plugkit::ui::UpgradePrompt> prompt;
+    std::unique_ptr<plugkit::ui::CapBanner> banner;
+    std::unique_ptr<plugkit::ui::LicenseDialog> dialog;
+    std::unique_ptr<plugkit::ui::TierBadge> badge;
+    juce::Rectangle<int> displayArea;
+    // Keeps the banner's count of Bands over the Band Cap.
+    struct CapFollower final : EditorTick::Client
+    {
+        explicit CapFollower (PluginEditor& e) : Client (static_cast<juce::Component&> (e.display)), editor (e) {}
+        void tick (double) override;
+        PluginEditor& editor;
+    };
+    std::unique_ptr<CapFollower> capFollower;
+    void setUpLicensing();
+    void layOutLicensing();
 };
 
 } // namespace eq1

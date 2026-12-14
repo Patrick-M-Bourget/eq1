@@ -48,7 +48,13 @@ public:
     void deleteBands (const std::vector<int>& slots);
 
     bool isFull() const;
+    // Free Band Slots a new Band may take: under the Free Tier, no more than the Band Cap leaves (BandCap.h).
     int freeSlots() const;
+    // Whether the Band Cap, not a lack of Band Slots, is what stops the next new Band.
+    bool isAtBandCap() const;
+    // Called once for each action the Band Cap blocked, wholly or in part: add, Spectrum Grab, Split and Paste. The
+    // editor shows its prompt (Start Trial or Buy).
+    std::function<void()> onBandCapReached;
 
     // A drag of the given Bands. dragBy is relative to where the drag began: Frequency times
     // frequencyRatio and Gain plus gainOffset. The Bands move together, so when one reaches the edge
@@ -109,8 +115,13 @@ public:
     Settings settings() const;
 
 private:
-    // The free Band Slots, lowest first: the one place add, split and Paste find where a new Band goes.
+    // The free Band Slots, lowest first, no more than the Band Cap allows: the one place add, split and Paste find
+    // where a new Band goes.
     std::vector<int> lowestFreeSlots() const;
+    // The free Band Slots whatever the Band Cap.
+    std::vector<int> unusedSlots() const;
+    // Tells the editor an action wanted new Bands and got fewer because of the Band Cap.
+    void noteBlocked (size_t wanted, size_t got);
     juce::RangedAudioParameter& parameter (const juce::String& id) const;
     // Sets a parameter to a plain value, within its range, as one gesture.
     void set (const juce::String& id, double value);
@@ -129,6 +140,7 @@ private:
 
     juce::AudioProcessorValueTreeState& parameters;
     EditHistory& history;
+    std::function<int()> bandLimit; // the processor's: the Band Cap under the Free Tier
     bool grabbing = false; // a Spectrum Grab's transaction is open until its drag ends
     const parameters::SettingsReader& reader;
     std::vector<Dragged> dragged;

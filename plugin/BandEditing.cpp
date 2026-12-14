@@ -13,7 +13,8 @@ namespace eq1
 {
 
 BandEditing::BandEditing (PluginProcessor& processor, EditHistory& editHistory)
-    : parameters (processor.parameterState()), history (editHistory), reader (processor.hostSettings())
+    : parameters (processor.parameterState()), history (editHistory), bandLimit ([&processor] { return processor.bandLimit(); }),
+      reader (processor.hostSettings())
 {
 }
 
@@ -70,7 +71,7 @@ int BandEditing::freeSlots() const
     return static_cast<int> (lowestFreeSlots().size());
 }
 
-std::vector<int> BandEditing::lowestFreeSlots() const
+std::vector<int> BandEditing::unusedSlots() const
 {
     std::vector<int> free;
     for (int slot = 1; slot <= numBandSlots; ++slot)
@@ -79,11 +80,36 @@ std::vector<int> BandEditing::lowestFreeSlots() const
     return free;
 }
 
+std::vector<int> BandEditing::lowestFreeSlots() const
+{
+    auto free = unusedSlots();
+    const int inUse = numBandSlots - static_cast<int> (free.size());
+    const int allowed = std::max (0, bandLimit() - inUse);
+    free.resize (std::min (free.size(), static_cast<size_t> (allowed)));
+    return free;
+}
+
+bool BandEditing::isAtBandCap() const
+{
+    return lowestFreeSlots().empty() && ! unusedSlots().empty();
+}
+
+void BandEditing::noteBlocked (size_t wanted, size_t got)
+{
+    // The cap, not a lack of Band Slots, when a slot is still unused.
+    if (got < wanted && ! unusedSlots().empty() && onBandCapReached)
+        onBandCapReached();
+}
+
 std::optional<int> BandEditing::add (double frequency, double gain)
 {
     const auto free = lowestFreeSlots();
     if (free.empty())
+    {
+        if (isAtBandCap() && onBandCapReached)
+            onBandCapReached();
         return std::nullopt;
+    }
     const int slot = free.front();
     // The slot's settings first, so the audio never plays the Band with what the slot held before.
     const BandSettings defaults;
@@ -331,6 +357,7 @@ std::vector<int> BandEditing::split (const std::vector<int>& slotsToSplit)
     };
     // Each Right half takes the next free slot, lowest first.
     const auto free = lowestFreeSlots();
+    const auto wanted = stereo.size();
     stereo.resize (std::min (stereo.size(), free.size()));
     std::vector<int> lefts;
     history.beginTransaction();
@@ -351,6 +378,7 @@ std::vector<int> BandEditing::split (const std::vector<int>& slotsToSplit)
         lefts.push_back (slot);
     }
     history.endTransaction();
+    noteBlocked (wanted, lefts.size());
     std::sort (lefts.begin(), lefts.end());
     return lefts;
 }
@@ -394,6 +422,7 @@ std::vector<int> BandEditing::paste (const std::vector<BandSettings>& bands)
         pasted.push_back (slot);
     }
     history.endTransaction();
+    noteBlocked (bands.size(), pasted.size());
     return pasted;
 }
 

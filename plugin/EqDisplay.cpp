@@ -1,5 +1,7 @@
 #include "EqDisplay.h"
 
+#include "BandCap.h"
+
 #include "BandClipboard.h"
 #include "BandMenu.h"
 #include "Parameters.h"
@@ -218,7 +220,8 @@ AnalyzerSpectrum* EqDisplay::spectrumToGrab()
 
 Settings EqDisplay::heardSettings() const
 {
-    auto settings = editing.settings();
+    // As heard: the Bands over the Band Cap bypassed, as the processor plays them.
+    auto settings = withBandCap (editing.settings(), processor.bandLimit());
     for (auto& band : settings.bands)
         band = scaledByGainScale (band, settings.gainScale);
     return settings;
@@ -609,6 +612,7 @@ display::DisplayFrame EqDisplay::frame() const
                                    .globalBypass = globalBypassFade.value() };
     for (int slot = 1; slot <= numBandSlots; ++slot)
         result.drawnGains[static_cast<size_t> (slot - 1)] = drawnGain (slot, shown.bands[static_cast<size_t> (slot - 1)]);
+    result.overCap = bandsOverCap (shown, processor.bandLimit());
     return result;
 }
 
@@ -742,7 +746,7 @@ void EqDisplay::mouseDrag (const juce::MouseEvent& e)
             select ({ *grabbed });
             dragging = grabbing = true;
         }
-        else
+        else if (! editing.isAtBandCap()) // at the Band Cap, the editor's prompt says why
         {
             allInUseMessageUntil = juce::Time::getMillisecondCounter() + 2500;
         }
@@ -822,6 +826,8 @@ void EqDisplay::mouseDoubleClick (const juce::MouseEvent& e)
         select ({ *slot });
         return;
     }
+    if (editing.isAtBandCap()) // the editor's prompt says why
+        return;
     allInUseMessageUntil = juce::Time::getMillisecondCounter() + 2500;
     repaint();
 }

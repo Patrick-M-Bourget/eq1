@@ -39,6 +39,7 @@ struct DisplayFrame
     bool mono = false;
     std::array<float, numBandSlots> hover {}; // each Band's hover fade, 0 to 1
     float globalBypass = 0.0f;                 // Global Bypass's fade, 0 to 1
+    std::array<bool, numBandSlots> overCap {}; // the Bands the Band Cap bypasses, drawn with a badge
 };
 
 // Exactly the same in everything the display draws or reads out, field by field, so any change at all
