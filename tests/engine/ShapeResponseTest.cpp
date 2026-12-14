@@ -251,7 +251,7 @@ TEST_CASE ("Resonant shelves match their analog targets wherever a section's zer
             {
                 const double nyquist = sampleRate / 2.0;
                 const double rz = std::pow (10.0, std::abs (gain) / 20.0 / (2.0 * order));
-                const double highest = std::min (1.1, rz * std::min (eq1::parameterRanges::frequency.high, 0.91 * nyquist) / nyquist);
+                const double highest = std::min (1.1, rz * std::min (eq1::highestFrequencyHz, 0.91 * nyquist) / nyquist);
                 if (highest >= 0.9)
                     cases.push_back ({ sampleRate, gain, order, rz, highest });
             }
