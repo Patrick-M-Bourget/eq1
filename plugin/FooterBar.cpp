@@ -90,6 +90,8 @@ OutputPopover::Options outputPopoverOptions (PluginProcessor& p)
     options.isMeterShown = [&p] { return p.isOutputMeterShown(); };
     options.setMeterShown = [&p] (bool shown) { p.setOutputMeterShown (shown); };
     options.autoGainTooltip = "Auto Gain: compensates the output level so EQ changes are heard without a loudness bias";
+    // Output Pan as a ring on the Output Gain knob (eq1#292), in place of the Pan slider.
+    options.panRing = true;
     return options;
 }
 } // namespace

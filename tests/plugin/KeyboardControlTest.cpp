@@ -81,7 +81,7 @@ void checkArrowSteps (OpenEq1Editor& host, const std::vector<juce::Slider*>& sli
 {
     for (auto* slider : sliders)
     {
-        if (slider->getName() == "Threshold" || slider->getName() == "Gain Scale" || slider->getName() == "Output Pan"
+        if (slider->getName() == "Threshold" || slider->getName() == "Gain Scale" || slider->getTitle() == "Output Pan"
             || slider->getName() == "Dynamic Range" || slider->getName().startsWith ("Detection "))
             continue; // Auto is Threshold's top position; Gain Scale and Output Pan step by 5 (FooterTest), Dynamic
                       // Range by 1 dB and the Detection Range's limits by 1/6 octave (BandPanelTest): each has its own test
@@ -357,7 +357,7 @@ TEST_CASE ("The output popover takes focus to Output Gain as it opens from the k
     auto* popover = harness::findChild<staple::Popover> (*host.editor, [] (staple::Popover& p) { return p.isOpen(); });
     REQUIRE (popover != nullptr);
     CHECK (named<juce::Slider> (host, "Output Gain").hasKeyboardFocus (false));
-    CHECK (focusOrder (*popover) == std::vector<juce::String> { "Output Gain", "Pan Mode", "Output Pan", "Phase Invert", "Auto Gain", "Output Meter" });
+    CHECK (focusOrder (*popover) == std::vector<juce::String> { "Output Gain", "Output Pan", "Pan Mode", "Phase Invert", "Auto Gain", "Output Meter" });
     // The rest of the editor is walked as before, with the popover's controls among it.
     checkWalkedWith (*host.editor, *popover, closed);
     host.closeCallOut();

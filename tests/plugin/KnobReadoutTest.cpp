@@ -9,6 +9,7 @@
 #include "plugkit/ui/staple/controls/KnobTooltip.h"
 #include "plugkit/ui/staple/controls/Overlay.h"
 
+#include <algorithm>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
@@ -167,11 +168,13 @@ juce::Point<float> direction (float degrees)
     return { std::cos (juce::degreesToRadians (degrees)), -std::sin (juce::degreesToRadians (degrees)) };
 }
 
-// The radius of a ringed knob's hit area, the ring's outer edge: the Gain knob's 12 px lane at r + 10 (ringedGain),
-// derived here once from the tokens, as Knob::hitRadius is the knob's own.
+// The radius of a ringed knob's hit area, the outer edge of the band the ring takes presses on: the Gain knob's 12 px
+// lane at r + 10 (ringedGain), pressed on a band ringHitWidth wide where that is wider (plugkit #311), derived here once
+// from the tokens, as Knob::hitRadius is the knob's own.
 float ringOuterRadius (staple::Knob& knob)
 {
-    return knob.getFaceRadius() + staple::tokens::knob::ringOffset + staple::tokens::knob::ringLane / 2.0f;
+    return knob.getFaceRadius() + staple::tokens::knob::ringOffset
+           + std::max (staple::tokens::knob::ringLane, staple::tokens::knob::ringHitWidth) / 2.0f;
 }
 
 // The radius of the middle of a ringed knob's lane.

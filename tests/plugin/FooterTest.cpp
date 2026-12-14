@@ -4,6 +4,7 @@
 #include "plugkit/ui/OutputPopover.h"
 #include "plugkit/ui/OutputMeter.h"
 #include "plugkit/ui/staple/Help.h"
+#include "plugkit/ui/staple/controls/ParameterRing.h"
 
 #include "eq1/Response.h"
 
@@ -144,19 +145,15 @@ TEST_CASE ("The Gain Scale readout drags 1% per pixel, 0.25% with Shift, and a d
     CHECK (host.undoSteps() == steps + 3);
 }
 
-TEST_CASE ("A double-click's second press resets the Gain Scale readout and the Output Pan slider and drags on from there, one undo step")
+TEST_CASE ("A double-click's second press resets the Gain Scale readout and drags on from there, one undo step")
 {
     Footer host;
-    host.openPopover();
-    auto& pan = host.titled<juce::Slider> ("Output Pan");
-    const bool onPan = GENERATE (false, true);
-    juce::Component& target = onPan ? static_cast<juce::Component&> (pan) : host.gainScale;
-    const juce::String id = onPan ? "output_pan" : "gain_scale";
-    host.set (id, 50.0f);
-    // On the slider, 10% of its width is 20%; on the readout, a vertical drag is 1% per pixel.
-    const juce::Point<float> at { onPan ? pan.getWidth() * 0.75f : 10.0f, 7.0f };
-    const auto to = onPan ? at.translated (pan.getWidth() * 0.1f, 0.0f) : at.translated (0.0f, -10.0f);
+    host.set ("gain_scale", 50.0f);
+    // On the readout, a vertical drag is 1% per pixel.
+    const juce::Point<float> at { 10.0f, 7.0f };
+    const auto to = at.translated (0.0f, -10.0f);
     const juce::ModifierKeys leftButton (juce::ModifierKeys::leftButtonModifier);
+    juce::Component& target = host.gainScale;
 
     target.mouseDown (harness::mouseEvent (target, at, leftButton, at));
     target.mouseUp (harness::mouseEvent (target, at, {}, at));
@@ -166,8 +163,42 @@ TEST_CASE ("A double-click's second press resets the Gain Scale readout and the 
     target.mouseDrag (harness::mouseEvent (target, to, leftButton, at, 2));
     target.mouseUp (harness::mouseEvent (target, to, {}, at, 2));
     target.mouseDoubleClick (harness::mouseEvent (target, to, {}, at, 2));
-    CHECK_THAT (host.value (id), WithinAbs (onPan ? 20.0 : 110.0, 1.0e-3));
+    CHECK_THAT (host.value ("gain_scale"), WithinAbs (110.0, 1.0e-3));
     CHECK (host.undoSteps() == steps + 1);
+}
+
+TEST_CASE ("Output Pan is the ring on the Output Gain knob: dragging its lane pans, a double-click there centres it, each one undo step")
+{
+    Footer host;
+    harness::useLayout (host.processor, juce::AudioChannelSet::stereo());
+    host.openPopover();
+    host.settle();
+    auto* ring = host.popover.outputPanRing();
+    REQUIRE (ring != nullptr);
+    CHECK (ring->getTitle() == "Output Pan");
+    CHECK (ring->getFill() == staple::ParameterRing::Fill::fromCentre);
+    auto& gain = host.titled<staple::Knob> ("Output Gain");
+    // The lane at 12 o'clock, in the knob's coordinates.
+    const auto centre = gain.getFaceCentre();
+    const juce::Point<float> lane { centre.x, centre.y - gain.getFaceRadius() - staple::ParameterRing::offset };
+    REQUIRE (gain.isOnRing (lane));
+    const juce::ModifierKeys leftButton (juce::ModifierKeys::leftButtonModifier);
+    const int steps = host.undoSteps();
+
+    // A quarter of dragPixels up: a quarter of Output Pan's range, -100 to +100, towards R.
+    const auto to = lane.translated (0.0f, -staple::tokens::knob::dragPixels / 4.0f);
+    gain.mouseDown (harness::mouseEvent (gain, lane, leftButton, lane));
+    gain.mouseDrag (harness::mouseEvent (gain, to, leftButton, lane));
+    gain.mouseUp (harness::mouseEvent (gain, to, {}, lane));
+    CHECK_THAT (host.value ("output_pan"), WithinAbs (50.0, 0.5));
+    CHECK_THAT (host.value ("output_gain"), WithinAbs (0.0, 1.0e-3));
+    CHECK (host.undoSteps() == steps + 1);
+    CHECK (host.popover.panReadout() == "50 R");
+    CHECK (ring->ringValue() == "50 R");
+
+    host.doubleClick (gain, lane);
+    CHECK_THAT (host.value ("output_pan"), WithinAbs (0.0, 1.0e-3));
+    CHECK (host.undoSteps() == steps + 2);
 }
 
 TEST_CASE ("The footer's Global Bypass and UI Scale buttons draw 14 px icons")
@@ -330,13 +361,15 @@ TEST_CASE ("The output popover follows the processor only while it is open, and 
     CHECK_FALSE (toggle.getToggleState());
 }
 
-TEST_CASE ("The output popover's card is the prototype's 176 x 188.5 px, within 1 px")
+TEST_CASE ("The output popover's card is the prototype's 176 px wide, and 168.5 px tall (within 1 px) with Output Pan's ring in place of its slider")
 {
     Footer host;
     const auto card = host.popover.getCardBounds();
     CHECK (card.getWidth() == 176);
-    CHECK (card.getHeight() >= 188);
-    CHECK (card.getHeight() <= 189);
+    // The prototype's 188.5 px, less the Pan slider's row and its gap (44 px), plus the ring's reach above and below the
+    // knob (12 px each).
+    CHECK (card.getHeight() >= 168);
+    CHECK (card.getHeight() <= 169);
 }
 
 TEST_CASE ("The output popover's controls set their parameters")
@@ -363,20 +396,17 @@ TEST_CASE ("The output popover's controls set their parameters")
     CHECK (panMode.getButtonText() == "M/S");
     CHECK (panMode.getTooltip().contains ("Pan Mode"));
 
-    auto& pan = host.titled<juce::Slider> ("Output Pan");
+    auto& pan = *host.popover.outputPanRing();
     CHECK (host.popover.panReadout() == "Centre");
-    // A click at 70% across sets 40 towards Side.
-    const juce::Point<float> at { pan.getWidth() * 0.7f, 7.0f };
-    pan.mouseDown (harness::mouseEvent (pan, at, juce::ModifierKeys::leftButtonModifier, at));
-    pan.mouseUp (harness::mouseEvent (pan, at, {}, at));
+    // Typed in on the knob's Readout: 40 towards Side, read with Pan Mode's sides.
+    REQUIRE (pan.ringAcceptsTypedText());
+    pan.ringCommitTypedText ("40");
     CHECK_THAT (host.value ("output_pan"), WithinAbs (40.0, 1.0e-3));
     CHECK (host.popover.panReadout() == "40 S");
+    CHECK (pan.ringValue() == "40 S");
     pan.grabKeyboardFocus();
     CHECK (host.press (left));
     CHECK_THAT (host.value ("output_pan"), WithinAbs (35.0, 1.0e-3));
-    host.doubleClick (pan, at);
-    CHECK_THAT (host.value ("output_pan"), WithinAbs (0.0, 1.0e-3));
-    CHECK (host.popover.panReadout() == "Centre");
     host.set ("output_pan", -40.0f);
     host.set ("pan_mode", 0.0f);
     CHECK (host.popover.panReadout() == "40 L");
@@ -403,7 +433,7 @@ TEST_CASE ("On mono, Pan Mode and Output Pan are disabled")
     host.openPopover();
     host.settle (300);
     CHECK (host.titled<juce::Button> ("Pan Mode").isEnabled() != mono);
-    CHECK (host.titled<juce::Slider> ("Output Pan").isEnabled() != mono);
+    CHECK (host.popover.outputPanRing()->isEnabled() != mono);
     CHECK (host.titled<juce::Slider> ("Output Gain").isEnabled());
 }
 
