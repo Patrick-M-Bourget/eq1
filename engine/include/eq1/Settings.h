@@ -1,6 +1,7 @@
 #pragma once
 
 #include "plugkit/BandShape.h"
+#include "plugkit/OutputStage.h"
 #include "plugkit/Placement.h"
 
 #include <array>
@@ -43,12 +44,9 @@ enum class DetectionRange
     Free,
 };
 
-// What Output Pan balances: Left against Right, or Mid against Side (left of centre keeps the Mid).
-enum class PanMode
-{
-    LeftRight,
-    MidSide,
-};
+// What Output Pan balances: Left against Right, or Mid against Side (left of centre keeps the Mid). plugkit's, with its
+// Output stage (plugkit/OutputStage.h).
+using plugkit::PanMode;
 
 inline constexpr int numBandSlots = 24;
 
@@ -160,8 +158,9 @@ inline constexpr ParameterRange dynamicRange { -30.0, 30.0 }; // dB
 inline constexpr ParameterRange threshold { -60.0, 0.0 };     // dB
 inline constexpr ParameterRange timing { 0.0, 100.0 };        // %: Attack and Release
 inline constexpr ParameterRange gainScale { 0.0, 200.0 };     // %
-inline constexpr ParameterRange outputGain { -80.0, 36.0 };   // dB; the bottom is silence (-infinity)
-inline constexpr ParameterRange outputPan { -100.0, 100.0 };  // %
+// The Output section's are plugkit's (plugkit::outputRanges), with its parameters (plugkit/ui/OutputParameters.h).
+inline constexpr ParameterRange outputGain { plugkit::outputRanges::gainLowDb, plugkit::outputRanges::gainHighDb }; // dB; the bottom is silence
+inline constexpr ParameterRange outputPan { plugkit::outputRanges::panLowPercent, plugkit::outputRanges::panHighPercent }; // %
 } // namespace parameterRanges
 
 // Auto Gain never goes beyond +/- this many dB: Bands that leave almost nothing of pink noise, such

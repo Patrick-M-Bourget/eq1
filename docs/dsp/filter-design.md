@@ -133,7 +133,7 @@ How a Dynamic Band moves its Live Gain (`engine/src/Dynamics.cpp`). Pro-Q 4 only
 
 ## Output
 
-What follows the Bands (`engine/src/Output.h`, `engine/src/AutoGain.cpp`):
+What follows the Bands (plugkit's `dsp/include/plugkit/OutputStage.h`, `engine/src/AutoGain.cpp`):
 
 - **Gain Scale** multiplies each Band's Gain and Dynamic Range in dB, on Shapes with a Gain, before anything else: the Band glides to it as to a Gain change, and Live Gain stays within ±30 dB. The drawn curve uses the same scaled Gains.
 - **Auto Gain** is −10·log₁₀ of the curve's mean power gain at 1,024 frequencies spaced evenly in log frequency from 20 Hz to 20 kHz (up to Nyquist below 40 kHz): pink noise has equal power per octave, so this brings pink noise over that range back to the average power it went in at. It uses each Band's Gain, scaled, without dynamics, and ignores Stereo Placement, as the drawn curve does. It is held to ±30 dB: Bands that leave almost nothing, such as Cuts that leave only a narrow band, would otherwise ask for a boost that blows up the rest of the signal. The tests hold it within 0.5 dB of a measured pink probe on the reference settings in `tests/engine/OutputTest.cpp`; it measures within 0.1 dB. Each section's power gain is read in real arithmetic, the squared-magnitude form the matched design sets magnitudes with (plugkit's `dsp/include/plugkit/SquaredMagnitude.h`: three multiply-adds per polynomial, one real division per section), at points whose table the Engine builds once per sample rate in `prepare()`; no complex division, `pow` or `polar` per point. The Engine works a new estimate out over about 40 ms of audio once the Bands change, and glides to it.

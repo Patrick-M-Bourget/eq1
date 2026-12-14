@@ -7,8 +7,8 @@
 #include "Dynamics.h"
 #include "plugkit/LatestValue.h"
 #include "plugkit/NoSubnormals.h"
-#include "Output.h"
 #include "plugkit/OutputLevelTap.h"
+#include "plugkit/OutputStage.h"
 #include "plugkit/Placement.h"
 #include "plugkit/RunGrid.h"
 #include "plugkit/TapRing.h"
@@ -39,6 +39,16 @@ using plugkit::placedSample;
 using plugkit::routePlacement;
 using plugkit::runSamples;
 
+namespace
+{
+// The Output stage's settings (plugkit's OutputStage, after every Band): Output Gain, Output Pan, Pan Mode and Phase
+// Invert, as Settings holds them.
+plugkit::OutputSettings outputSettingsOf (const Settings& settings)
+{
+    return { .gainDb = settings.outputGainDb, .pan = settings.outputPan, .panMode = settings.panMode, .phaseInvert = settings.phaseInvert };
+}
+} // namespace
+
 struct Engine::Impl
 {
     int numChannels = 0;
@@ -58,7 +68,7 @@ struct Engine::Impl
     std::uint64_t gridRun = 0; // the run in progress, counted from prepare(), so a Band knows which run it missed
     std::array<std::atomic<double>, numBandSlots> liveGains {}; // for the display, after each block
     static_assert (std::atomic<double>::is_always_lock_free, "process() never locks");
-    Output output;
+    plugkit::OutputStage output;
 
     // Global Bypass: bypassMix crossfades from the processed output (0) to the input (1), copied into dry.
     Smoother bypassMix;
@@ -234,7 +244,7 @@ struct Engine::Impl
         snapToSettings = false;
     }
 
-    void updateOutput (bool snap) { output.setSettings (settings, settings.autoGain ? autoGain.db() : 0.0, snap); }
+    void updateOutput (bool snap) { output.setSettings (outputSettingsOf (settings), settings.autoGain ? autoGain.db() : 0.0, snap); }
 
     // Once a block: carries on with the Auto Gain estimate, starting a new one once the last has
     // finished if the Bands have changed since, and glides the output to it when it finishes.
@@ -383,7 +393,7 @@ void Engine::process (AudioBlock main, const ConstAudioBlock* sidechain)
                                 [&] (int ch, int i) { return impl->heldSample (partChannels, ch, i); });
         }
 
-        impl->output.process (impl->subBlock.data(), channels, count);
+        impl->output.process ({ impl->subBlock.data(), channels, count });
 
         if (bypassing)
             plugkit::crossfade (impl->bypassMix, { impl->subBlock.data(), channels, count },

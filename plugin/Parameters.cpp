@@ -3,7 +3,6 @@
 #include "eq1/Settings.h"
 
 #include <cmath>
-#include <limits>
 
 namespace eq1::parameters
 {
@@ -33,23 +32,6 @@ juce::NormalisableRange<float> logRange (ParameterRange range)
 juce::NormalisableRange<float> linearRange (ParameterRange range)
 {
     return { static_cast<float> (range.low), static_cast<float> (range.high) };
-}
-
-// Output Gain: -inf (its silent bottom) to +36 dB, skewed so 0 dB sits at the centre. The skew's float maths
-// misses 0 dB by a few float steps (the centre reads 1.4e-6 dB), so anything that close is exactly 0 dB:
-// the default passes audio through bit for bit.
-juce::NormalisableRange<float> outputGainRange()
-{
-    constexpr float snapToZeroDb = 1.0e-4f; // about 20 float steps either side of the centre
-    juce::NormalisableRange<float> skewed = linearRange (parameterRanges::outputGain);
-    skewed.setSkewForCentre (0.0f);
-    return { skewed.start,
-             skewed.end,
-             [skewed] (float, float, float normalised) {
-                 const float value = skewed.convertFrom0to1 (normalised);
-                 return std::abs (value) < snapToZeroDb ? 0.0f : value;
-             },
-             [skewed] (float, float, float value) { return value == 0.0f ? 0.5f : skewed.convertTo0to1 (value); } };
 }
 
 // Fixed-precision text, so value -> text -> value -> text round-trips.
@@ -116,12 +98,6 @@ const juce::StringArray& detectionSourceNames()
 const juce::StringArray& detectionRangeNames()
 {
     static const juce::StringArray names { "Band", "Free" };
-    return names;
-}
-
-const juce::StringArray& panModeNames()
-{
-    static const juce::StringArray names { "L/R", "M/S" };
     return names;
 }
 
@@ -217,30 +193,15 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
                                                                  withText (1, "Hz")));
     }
 
-    // Output Gain has 0 dB at the centre and its bottom silent; Output Pan goes from left (or Mid) to
-    // right (or Side).
-    const auto outputGainText = juce::AudioParameterFloatAttributes()
-                                    .withLabel ("dB")
-                                    // The parameter's own text, which hosts show and save (not ValueText's).
-                                    .withStringFromValueFunction ([] (float value, int) { return value <= outputGainSilentDb ? juce::String ("-inf") : juce::String (value, 2); })
-                                    .withValueFromStringFunction ([] (const juce::String& text) {
-                                        return text.trim().equalsIgnoreCase ("-inf") ? outputGainSilentDb : text.getFloatValue();
-                                    });
     layout.add (std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { gainScaleId, 1 },
                                                              "Gain Scale",
                                                              linearRange (parameterRanges::gainScale),
                                                              100.0f,
-                                                             withText (1, "%")),
-                std::make_unique<juce::AudioParameterBool> (juce::ParameterID { autoGainId, 1 }, "Auto Gain", false),
-                std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { outputGainId, 1 }, "Output Gain", outputGainRange(), 0.0f, outputGainText),
-                std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { outputPanId, 1 },
-                                                             "Output Pan",
-                                                             linearRange (parameterRanges::outputPan),
-                                                             0.0f,
-                                                             withText (1, "%")),
-                std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { panModeId, 1 }, "Pan Mode", panModeNames(), 0),
-                std::make_unique<juce::AudioParameterBool> (juce::ParameterID { phaseInvertId, 1 }, "Phase Invert", false),
-                std::make_unique<juce::AudioParameterBool> (juce::ParameterID { globalBypassId, 1 }, "Global Bypass", false));
+                                                             withText (1, "%")));
+    // The Output section's (Auto Gain, Output Gain, Output Pan, Pan Mode, Phase Invert): plugkit's, with eq1's IDs,
+    // ranges and texts, in this order.
+    plugkit::ui::addOutputParameters (layout);
+    layout.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { globalBypassId, 1 }, "Global Bypass", false));
     return layout;
 }
 
@@ -297,21 +258,19 @@ BandSettings SlotValues::read() const
 
 OutputValues OutputValues::of (juce::AudioProcessorValueTreeState& parameters)
 {
-    return { parameters.getRawParameterValue (gainScaleId),   parameters.getRawParameterValue (autoGainId),
-             parameters.getRawParameterValue (outputGainId),  parameters.getRawParameterValue (outputPanId),
-             parameters.getRawParameterValue (panModeId),     parameters.getRawParameterValue (phaseInvertId),
+    return { parameters.getRawParameterValue (gainScaleId), plugkit::ui::OutputParameterReader (parameters),
              parameters.getRawParameterValue (globalBypassId) };
 }
 
 void OutputValues::readInto (Settings& settings) const
 {
-    const float outputGainDb = outputGain->load();
+    const auto output = outputSection.read();
     settings.gainScale = gainScale->load() / 100.0;
-    settings.autoGain = isOn (autoGain);
-    settings.outputGainDb = outputGainDb <= outputGainSilentDb ? -std::numeric_limits<double>::infinity() : outputGainDb;
-    settings.outputPan = outputPan->load() / 100.0;
-    settings.panMode = static_cast<PanMode> (juce::roundToInt (panMode->load()));
-    settings.phaseInvert = isOn (phaseInvert);
+    settings.autoGain = outputSection.autoGain();
+    settings.outputGainDb = output.gainDb;
+    settings.outputPan = output.pan;
+    settings.panMode = output.panMode;
+    settings.phaseInvert = output.phaseInvert;
     settings.globalBypass = isOn (globalBypass);
 }
 
