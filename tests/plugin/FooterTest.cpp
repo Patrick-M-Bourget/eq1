@@ -3,6 +3,7 @@
 #include "FooterBar.h"
 #include "plugkit/ui/OutputPopover.h"
 #include "plugkit/ui/OutputMeter.h"
+#include "plugkit/ui/staple/Help.h"
 
 #include "eq1/Response.h"
 
@@ -106,7 +107,9 @@ TEST_CASE ("The Gain Scale readout steps 5% on up and down, 1% with Shift, each 
 {
     Footer host;
     CHECK (host.gainScale.getTitle() == "Gain Scale");
-    CHECK (host.gainScale.getTooltip().contains ("Gain Scale"));
+    // What it does is in the help strip, not a Tooltip.
+    CHECK (host.gainScale.getTooltip().isEmpty());
+    CHECK (staple::helpAt (&host.gainScale).text.contains ("Gain"));
     host.gainScale.grabKeyboardFocus();
     REQUIRE (host.gainScale.hasKeyboardFocus (false));
     const int steps = host.undoSteps();

@@ -179,8 +179,10 @@ TEST_CASE ("A footer control's Tooltip sits centred above it, inside the window"
 {
     Tooltips host;
     auto& footer = *harness::findChild<eq1::FooterBar> (*host.editor);
-    juce::Component* controls[] = { &host.showing ("Global Bypass"), &host.showing<eq1::AnalyzerButton>(), &host.showing<eq1::GainScaleReadout>(),
-                                    &host.showing<plugkit::ui::OutputReadout>(), &host.showing<plugkit::ui::UiScaleMenu>() };
+    // plugkit's controls that still have a Tooltip; eq1's own (the Analyzer button, Gain Scale) say what they do in
+    // the help strip instead (HelpStripTest.cpp).
+    juce::Component* controls[] = { &host.showing ("Global Bypass"), &host.showing<plugkit::ui::OutputReadout>(),
+                                    &host.showing<plugkit::ui::UiScaleMenu>() };
     for (auto* control : controls)
     {
         CAPTURE (control->getTitle());
@@ -196,23 +198,14 @@ TEST_CASE ("A footer control's Tooltip sits centred above it, inside the window"
     }
 }
 
-TEST_CASE ("A Tooltip in the Analyzer or output popover sits centred below its toggle")
+TEST_CASE ("A Tooltip in the output popover sits centred below its toggle")
 {
+    // The Analyzer popover's toggles say what they do in the help strip instead (HelpStripTest.cpp).
     Tooltips host;
-    SECTION ("the Analyzer popover")
-    {
-        host.showing<eq1::AnalyzerButton>().onClick();
-        host.settleAnimations (300);
-        auto& pre = host.showing ("Analyzer Pre-EQ");
-        checkCentredBelow (host.tooltipOf (pre), host.inEditor (pre));
-    }
-    SECTION ("the output popover")
-    {
-        host.showing<plugkit::ui::OutputReadout>().onClick();
-        host.settleAnimations (300);
-        auto& phaseInvert = host.showing ("Phase Invert");
-        checkCentredBelow (host.tooltipOf (phaseInvert), host.inEditor (phaseInvert));
-    }
+    host.showing<plugkit::ui::OutputReadout>().onClick();
+    host.settleAnimations (300);
+    auto& phaseInvert = host.showing ("Phase Invert");
+    checkCentredBelow (host.tooltipOf (phaseInvert), host.inEditor (phaseInvert));
 }
 
 TEST_CASE ("The Output Meter's Tooltip sits left of the meter, centred on the pointer's height")

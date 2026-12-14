@@ -12,6 +12,7 @@
 #include "plugkit/ui/Accessibility.h"
 #include "plugkit/ui/AssumedSampleRate.h"
 #include "plugkit/ui/ShowMenu.h"
+#include "plugkit/ui/staple/Help.h"
 #include "plugkit/ui/staple/LookAndFeel.h"
 #include "plugkit/ui/staple/WindowBackground.h"
 #include "plugkit/ui/staple/controls/Overlay.h"
@@ -522,11 +523,25 @@ void EqDisplay::mouseMove (const juce::MouseEvent& e)
     hoveredSlot = slotAt (e.position);
     if (hoveredSlot == 0)
         hoveredSlot = bandAreaAt (e.position);
+    showHelpAt (e.position);
+}
+
+void EqDisplay::showHelpAt (juce::Point<float> position)
+{
+    // The help strip reads it after this component has heard of the move: a handle's help, or none, so the strip
+    // asks for a pointer on a control.
+    if (const int handle = slotAt (position); handle != 0)
+        staple::setHelp (*this, "Drag to set Frequency and Gain, scroll for Q, right-click for more", "Band " + juce::String (handle));
+    else if (dynamicRangeHandleAt (position) != 0)
+        staple::setHelp (*this, "Drag to set how far Gain moves with the signal; double-click to clear it", "Dynamic Range");
+    else
+        staple::setHelp (*this, {});
 }
 
 void EqDisplay::mouseExit (const juce::MouseEvent&)
 {
     wake();
+    staple::setHelp (*this, {});
     hoveredSlot = 0;
     restingSlot = 0;
     pointer.reset();

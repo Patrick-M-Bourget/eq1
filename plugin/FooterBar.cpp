@@ -6,6 +6,7 @@
 #include "plugkit/ui/AssumedSampleRate.h"
 #include "plugkit/ui/ValueText.h"
 #include "plugkit/ui/staple/Fonts.h"
+#include "plugkit/ui/staple/Help.h"
 #include "plugkit/ui/staple/Light.h"
 #include "plugkit/ui/staple/LookAndFeel.h"
 #include "plugkit/ui/staple/controls/Knob.h"
@@ -41,7 +42,7 @@ GainScaleReadout::GainScaleReadout() : KeyboardSlider ("Gain Scale")
     setArrowSteps (5.0, 1.0);
     setDoubleClickReturnValue (true, 100.0);
     setMouseCursor (juce::MouseCursor::UpDownResizeCursor);
-    setTooltip ("Gain Scale: scales every Band's Gain and Dynamic Range. Drag up or down; double-click for 100%");
+    staple::setHelp (*this, "Scales every Band's Gain and Dynamic Range; drag up or down, double-click for 100%");
 }
 
 void GainScaleReadout::setNotApplied (bool n)
@@ -157,6 +158,11 @@ FooterBar::FooterBar (PluginProcessor& p)
             onUiScalePicked (percent);
     };
     addAndMakeVisible (uiScale);
+
+    // What the footer's controls do, for the help strip under it (the Analyzer button and Gain Scale give their own).
+    staple::setHelp (globalBypass, "Passes the input through unprocessed (Cmd/Ctrl+B)", "Global Bypass");
+    staple::setHelp (output, "Output Gain: drag up or down, or click for Output Pan, Phase Invert and Auto Gain", "Output");
+    staple::setHelp (uiScale, "How large eq1 is drawn; the sound doesn't change", "UI Scale");
 
     // On-screen order.
     int order = 0;

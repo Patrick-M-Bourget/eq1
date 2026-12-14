@@ -1,6 +1,7 @@
 #include "PluginEditor.h"
 
 #include "PluginProcessor.h"
+#include "plugkit/ui/staple/Help.h"
 #include "staple/Tokens.h"
 #include "staple/Wordmark.h"
 
@@ -24,6 +25,11 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     content().addChildComponent (panel);
     // The display's Gain range, saved with the plugin; the display follows it on the tick.
     content().addAndMakeVisible (displayRange);
+
+    // What they do, for the help strip under the footer; the display gives its handles' as the pointer moves.
+    staple::setHelp (displayRange, "How many dB above and below 0 the display shows; the sound doesn't change", "Display Range");
+    staple::setHelp (meter, "What eq1 sends on, per channel; click a Clip Light to put it out", "Output Meter");
+    staple::setHelp (detectionRange, "The part of the spectrum the Band's detector listens to; drag its ends", "Detection Range");
 
     // The menu has set the session's UI Scale (plugkit's UiScaleMenu).
     footer.onUiScalePicked = [this] (int) { applyUiScale(); };

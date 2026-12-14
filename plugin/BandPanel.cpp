@@ -7,6 +7,7 @@
 #include "ShapeIcon.h"
 #include "plugkit/ui/ShowMenu.h"
 #include "plugkit/ui/staple/Fonts.h"
+#include "plugkit/ui/staple/Help.h"
 #include "plugkit/ui/staple/Painting.h"
 #include "plugkit/ui/staple/controls/KnobTooltip.h"
 #include "plugkit/ui/staple/controls/Overlay.h"
@@ -330,6 +331,24 @@ BandPanel::BandPanel (PluginProcessor& p, BandEditing& e)
     dynamicsIcons.setInterceptsMouseClicks (false, true);
     addChildComponent (dynamicsIcons);
     addChildComponent (section);
+
+    // What each control does, for the help strip under the footer (plugkit's HelpStrip), named as on screen rather
+    // than by its accessible title ("Band 4 Gain").
+    staple::setHelp (bypass, "Turns the Band off, keeping its settings", "Bypass");
+    staple::setHelp (solo, "Hold to hear only the part of the spectrum the Band affects", "Solo");
+    staple::setHelp (previous, "Shows the next Band down in Frequency", "Previous Band");
+    staple::setHelp (next, "Shows the next Band up in Frequency", "Next Band");
+    staple::setHelp (deleteButton, "Removes the Band; its slot keeps the settings", "Delete");
+    staple::setHelp (shape, "The kind of filter the Band applies", "Shape");
+    staple::setHelp (*slope, "How steeply the curve rolls off beyond Frequency", "Slope");
+    staple::setHelp (frequency, "The Band's centre or corner frequency", "Frequency");
+    staple::setHelp (gain, "How much the Band boosts or cuts", "Gain");
+    staple::setHelp (ring, "Drag the ring to set how far Gain moves with the signal", "Dynamic Range");
+    staple::setHelp (q, "How sharply the curve bends around Frequency", "Q");
+    staple::setHelp (placement, "Which part of the stereo signal the Band processes", "Stereo Placement");
+    staple::setHelp (clearDynamics, "Puts every dynamics setting back, so the Band is no longer dynamic", "Clear Dynamics");
+    staple::setHelp (dynamicsBypass, "Holds the Band at its Gain, keeping its dynamics settings", "Dynamics Bypass");
+    staple::setHelp (dynamicsOpen, "Shows or hides the dynamics section", "Dynamics");
 
     // Tab's order: the top row, the left column, the knobs with the dynamics icons over Gain, its ring
     // and the dynamics section after it, then the right column, each as laid out.
