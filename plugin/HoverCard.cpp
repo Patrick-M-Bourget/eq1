@@ -8,6 +8,7 @@
 #include "plugkit/ui/ShowMenu.h"
 #include "plugkit/ui/ValueText.h"
 #include "plugkit/ui/staple/Fonts.h"
+#include "plugkit/ui/staple/Help.h"
 #include "plugkit/ui/staple/Light.h"
 #include "plugkit/ui/staple/Painting.h"
 #include "plugkit/ui/staple/controls/Knob.h"
@@ -227,6 +228,16 @@ HoverCard::HoverCard (PluginProcessor& p, BandEditing& e) : processor (p), editi
             value->setAlpha (alpha);
     };
 
+    // What it and each control do, for the help strip under the footer.
+    staple::setHelp (*this, "Quick controls for this Band, which edit it without selecting it", "Hover Card");
+    staple::setHelp (bypass, "Turns the Band off, keeping its settings", "Bypass");
+    staple::setHelp (*shape, "The kind of filter the Band applies; click for the others", "Shape");
+    staple::setHelp (*frequency, "The Band's centre or corner frequency; drag, or double-click to type", "Frequency");
+    staple::setHelp (*gain, "How much the Band boosts or cuts; drag, or double-click to type", "Gain");
+    staple::setHelp (*q, "How sharply the curve bends around Frequency; drag, or double-click to type", "Q");
+    staple::setHelp (deleteButton, "Removes the Band; its slot keeps the settings", "Delete");
+    staple::setHelp (more, "More for this Band, such as Split, Invert Gain, Copy and Paste", "Band menu");
+
     // Its controls report entering and leaving it.
     addMouseListener (this, true);
 }
@@ -274,6 +285,7 @@ void HoverCard::openStrip()
         };
         auto made = std::make_unique<Strip>();
         made->setTitle ("Shape");
+        staple::setHelp (*made, "Picks the Band's Shape", "Shape");
         made->setWantsKeyboardFocus (false);
         for (int i = 0; i < parameters::shapeNames().size(); ++i)
         {

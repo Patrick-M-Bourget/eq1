@@ -3,6 +3,7 @@
 #include "PluginProcessor.h"
 #include "plugkit/ui/ValueText.h"
 #include "plugkit/ui/staple/Fonts.h"
+#include "plugkit/ui/staple/Help.h"
 #include "plugkit/ui/staple/Icons.h"
 #include "plugkit/ui/staple/Light.h"
 #include "plugkit/ui/staple/LookAndFeel.h"
@@ -65,7 +66,7 @@ AnalyzerButton::AnalyzerButton() : staple::TextChip (analyzerButtonText ({}), Lo
     setName ("Analyzer");
     setTitle ("Analyzer");
     setTextIsValue (true);
-    setTooltip ("Analyzer: what it shows and how. Click for its settings");
+    staple::setHelp (*this, "What the spectrum behind the curves shows; click for its settings");
     setChevron (Chevron { .icon = staple::Icon::chevronUp, .size = 10.0f, .gap = 10.0f, .alpha = 0.6f });
     setPadding (buttonPaddingLeft, buttonPaddingRight);
 }
@@ -192,7 +193,7 @@ public:
     {
         setButtonText ("Peak Hold");
         setTitle ("Analyzer Peak Hold");
-        setTooltip ("Peak Hold: the slower outline above the live spectrum");
+        staple::setHelp (*this, "A slower outline above the live spectrum, holding its peaks", "Peak Hold");
         setClickingTogglesState (true);
         setHasFocusOutline (true);
         setMouseClickGrabsKeyboardFocus (false);
@@ -227,9 +228,14 @@ AnalyzerPopover::AnalyzerPopover (PluginProcessor& p)
       resolution ("Analyzer Resolution", "Resolution"), speed ("Analyzer Speed", "Speed"), tilt (std::make_unique<TiltRow>()),
       peakHold (std::make_unique<PeakHoldButton>())
 {
-    showPreEq->setTooltip ("Show the spectrum before the EQ");
-    showPostEq->setTooltip ("Show the spectrum after the EQ");
-    showSidechain->setTooltip ("Show the Sidechain spectrum");
+    // What each control does, for the help strip under the footer.
+    staple::setHelp (*showPreEq, "Shows the spectrum before the EQ", "Pre");
+    staple::setHelp (*showPostEq, "Shows the spectrum after the EQ", "Post");
+    staple::setHelp (*showSidechain, "Shows the Sidechain's spectrum", "Sidechain");
+    staple::setHelp (range, "How many dB the spectrum spans, down from the top", "Range");
+    staple::setHelp (resolution, "How finely the spectrum resolves frequencies", "Resolution");
+    staple::setHelp (speed, "How quickly the spectrum follows the signal", "Speed");
+    staple::setHelp (*tilt, "Slopes the spectrum so typical music looks level; the sound doesn't change", "Analyzer Tilt");
     // Largest value first, so the up key steps to the larger one (KeyboardControl steps up to the
     // previous item); the ids are the settings' values.
     for (int db : { 120, 90, 60 })

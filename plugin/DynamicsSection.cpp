@@ -3,6 +3,7 @@
 #include "Parameters.h"
 #include "PluginProcessor.h"
 #include "plugkit/ui/staple/Fonts.h"
+#include "plugkit/ui/staple/Help.h"
 #include "plugkit/ui/staple/Light.h"
 #include "plugkit/ui/staple/Painting.h"
 #include "staple/Tokens.h"
@@ -120,6 +121,13 @@ DynamicsSection::DynamicsSection (PluginProcessor& p)
             detectionRangeAttachment->setValueAsCompleteGesture (detectionRange->isFree() ? 0.0f : 1.0f);
         showChoices();
     };
+    // What each control does, for the help strip under the footer.
+    staple::setHelp (threshold, "The level above which Gain starts to move; its top step is Auto", "Threshold");
+    staple::setHelp (detectionSource, "Listens to the main input, or while lit, to the Sidechain", "Detection Source");
+    staple::setHelp (audition, "Hold to hear what the Band's detector hears", "Detection Audition");
+    staple::setHelp (*detectionRange, "Listens around the Band itself, or Free, in a range you set on the display", "Detection Range");
+    staple::setHelp (panel.firstKnob(), "How fast Gain moves once the signal passes Threshold", "Attack");
+    staple::setHelp (panel.secondKnob(), "How fast Gain returns once the signal falls back", "Release");
     panel.setIcons (&detectionSource, &audition);
     panel.setMiddle (detectionRange.get());
     addAndMakeVisible (panel);

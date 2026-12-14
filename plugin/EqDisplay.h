@@ -169,6 +169,8 @@ private:
     // The Gain a Band is drawn with: its Live Gain from the Engine while it is a Dynamic Band.
     double drawnGain (int slot, const BandSettings& band) const;
     int slotAt (juce::Point<float> position) const; // 0 when no handle is there
+    // What the help strip under the footer says with the pointer at position: a handle's help, else none.
+    void showHelpAt (juce::Point<float> position);
     // What the layers draw this frame, and the Band whose filled curve is at a point, or 0.
     display::DisplayFrame frame() const;
     int bandAreaAt (juce::Point<float> position) const;
