@@ -26,14 +26,11 @@ namespace layout
     constexpr int detectionRangeBarAbovePanel = 30;
     constexpr int edgeSelectorWidth = 104, edgeSelectorHeight = 34, slopeButtonWidth = 90;
     constexpr int iconButton = 24;
-    // The dynamics: the icon row above Gain, the section between Gain and Q, and its Threshold fader.
+    // The dynamics: the icon row above Gain, and the section between Gain and Q.
     constexpr int dynamicsIcon = 22, dynamicsIconsAbove = 42, dynamicsIconGap = 6;
-    // The section sits on the slab's bottom padding and reaches 8 px below its top: the slab grows by
-    // bandPanelOpenGrowth upwards while it is open.
-    constexpr int dynamicsSectionWidth = 134, dynamicsSectionHeight = 108, bandPanelOpenGrowth = 11;
-    constexpr int dynamicsSectionPaddingY = 6, dynamicsSectionPaddingX = 10, dynamicsSectionGap = 10;
-    constexpr int faderWidth = 26, faderTrack = 80; // the Threshold fader's box; its look is plugkit's (tokens::slideOut)
-    constexpr int dynamicsColumnWidth = 78, detectionRangeButtonHeight = 24;
+    // The section is plugkit's Slide-out Panel (tokens::slideOut's width and height). It sits on the slab's bottom
+    // padding and reaches 8 px below its top: the slab grows by bandPanelOpenGrowth upwards while it is open.
+    constexpr int bandPanelOpenGrowth = 11;
 } // namespace layout
 
 // The ghost Bell over empty space (HANDOFF.md §5.1).
