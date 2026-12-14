@@ -40,9 +40,9 @@ constexpr int rowHeight = 22;
 static_assert (BandPanel::height == contentTop + contentHeight + layout::bandPanelPaddingBottom);
 static_assert (BandPanel::width
                == 2 * layout::edgeSelectorWidth + 4 * columnGap + 2 + frequencyColumn + gainColumn + qColumn + 2 * knobGap);
-static_assert (BandPanel::openWidth == BandPanel::width + layout::dynamicsSectionWidth + knobGap);
+static_assert (BandPanel::openWidth == BandPanel::width + tokens::slideOut::width + knobGap);
 // The open section sits on the bottom padding and stays inside the slab.
-static_assert (BandPanel::openHeight - layout::bandPanelPaddingBottom - layout::dynamicsSectionHeight > bell);
+static_assert (BandPanel::openHeight - layout::bandPanelPaddingBottom - tokens::slideOut::height > bell);
 
 // The bell's spread, as a proportion of the width, and the panel's Bypassed opacity.
 constexpr float bellSigma = 0.14f;
@@ -657,8 +657,8 @@ void BandPanel::resized()
             // The dynamics section after it, as wide as the panel has opened, on the bottom padding; Q and
             // what follows move right by as much.
             const int opened = getWidth() - width;
-            const int sectionTop = getHeight() - layout::bandPanelPaddingBottom - layout::dynamicsSectionHeight;
-            section.setBounds (x + columnWidth + knobGap, sectionTop, std::max (0, opened - knobGap), layout::dynamicsSectionHeight);
+            const int sectionTop = getHeight() - layout::bandPanelPaddingBottom - tokens::slideOut::height;
+            section.setBounds (x + columnWidth + knobGap, sectionTop, std::max (0, opened - knobGap), tokens::slideOut::height);
             x += opened;
         }
         x += columnWidth + knobGap;

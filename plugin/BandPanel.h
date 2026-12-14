@@ -54,7 +54,7 @@ public:
     // The panel's size at 100 % UI Scale: the slab and the bell above it; wider by the section and
     // taller (upwards, its bottom staying put) while the dynamics section is open.
     static constexpr int width = 492, height = 137;
-    static constexpr int openWidth = width + staple::tokens::layout::dynamicsSectionWidth + 8;
+    static constexpr int openWidth = width + staple::tokens::slideOut::width + 8;
     static constexpr int openHeight = height + staple::tokens::layout::bandPanelOpenGrowth;
 
     BandPanel (PluginProcessor& processor, BandEditing& editing);
