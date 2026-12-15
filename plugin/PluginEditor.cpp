@@ -1,5 +1,7 @@
 #include "PluginEditor.h"
 
+#include "BandCap.h"
+#include "LicenseConfig.h"
 #include "PluginProcessor.h"
 #include "plugkit/ui/staple/Help.h"
 #include "staple/Tokens.h"
@@ -41,7 +43,68 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     for (juce::Component* child : std::initializer_list<juce::Component*> { &displayRange, &display, &meter, &panel, &detectionRange })
         child->setExplicitFocusOrder (order++);
 
+    setUpLicensing();
     open (footer);
+}
+
+void PluginEditor::setUpLicensing()
+{
+    auto* entitlement = eqProcessor.entitlement();
+    if (entitlement == nullptr)
+        return;
+    const plugkit::ui::UpgradeConfig config { .capLine = "The Free Tier plays up to " + juce::String (bandCap) + " Bands.",
+                                              .checkoutUrl = licensing::checkoutUrl,
+                                              .keyFileExtension = licensing::keyFileExtension,
+                                              .openUrl = {} };
+    prompt = std::make_unique<plugkit::ui::UpgradePrompt> (*entitlement, config);
+    banner = std::make_unique<plugkit::ui::CapBanner>();
+    dialog = std::make_unique<plugkit::ui::LicenseDialog> (*entitlement, config);
+    badge = std::make_unique<plugkit::ui::TierBadge> (*entitlement);
+
+    // Every action the Band Cap blocks shows the one prompt; the banner's Unlock too.
+    editing.onBandCapReached = [this] { prompt->show(); };
+    banner->onUnlock = [this] { prompt->show(); };
+    prompt->onEnterLicenseKey = [this] { dialog->show(); };
+    // The badge: the prompt on the Free Tier, else the dialog (who it's licensed to, or a key during a Trial).
+    badge->onClick = [this]
+    {
+        if (eqProcessor.entitlement()->tier() == plugkit::ui::Tier::free)
+            prompt->show();
+        else
+            dialog->show();
+    };
+    header().setTierBadge (badge.get(), [this] { return badge->idealWidth(); });
+    staple::setHelp (*badge, "What this machine's eq1 allows: the Free Tier plays up to 6 Bands", "Tier");
+
+    // Over the display and its panel, in that order.
+    content().addChildComponent (*banner);
+    content().addChildComponent (*prompt);
+    content().addChildComponent (*dialog);
+    capFollower = std::make_unique<CapFollower> (*this);
+}
+
+void PluginEditor::CapFollower::tick (double)
+{
+    const int over = countOverCap (editor.eqProcessor.hostSettings().read(), editor.eqProcessor.bandLimit());
+    const auto message = over == 0 ? juce::String()
+                                    : juce::String (over) + (over == 1 ? " Band" : " Bands") + " bypassed: the Free Tier plays "
+                                          + juce::String (bandCap) + ".";
+    if (message != editor.banner->message())
+    {
+        editor.banner->setMessage (message);
+        editor.layOutLicensing();
+    }
+}
+
+void PluginEditor::layOutLicensing()
+{
+    if (prompt == nullptr)
+        return;
+    const auto area = displayArea;
+    constexpr int top = 10;
+    banner->setBounds (juce::Rectangle<int> (banner->idealWidth(), plugkit::ui::CapBanner::height).withCentre ({ area.getCentreX(), area.getY() + top + plugkit::ui::CapBanner::height / 2 }));
+    prompt->setBounds (prompt->idealSize().withCentre ({ area.getCentreX(), area.getY() + top + 56 + prompt->idealSize().getHeight() / 2 }));
+    dialog->setBounds (dialog->idealSize().withCentre (area.getCentre()));
 }
 
 void PluginEditor::mouseDown (const juce::MouseEvent& e)
@@ -74,6 +137,8 @@ void PluginEditor::layOutBody (juce::Rectangle<int> area)
     displayRange.setBounds (area.getRight() - displayRangeRight - displayRangeWidth, area.getY() + displayRangeTop, displayRangeWidth, displayRangeHeight);
     panel.setAnchor ({ area.getCentreX(), area.getBottom() - layout::bandPanelAboveBottom });
     detectionRange.setDisplayBounds (area);
+    displayArea = area;
+    layOutLicensing();
 }
 
 } // namespace eq1

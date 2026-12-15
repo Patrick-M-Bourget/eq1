@@ -1,11 +1,13 @@
 #pragma once
 
+#include "BandCap.h"
 #include "DisplayRange.h"
 #include "Parameters.h"
 #include "PresetIdentity.h"
 #include "eq1/Engine.h"
 #include "plugkit/ui/AnalyzerSettings.h"
 #include "plugkit/ui/ClipLights.h"
+#include "plugkit/ui/Licensing.h"
 #include "plugkit/ui/OutputLevelSource.h"
 #include "plugkit/ui/Session.h"
 #include "plugkit/ui/UiScale.h"
@@ -15,6 +17,8 @@
 
 #include <atomic>
 #include <cstdint>
+#include <memory>
+#include <optional>
 
 namespace eq1
 {
@@ -31,8 +35,19 @@ class PluginProcessor final : public juce::AudioProcessor, public plugkit::ui::O
 public:
     // userSettingsFile keeps the UI Scale last picked, across instances (UserSettings). Without one, as in
     // tests, nothing is kept and a new instance opens at 100%. presetFolder is where User Presets are kept,
-    // or Documents/eq1/Presets when it is empty.
-    explicit PluginProcessor (juce::File userSettingsFile = {}, juce::File presetFolder = {});
+    // or Documents/eq1/Presets when it is empty. licensing is the machine's Tier (plugkit's Entitlement, ADR 0004):
+    // the plugin passes licensingConfig(); without one, as in tests, nothing is capped (bandLimit() is 24).
+    explicit PluginProcessor (juce::File userSettingsFile = {}, juce::File presetFolder = {},
+                              std::optional<plugkit::ui::Entitlement::Config> licensing = std::nullopt);
+
+    // eq1's Tier settings (LicenseConfig.h) with the machine's default files.
+    static plugkit::ui::Entitlement::Config licensingConfig();
+
+    // The machine's Tier, or nullptr when this instance has no licensing (tests). Message thread only, but tier() and
+    // isPro() are safe from any thread.
+    plugkit::ui::Entitlement* entitlement() { return licence.get(); }
+    // How many Bands may process: the Band Cap under the Free Tier, else every Band Slot. From any thread.
+    int bandLimit() const { return licence != nullptr && ! licence->isPro() ? bandCap : numBandSlots; }
 
     void prepareToPlay (double sampleRate, int maximumExpectedSamplesPerBlock) override;
     void releaseResources() override {}
@@ -213,6 +228,8 @@ private:
     // Session); the Display Range, the Output Meter and the Analyzer are eq1's view, which it adds.
     Session pluginSession;
 
+    // The machine's Tier, which every block's Band Cap reads; null without licensing (tests).
+    std::unique_ptr<plugkit::ui::Entitlement> licence;
     Engine engine;
     // Kept out of the parameter state, which a host may save from another thread, and written into
     // a copy of it when saving.

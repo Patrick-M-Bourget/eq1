@@ -82,6 +82,22 @@ void paintReadout (juce::Graphics& g, const DisplayGeometry& geometry, juce::Poi
     staple::drawReadoutCard (g, box, readout.title, readout.value);
 }
 
+// A Band over the Band Cap: a small "Pro" pill above its handle (eq1#58).
+void paintOverCapBadge (juce::Graphics& g, juce::Point<float> centre, float diameter)
+{
+    const auto font = staple::font (size::fs1, staple::Weight::semiBold);
+    const juce::String text ("Pro");
+    const auto box = juce::Rectangle<float> (static_cast<float> (staple::textWidth (font, text)) + 8.0f, 13.0f)
+                         .withCentre ({ centre.x, centre.y - diameter / 2.0f - 10.0f });
+    g.setColour (colour::menu);
+    g.fillRoundedRectangle (box, box.getHeight() / 2.0f);
+    g.setColour (colour::curveMain.withAlpha (0.7f));
+    g.drawRoundedRectangle (box.reduced (0.5f), box.getHeight() / 2.0f, 1.0f);
+    g.setColour (colour::curveMain);
+    g.setFont (font);
+    g.drawText (text, box, juce::Justification::centred, false);
+}
+
 } // namespace
 
 void paintHandles (juce::Graphics& g, const DisplayGeometry& geometry, const DisplayFrame& frame, staple::SoftShadowCache& shadows, juce::Point<float> origin)
@@ -101,6 +117,8 @@ void paintHandles (juce::Graphics& g, const DisplayGeometry& geometry, const Dis
                                           .globalBypass = frame.globalBypass });
         const auto centre = handleOf (geometry, band);
         staple::handles::paintPoint (g, centre, style, bandColour (slot), shadows, origin);
+        if (frame.overCap[static_cast<size_t> (slot - 1)])
+            paintOverCapBadge (g, centre, style.diameter);
         if (slot == frame.soloedSlot)
             staple::handles::paintSoloCue (g, centre, style.diameter);
     };

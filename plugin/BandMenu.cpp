@@ -87,7 +87,7 @@ juce::PopupMenu BandMenu::build() const
     const int pastes = std::min (toPaste, editing.freeSlots());
     const auto addPaste = [&] {
         menu.addItem (pastes > 0 && pastes < toPaste ? "Paste (" + juce::String (pastes) + " of " + juce::String (toPaste) + ")" : juce::String ("Paste"),
-                      pastes > 0,
+                      pastes > 0 || (toPaste > 0 && editing.isAtBandCap()), // at the Band Cap it shows the prompt
                       false,
                       [&edit, pasted, selectPasted = select] { selectPasted (edit.paste (pasted)); });
     };
@@ -137,7 +137,7 @@ juce::PopupMenu BandMenu::build() const
         }));
         const int splits = std::min (toSplit, editing.freeSlots());
         menu.addItem (splits > 0 && splits < toSplit ? "Split (" + juce::String (splits) + " of " + juce::String (toSplit) + ")" : juce::String ("Split"),
-                      stereoPlacementAvailable && splits > 0,
+                      stereoPlacementAvailable && (splits > 0 || (toSplit > 0 && editing.isAtBandCap())),
                       false,
                       [&edit, slots, selectLefts = select] { selectLefts (edit.split (slots)); });
         menu.addSeparator();

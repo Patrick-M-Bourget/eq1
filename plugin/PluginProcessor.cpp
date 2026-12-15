@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 
+#include "LicenseConfig.h"
 #include "Parameters.h"
 #include "PluginEditor.h"
 #include "plugkit/ui/PresetSettings.h"
@@ -27,7 +28,7 @@ Session::Config withEq1State (Session::Config config)
 }
 } // namespace
 
-PluginProcessor::PluginProcessor (juce::File userSettingsFile, juce::File presetFolder)
+PluginProcessor::PluginProcessor (juce::File userSettingsFile, juce::File presetFolder, std::optional<plugkit::ui::Entitlement::Config> licensing)
     : AudioProcessor (BusesProperties()
                           .withInput ("Input", juce::AudioChannelSet::stereo(), true)
                           .withInput ("Sidechain", juce::AudioChannelSet::stereo(), true)
@@ -35,7 +36,17 @@ PluginProcessor::PluginProcessor (juce::File userSettingsFile, juce::File preset
       parameters (*this, nullptr, "eq1", parameters::createLayout()),
       pluginSession (*this, parameters, withEq1State (sessionConfig (std::move (userSettingsFile), std::move (presetFolder))))
 {
+    if (licensing)
+        licence = std::make_unique<plugkit::ui::Entitlement> (std::move (*licensing));
     seenGains = currentHeardGains();
+}
+
+plugkit::ui::Entitlement::Config PluginProcessor::licensingConfig()
+{
+    return { .product = licensing::product,
+             .company = licensing::company,
+             .majorVersion = licensing::majorVersion,
+             .publicKey = licensing::publicKey };
 }
 
 void PluginProcessor::prepareToPlay (double sampleRate, int maximumExpectedSamplesPerBlock)
@@ -60,7 +71,9 @@ void PluginProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     // The Engine flushes subnormal numbers for its own duration (plugkit's dsp/include/plugkit/NoSubnormals.h); nothing
     // here computes on the audio.
     // Host Automation arrives on the audio thread, so the snapshot is taken here, once per block.
-    auto settings = reader.read();
+    // The Band Cap: under the Free Tier, the Bands after the first 6 in use are bypassed here, never in the host
+    // parameters, so the saved state and Host Automation keep them.
+    auto settings = withBandCap (reader.read(), bandLimit());
     settings.soloSlot = heldSoloSlot.load();
     settings.auditionSlot = heldAuditionSlot.load();
     settings.meteredSlot = heldMeteredSlot.load();
@@ -231,5 +244,5 @@ void PluginProcessor::setStateInformation (const void* data, int sizeInBytes)
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-    return new eq1::PluginProcessor (plugkit::ui::UserSettings::defaultFile (eq1::productName));
+    return new eq1::PluginProcessor (plugkit::ui::UserSettings::defaultFile (eq1::productName), {}, eq1::PluginProcessor::licensingConfig());
 }
