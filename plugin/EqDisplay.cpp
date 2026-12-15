@@ -31,6 +31,13 @@ using plugkit::ui::display::spectrumYAt;
 namespace eq1
 {
 namespace accessibility = plugkit::ui::accessibility;
+
+namespace
+{
+// The display's own help line, where the pointer is over no handle.
+const juce::String displayTitle { "EQ Display" };
+const juce::String displayHelp { "Double-click to add a Band, drag across Bands to pick several, right-click for more" };
+} // namespace
 using plugkit::ui::assumedSampleRate;
 using plugkit::ui::sampleRateOrAssumed;
 using plugkit::ui::showMenu;
@@ -147,8 +154,8 @@ EqDisplay::EqDisplay (PluginProcessor& p, BandEditing& e)
     setName ("EQ Display");
     setTitle ("EQ display");
     setWantsKeyboardFocus (true);
-    // Its help is its handles', set while the pointer is over one (showHelpAt); the rest of it has none of its own.
-    staple::setNeedsNoHelp (*this);
+    // Its help follows the pointer (showHelpAt): a handle's while over one, the display's own elsewhere.
+    staple::setHelp (*this, displayHelp, displayTitle);
     for (int slot = 1; slot <= numBandSlots; ++slot)
     {
         auto& handle = handles[static_cast<size_t> (slot - 1)];
@@ -530,20 +537,19 @@ void EqDisplay::mouseMove (const juce::MouseEvent& e)
 
 void EqDisplay::showHelpAt (juce::Point<float> position)
 {
-    // The help strip reads it after this component has heard of the move: a handle's help, or none, so the strip
-    // asks for a pointer on a control.
+    // The help strip reads it after this component has heard of the move: a handle's help, or the display's own.
     if (const int handle = slotAt (position); handle != 0)
         staple::setHelp (*this, "Drag to set Frequency and Gain, scroll for Q, right-click for more", "Band " + juce::String (handle));
     else if (dynamicRangeHandleAt (position) != 0)
         staple::setHelp (*this, "Drag to set how far Gain moves with the signal; double-click to clear it", "Dynamic Range");
     else
-        staple::setHelp (*this, {});
+        staple::setHelp (*this, displayHelp, displayTitle);
 }
 
 void EqDisplay::mouseExit (const juce::MouseEvent&)
 {
     wake();
-    staple::setHelp (*this, {});
+    staple::setHelp (*this, displayHelp, displayTitle);
     hoveredSlot = 0;
     restingSlot = 0;
     pointer.reset();

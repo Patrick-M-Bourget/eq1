@@ -65,7 +65,7 @@ TEST_CASE ("The help strip names the control under the pointer and says what it 
     CHECK (host.pointAt (host.showing ("Analyzer Peak Hold")).title == "Peak Hold");
 }
 
-TEST_CASE ("On the display the help strip names a Band's handle and its Dynamic Range Handle, and asks for a control elsewhere")
+TEST_CASE ("On the display the help strip names a Band's handle and its Dynamic Range Handle, and explains the display elsewhere")
 {
     HelpEditor host;
     const auto help = host.pointAtDisplay (host.at (1000.0, 4.0));
@@ -73,12 +73,14 @@ TEST_CASE ("On the display the help strip names a Band's handle and its Dynamic 
     CHECK (help.text.contains ("Frequency"));
     // Gain + Dynamic Range: the ▲▼ handle.
     CHECK (host.pointAtDisplay (host.at (1000.0, -2.0)).title == "Dynamic Range");
-    // Empty space, far from the Band: the strip's own "point at a control".
-    CHECK (host.pointAtDisplay (host.at (30.0, 9.0)).isEmpty());
+    // Empty space, far from the Band: the display's own line.
+    const auto empty = host.pointAtDisplay (host.at (30.0, 9.0));
+    CHECK (empty.title == "EQ Display");
+    CHECK (empty.text.contains ("Double-click to add a Band"));
     // Leaving the display takes the handle's help away.
     host.pointAtDisplay (host.at (1000.0, 4.0));
     host.display.mouseExit (host.mouseEvent (host.at (30.0, 9.0), {}, host.at (30.0, 9.0)));
-    CHECK (host.pointAt (host.display).isEmpty());
+    CHECK (host.pointAt (host.display).title == "EQ Display");
 }
 
 TEST_CASE ("eq1's own controls say what they do in the help strip, not in a Tooltip")
