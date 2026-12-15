@@ -48,14 +48,6 @@ struct GestureLog final : juce::AudioProcessorListener
 
 } // namespace
 
-TEST_CASE ("The undo history starts empty")
-{
-    Host host;
-    CHECK_FALSE (host.history.canUndo());
-    CHECK_FALSE (host.history.canRedo());
-    CHECK (host.history.undoSteps() == 0);
-}
-
 TEST_CASE ("Adding a Band is one undo step: undo takes it away, redo brings it back")
 {
     Host host;

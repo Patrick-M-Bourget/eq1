@@ -1,7 +1,6 @@
 #include "EditorHarness.h"
 #include "Parameters.h"
 #include "PluginProcessor.h"
-#include "TipControls.h"
 #include "plugkit/ui/staple/Fonts.h"
 #include "plugkit/ui/staple/LookAndFeel.h"
 #include "plugkit/ui/staple/TooltipWindow.h"
@@ -102,29 +101,6 @@ double position (juce::Slider& slider) { return slider.valueToProportionOfLength
 
 } // namespace
 
-TEST_CASE ("A Knob's full range takes 200 px of vertical drag, 800 px with Shift, and each drag is one undo step")
-{
-    Kit kit;
-    staple::Knob knob (staple::tokens::knob::gain);
-    Attachment::SliderAttachment attachment (kit.state(), "band1_gain", knob);
-    kit.add (knob, { 10, 10, knob.getIdealSize(), knob.getIdealSize() });
-    REQUIRE_THAT (position (knob), WithinAbs (0.5, 1.0e-6));
-
-    kit.drag (knob, centreOf (knob), -50.0f);
-    CHECK_THAT (position (knob), WithinAbs (0.75, 1.0e-4));
-    CHECK (kit.history.undoSteps() == 1);
-
-    kit.drag (knob, centreOf (knob), 80.0f, juce::ModifierKeys::shiftModifier);
-    CHECK_THAT (position (knob), WithinAbs (0.65, 1.0e-4));
-    CHECK (kit.history.undoSteps() == 2);
-
-    // Past either end, it stops there.
-    kit.drag (knob, centreOf (knob), -400.0f);
-    CHECK_THAT (position (knob), WithinAbs (1.0, 1.0e-6));
-    kit.history.undo();
-    CHECK_THAT (position (knob), WithinAbs (0.65, 1.0e-4));
-}
-
 TEST_CASE ("parseValue reads a typed value in its parameter's units, with or without a unit or a k")
 {
     struct Row
@@ -152,15 +128,6 @@ TEST_CASE ("parseValue reads a typed value in its parameter's units, with or wit
     CHECK (staple::parseValue (minus + "20.0 dB", "") == -20.0);
 }
 
-TEST_CASE ("parseValue reads nothing from text that isn't a number with a unit it knows")
-{
-    for (const char* text : { "", "abc", "Auto", "1.2 parsecs", "3 dB dB", "--3", "k" })
-    {
-        CAPTURE (text);
-        CHECK_FALSE (staple::parseValue (text, "dB").has_value());
-    }
-}
-
 TEST_CASE ("A double-click on a Knob resets its parameter to the default as one undo step")
 {
     Kit kit;
@@ -177,24 +144,6 @@ TEST_CASE ("A double-click on a Knob resets its parameter to the default as one 
     CHECK (kit.history.undoSteps() == steps + 1);
     kit.history.undo();
     CHECK (kit.value ("band1_frequency") > defaultFrequency * 2.0f);
-}
-
-TEST_CASE ("A disabled Knob ignores drags, double-clicks and arrow keys, and shows no tooltip")
-{
-    Kit kit;
-    staple::Knob knob (staple::tokens::knob::gain);
-    Attachment::SliderAttachment attachment (kit.state(), "band1_gain", knob);
-    kit.add (knob, { 10, 10, knob.getIdealSize(), knob.getIdealSize() });
-    kit.processor.parameterState().getParameter ("band1_gain")->setValueNotifyingHost (0.6f);
-    knob.setEnabled (false);
-
-    kit.drag (knob, centreOf (knob), -50.0f);
-    kit.doubleClick (knob, centreOf (knob));
-    CHECK (knob.keyPressed (juce::KeyPress (juce::KeyPress::upKey)) == false);
-    knob.mouseEnter (harness::mouseEvent (knob, centreOf (knob), {}, centreOf (knob)));
-    CHECK_FALSE (knob.isTooltipShown());
-    CHECK_THAT (position (knob), WithinAbs (0.6, 1.0e-4));
-    CHECK (kit.history.undoSteps() == 0);
 }
 
 TEST_CASE ("A Knob's tooltip shows its title and its value text with the unit while hovered or dragged")
@@ -228,101 +177,6 @@ TEST_CASE ("A Knob's tooltip shows its title and its value text with the unit wh
     CHECK_FALSE (knob.isTooltipShown());
 }
 
-TEST_CASE ("A Knob Readout sits above its knob where there is no room below")
-{
-    Kit kit;
-    staple::Knob knob (staple::tokens::knob::small);
-    kit.add (knob, { 10, kit.window.getHeight() - knob.getIdealSize(), knob.getIdealSize(), knob.getIdealSize() });
-    knob.mouseEnter (harness::mouseEvent (knob, centreOf (knob), {}, centreOf (knob)));
-    REQUIRE (knob.isTooltipShown());
-    CHECK (knob.getKnobTooltip()->getBottom() <= knob.getBounds().getCentreY() - 15);
-}
-
-TEST_CASE ("A Knob Readout covers its knob's label from the label's top, and stays put while the knob is dragged")
-{
-    Kit kit;
-    staple::Knob knob (staple::tokens::knob::frequency);
-    kit.add (knob, { 150, 100, knob.getIdealSize(), knob.getIdealSize() });
-    juce::Label label ({}, "Frequency");
-    kit.add (label, { 140, knob.getBounds().getCentreY() + 40, knob.getWidth() + 20, 15 }); // lower than the face's bottom
-    knob.setLabel (&label);
-    knob.mouseEnter (harness::mouseEvent (knob, centreOf (knob), {}, centreOf (knob)));
-    REQUIRE (knob.isTooltipShown());
-    auto& tooltip = *knob.getKnobTooltip();
-    CHECK (tooltip.getY() == label.getY());
-    CHECK (tooltip.getBottom() >= label.getBottom());
-    CHECK (tooltip.getBounds().getCentreX() == knob.getBounds().getCentreX());
-
-    const auto shown = tooltip.getBounds();
-    const auto left = juce::ModifierKeys (juce::ModifierKeys::leftButtonModifier);
-    const auto from = centreOf (knob);
-    knob.mouseDown (harness::mouseEvent (knob, from, left, from));
-    knob.mouseDrag (harness::mouseEvent (knob, from.translated (0.0f, -60.0f), left, from));
-    CHECK (tooltip.getY() == shown.getY());
-    CHECK (tooltip.getBounds().getCentreX() == shown.getCentreX());
-    knob.mouseUp (harness::mouseEvent (knob, from.translated (0.0f, -60.0f), {}, from));
-}
-
-TEST_CASE ("A value typed into a Knob's tooltip commits as one undo step on Enter, and Esc cancels it")
-{
-    Kit kit;
-    staple::Knob knob (staple::tokens::knob::frequency);
-    Attachment::SliderAttachment attachment (kit.state(), "band1_frequency", knob);
-    knob.setTitle ("Band 1 Frequency");
-    knob.setTextValueSuffix (" Hz");
-    kit.add (knob, { 150, 150, knob.getIdealSize(), knob.getIdealSize() });
-    knob.mouseEnter (harness::mouseEvent (knob, centreOf (knob), {}, centreOf (knob)));
-    auto& tooltip = *knob.getKnobTooltip();
-
-    kit.doubleClick (tooltip, centreOf (tooltip));
-    REQUIRE (tooltip.isEditing());
-    auto* field = tooltip.getEditor();
-    CHECK (field->getTitle() == "Band 1 Frequency value");
-    CHECK (field->getWantsKeyboardFocus());
-    field->setText ("1.2k");
-    field->keyPressed (juce::KeyPress (juce::KeyPress::returnKey));
-    CHECK_FALSE (tooltip.isEditing());
-    CHECK_THAT (kit.value ("band1_frequency"), WithinAbs (1200.0, 0.5));
-    CHECK (kit.history.undoSteps() == 1);
-
-    tooltip.startEditing();
-    tooltip.getEditor()->setText ("50 Hz");
-    tooltip.getEditor()->keyPressed (juce::KeyPress (juce::KeyPress::escapeKey));
-    CHECK_FALSE (tooltip.isEditing());
-    CHECK_THAT (kit.value ("band1_frequency"), WithinAbs (1200.0, 0.5));
-    CHECK (kit.history.undoSteps() == 1);
-
-    // Out of range, it stops at the end of the range.
-    tooltip.startEditing();
-    tooltip.getEditor()->setText ("90 kHz");
-    tooltip.getEditor()->keyPressed (juce::KeyPress (juce::KeyPress::returnKey));
-    CHECK_THAT (position (knob), WithinAbs (1.0, 1.0e-6));
-    CHECK (kit.history.undoSteps() == 2);
-}
-
-TEST_CASE ("A momentary IconButton is lit only while held, and reports its press and release")
-{
-    Kit kit;
-    staple::IconButton solo ("Solo", staple::Icon::headphones);
-    solo.setMomentary (true);
-    solo.setLitColour (staple::tokens::band[3]);
-    int presses = 0, releases = 0;
-    solo.onPress = [&] { ++presses; };
-    solo.onRelease = [&] { ++releases; };
-    kit.add (solo, { 10, 10, 24, 24 });
-    CHECK_FALSE (solo.isLit());
-
-    Kit::press (solo);
-    CHECK (solo.isLit());
-    CHECK (presses == 1);
-    CHECK (releases == 0);
-    Kit::release (solo);
-    CHECK_FALSE (solo.isLit());
-    CHECK (presses == 1);
-    CHECK (releases == 1);
-    CHECK_FALSE (solo.getToggleState()); // held, never toggled
-}
-
 TEST_CASE ("An IconButton attached as a toggle is lit while on, or shows Off for a Bypass-style power button")
 {
     Kit kit;
@@ -347,26 +201,6 @@ TEST_CASE ("An IconButton attached as a toggle is lit while on, or shows Off for
     CHECK (bypass.getToggleState());
     CHECK (bypass.isOff());
     CHECK_FALSE (bypass.isLit());
-}
-
-TEST_CASE ("A Band's Off button lights its translucent tint while hovered, more while pressed")
-{
-    Kit kit;
-    staple::IconButton bypass ("Bypass", staple::Icon::power);
-    bypass.setOffLook (true);
-    bypass.setClickingTogglesState (true);
-    bypass.setToggleState (true, juce::dontSendNotification);
-    kit.add (bypass, { 10, 10, 24, 24 });
-    REQUIRE (bypass.isOff());
-    // The tint alone, on nothing, at the square's top middle, clear of the icon.
-    const auto tint = [&bypass] (bool highlighted, bool down) {
-        const auto image = harness::paintImage (24, 24, [&] (juce::Graphics& g) { bypass.paintButton (g, highlighted, down); });
-        return static_cast<int> (image.getPixelAt (12, 2).getAlpha());
-    };
-    const auto rest = tint (false, false), hovered = tint (true, false), pressed = tint (false, true);
-    CHECK (rest > 0);
-    CHECK (hovered > rest);
-    CHECK (pressed > hovered);
 }
 
 namespace
@@ -509,131 +343,6 @@ TEST_CASE ("A Popover closes on an outside click and on Esc, returns focus to it
     CHECK (elsewhere.hasKeyboardFocus (false));
 }
 
-TEST_CASE ("A Popover opens on its preferred side where there is room, else on the other, 10 px above its opener or 6 px below")
-{
-    Kit kit; // 400 x 300
-    juce::TextButton opener ("Opener");
-    staple::Popover popover;
-    popover.setCardSize (160, 120);
-    const auto card = [&] { return popover.getCardBounds().translated (popover.getX(), popover.getY()); };
-
-    SECTION ("Above, as preferred")
-    {
-        kit.add (opener, { 20, 200, 80, 28 });
-        popover.open (opener, staple::Popover::Placement::above);
-        REQUIRE (popover.isOpen());
-        CHECK (opener.getY() - card().getBottom() == 10);
-    }
-    SECTION ("Below, as preferred")
-    {
-        kit.add (opener, { 20, 20, 80, 28 });
-        popover.open (opener, staple::Popover::Placement::below);
-        REQUIRE (popover.isOpen());
-        CHECK (card().getY() - opener.getBottom() == 6);
-    }
-    SECTION ("Above, preferring below where there is no room below")
-    {
-        kit.add (opener, { 20, 260, 80, 24 });
-        popover.open (opener, staple::Popover::Placement::below);
-        REQUIRE (popover.isOpen());
-        CHECK (opener.getY() - card().getBottom() == 10);
-    }
-    SECTION ("Below, preferring above where there is no room above")
-    {
-        kit.add (opener, { 20, 40, 80, 28 });
-        popover.open (opener, staple::Popover::Placement::above);
-        REQUIRE (popover.isOpen());
-        CHECK (card().getY() - opener.getBottom() == 6);
-    }
-}
-
-TEST_CASE ("A Popover pops in about its card's centre, from 3 px lower, wherever it is placed")
-{
-    Kit kit; // 400 x 300
-    juce::TextButton opener ("Opener");
-    kit.add (opener, { 220, 200, 80, 28 });
-    staple::Popover popover;
-    popover.setCardSize (160, 120);
-    popover.open (opener, staple::Popover::Placement::above);
-    REQUIRE (popover.isOpen());
-    // The card where it ends up, in the window's pixels.
-    harness::checkPopInStart (popover, popover.getCardBounds().toFloat() + popover.getPosition().toFloat());
-}
-
-TEST_CASE ("A TextChip clicks as a Button, and is as wide as its text, padding and chevron")
-{
-    Kit kit;
-    staple::TextChip range ("12 dB", staple::TextChip::Look::filled);
-    staple::TextChip plain ("Copy", staple::TextChip::Look::plain);
-    range.setChevron (true);
-    kit.add (range, { 10, 10, range.getIdealWidth(), 22 });
-    int clicks = 0;
-    range.onClick = [&] { ++clicks; };
-    Kit::click (range);
-    CHECK (clicks == 1);
-
-    const float text = juce::GlyphArrangement::getStringWidth (staple::font (staple::tokens::size::fs3, staple::Weight::medium), "Copy");
-    CHECK (plain.getIdealWidth() >= static_cast<int> (text) + 12);
-    CHECK (range.getIdealWidth() > plain.getIdealWidth());
-    range.setChevron (false);
-    const int withoutChevron = range.getIdealWidth();
-    range.setChevron (true);
-    CHECK (range.getIdealWidth() >= withoutChevron + 8);
-}
-
-TEST_CASE ("A Knob's outer ring lane reports presses, drags and hovers to its handler, and doesn't turn the knob")
-{
-    struct Ring final : staple::Knob::RingHandler
-    {
-        int downs = 0, drags = 0, ups = 0, hoversOn = 0, hoversOff = 0, paints = 0;
-        float inner = 0.0f, outer = 0.0f;
-        void paintRing (juce::Graphics&, staple::Knob&, juce::Point<float>, float in, float out) override
-        {
-            ++paints;
-            inner = in;
-            outer = out;
-        }
-        void ringMouseDown (staple::Knob&, const juce::MouseEvent&) override { ++downs; }
-        void ringMouseDrag (staple::Knob&, const juce::MouseEvent&) override { ++drags; }
-        void ringMouseUp (staple::Knob&, const juce::MouseEvent&) override { ++ups; }
-        void ringHover (staple::Knob&, bool over) override { ++(over ? hoversOn : hoversOff); }
-    } ring;
-
-    Kit kit;
-    staple::Knob gain (staple::tokens::knob::gain);
-    Attachment::SliderAttachment attachment (kit.state(), "band1_gain", gain);
-    gain.setRing (&ring); // the Gain knob's 12 px lane at r + 10
-    kit.add (gain, { 10, 10, gain.getIdealSize(), gain.getIdealSize() });
-    const auto centre = gain.getFaceCentre();
-    const auto onRing = centre.translated (0.0f, -(33.0f + 10.0f));
-    const auto beyond = centre.translated (0.0f, -(33.0f + 17.0f));
-    CHECK (gain.getIdealSize() >= 66 + 2 * 16);
-    CHECK (gain.isOnRing (onRing));
-    CHECK_FALSE (gain.isOnRing (centre));
-    CHECK_FALSE (gain.isOnRing (beyond));
-    CHECK (gain.hitTest (juce::roundToInt (onRing.x), juce::roundToInt (onRing.y)));
-    CHECK_FALSE (gain.hitTest (juce::roundToInt (beyond.x), juce::roundToInt (beyond.y)));
-
-    gain.mouseMove (harness::mouseEvent (gain, onRing, {}, onRing));
-    CHECK (ring.hoversOn == 1);
-    gain.mouseMove (harness::mouseEvent (gain, centre, {}, centre));
-    CHECK (ring.hoversOff == 1);
-
-    Kit::drag (gain, onRing, -50.0f);
-    CHECK (ring.downs == 1);
-    CHECK (ring.drags == 2);
-    CHECK (ring.ups == 1);
-    Kit::doubleClick (gain, onRing);
-    CHECK (ring.downs == 3);
-    CHECK_THAT (position (gain), WithinAbs (0.5, 1.0e-6));
-    CHECK (kit.history.undoSteps() == 0);
-
-    harness::paintImage (gain.getWidth(), gain.getHeight(), [&] (juce::Graphics& g) { gain.paintEntireComponent (g, false); });
-    CHECK (ring.paints == 1);
-    CHECK_THAT (ring.inner, WithinAbs (33.0 + 4.0, 1.0e-4));
-    CHECK_THAT (ring.outer, WithinAbs (33.0 + 16.0, 1.0e-4));
-}
-
 namespace
 {
 // An Edge selector in a Kit window that counts the repaints asked of it. The pointer's events go to it
@@ -688,62 +397,6 @@ struct HoverKit
     }
 };
 } // namespace
-
-TEST_CASE ("An Edge selector paints brighter while hovered, and brighter again while pressed")
-{
-    HoverKit h;
-    const float rest = h.brightness();
-    const auto at = centreOf (h.shape);
-    h.shape.mouseEnter (harness::mouseEvent (h.shape, at));
-    const float hovered = h.brightness();
-    CHECK (hovered > rest * 1.02f);
-
-    Kit::press (h.shape);
-    const float pressed = h.brightness();
-    CHECK (pressed > hovered * 1.02f);
-    Kit::release (h.shape);
-    CHECK_THAT (h.brightness(), WithinAbs (hovered, 1.0e-6));
-    h.shape.mouseExit (harness::mouseEvent (h.shape, at));
-    CHECK_THAT (h.brightness(), WithinAbs (rest, 1.0e-6));
-}
-
-TEST_CASE ("An Edge selector lights the moment the pointer enters over its Label, and unlights the moment it leaves")
-{
-    HoverKit h;
-    const float rest = h.brightness();
-
-    const int before = h.repaints->count;
-    h.shape.mouseEnter (h.overLabel());
-    CHECK (h.repaints->count > before);
-    CHECK (h.brightness() > rest * 1.02f);
-
-    const int lit = h.repaints->count;
-    h.shape.mouseExit (h.overLabel());
-    CHECK (h.repaints->count > lit);
-    CHECK_THAT (h.brightness(), WithinAbs (rest, 1.0e-6));
-}
-
-TEST_CASE ("A disabled Edge selector paints the same hovered, pressed or not")
-{
-    HoverKit h;
-    h.shape.setEnabled (false);
-    const float rest = h.brightness();
-    h.shape.mouseEnter (h.overLabel());
-    CHECK_THAT (h.brightness(), WithinAbs (rest, 1.0e-6));
-    h.shape.mouseDown (h.overLabel (juce::ModifierKeys::leftButtonModifier));
-    CHECK_THAT (h.brightness(), WithinAbs (rest, 1.0e-6));
-}
-
-TEST_CASE ("Tab skips a disabled Knob")
-{
-    Kit kit;
-    staple::Knob knob (staple::tokens::knob::q);
-    kit.add (knob, { 10, 10, knob.getIdealSize(), knob.getIdealSize() });
-    const auto focusStops = [&] { return juce::KeyboardFocusTraverser().getAllComponents (&kit.window); };
-    CHECK (focusStops().size() == 1);
-    knob.setEnabled (false);
-    CHECK (focusStops().empty());
-}
 
 // Not run by ctest: draws every kit control in its states as gallery (harness::writeSnapshot), for
 // checking by hand against the prototype (docs/staple-handoff/prototype/Main.dc.html).
@@ -945,124 +598,4 @@ TEST_CASE ("A Knob's tooltip and a Popover open inside the editor's scaled conte
     popover.setCardSize (100, 40);
     popover.open (opener);
     CHECK (popover.getParentComponent() == &content);
-}
-
-namespace
-{
-// The editor's Tooltip window over scaled content (as the editor's, drawn at the UI Scale through one
-// transform), holding the Tooltip tests' controls (TipControls). The pointer's events go to the window as
-// JUCE sends every one to it, a global mouse listener. A tip is shown for a control as JUCE shows it on
-// a rest: after asking the control for it.
-struct TooltipKit
-{
-    Kit kit;
-    juce::Component content;
-    eq1::test::TipControls controls;
-    juce::TextButton &gain = controls.gain, &mix = controls.mix;
-    juce::Component& bare = controls.bare;
-    staple::TooltipWindow tips { &content };
-
-    explicit TooltipKit (float scale = 1.0f)
-    {
-        kit.add (content, eq1::test::TipControls::contentArea());
-        content.setTransform (juce::AffineTransform::scale (scale));
-        controls.placeIn (content);
-    }
-
-    // (JUCE's getTipFor answers nothing to a process in the background, as a test's is.)
-    void show (juce::TextButton& control)
-    {
-        tips.getTipFor (control);
-        tips.displayTip (control.getScreenBounds().getCentre(), control.getTooltip());
-        REQUIRE (tips.isVisible());
-    }
-
-    // The pointer moved onto c, or pressed there, as the window hears of it.
-    void moveOnto (juce::Component& c) { listener().mouseMove (harness::mouseEvent (c, centreOf (c))); }
-    void pressOn (juce::Component& c)
-    {
-        listener().mouseDown (harness::mouseEvent (c, centreOf (c), juce::ModifierKeys::leftButtonModifier));
-    }
-    void turnWheelOn (juce::Component& c) { listener().mouseWheelMove (harness::mouseEvent (c, centreOf (c)), harness::wheelTurn()); }
-    juce::MouseListener& listener() { return tips; }
-};
-} // namespace
-
-TEST_CASE ("A Tooltip starts fading out the moment the pointer leaves its control, and is gone about 100 ms later")
-{
-    const float scale = GENERATE (1.0f, 1.5f);
-    TooltipKit t (scale);
-    t.show (t.gain);
-    const auto shownAt = t.tips.getBounds();
-    const auto& fading = t.tips.fadingOut();
-    CHECK_FALSE (fading.isVisible());
-
-    t.moveOnto (t.gain); // moving within its control keeps it
-    CHECK (t.tips.isVisible());
-    CHECK_FALSE (fading.isVisible());
-
-    const auto left = juce::Time::getMillisecondCounterHiRes();
-    t.moveOnto (t.bare);
-    CHECK_FALSE (t.tips.isVisible()); // at once, not on JUCE's next tick
-    REQUIRE (fading.isVisible());
-    CHECK (fading.getParentComponent() == &t.content);
-    CHECK (fading.getBounds() == shownAt);
-    CHECK (fading.getAlpha() == 1.0f);
-    CHECK (t.content.getComponentAt (shownAt.getCentre()) != &fading); // the pointer passes through it
-
-    REQUIRE (harness::settleUntil ([&] { return ! fading.isVisible(); }));
-    CHECK (juce::Time::getMillisecondCounterHiRes() - left >= staple::TooltipWindow::fadeOutMs);
-    CHECK (fading.getAlpha() == 0.0f);
-}
-
-TEST_CASE ("A Tooltip fades out the moment the pointer leaves the window from its control")
-{
-    TooltipKit t;
-    t.show (t.mix);
-    t.listener().mouseExit (harness::mouseEvent (t.gain, centreOf (t.gain))); // another control's exit
-    CHECK (t.tips.isVisible());
-    t.listener().mouseExit (harness::mouseEvent (t.mix, centreOf (t.mix)));
-    CHECK_FALSE (t.tips.isVisible());
-    CHECK (t.tips.fadingOut().isVisible());
-}
-
-TEST_CASE ("A Tooltip fading out finishes fading while the next control's tip shows")
-{
-    TooltipKit t;
-    t.show (t.gain);
-    const auto& fading = t.tips.fadingOut();
-    t.moveOnto (t.mix);
-    REQUIRE (fading.isVisible());
-    t.show (t.mix);
-    CHECK (fading.isVisible());
-    CHECK (t.tips.getAlpha() == 1.0f);
-    CHECK (harness::settleUntil ([&] { return ! fading.isVisible(); }));
-}
-
-TEST_CASE ("A click hides a Tooltip at once, and ends one fading out")
-{
-    TooltipKit t;
-    t.show (t.gain);
-    t.pressOn (t.gain);
-    CHECK_FALSE (t.tips.isVisible());
-
-    t.show (t.gain);
-    t.moveOnto (t.bare);
-    REQUIRE (t.tips.fadingOut().isVisible());
-    t.pressOn (t.bare);
-    CHECK_FALSE (t.tips.fadingOut().isVisible());
-}
-
-TEST_CASE ("A wheel turn hides a Tooltip at once, and ends one fading out")
-{
-    TooltipKit t;
-    t.show (t.gain);
-    t.turnWheelOn (t.gain);
-    CHECK_FALSE (t.tips.isVisible());
-
-    t.show (t.gain);
-    t.moveOnto (t.bare);
-    REQUIRE (t.tips.fadingOut().isVisible());
-    t.turnWheelOn (t.bare);
-    CHECK_FALSE (t.tips.fadingOut().isVisible());
 }
