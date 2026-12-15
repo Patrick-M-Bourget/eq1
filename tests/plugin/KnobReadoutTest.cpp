@@ -4,7 +4,6 @@
 
 #include "DynamicRangeRing.h"
 #include "EditorHarness.h"
-#include "plugkit/ui/staple/TipWatchdog.h"
 #include "plugkit/ui/staple/controls/Knob.h"
 #include "plugkit/ui/staple/controls/KnobTooltip.h"
 #include "plugkit/ui/staple/controls/Overlay.h"
@@ -122,46 +121,6 @@ struct Hosted : harness::OpenEq1Editor
     }
 };
 
-// A point in knob's bounds but off its round face, beside it: in the margin its shadow takes round the face (20 px at a
-// regular Knob, 11 px at a Small one), which its hitTest leaves to its parent.
-juce::Point<float> marginBeside (staple::Knob& knob)
-{
-    const auto centre = knob.getFaceCentre();
-    const auto margin = static_cast<float> (knob.getWidth()) - (centre.x + knob.getFaceRadius());
-    const juce::Point<float> at { centre.x + knob.getFaceRadius() + margin / 2.0f, centre.y };
-    REQUIRE (knob.getLocalBounds().toFloat().contains (at));
-    REQUIRE_FALSE (knob.hitTest (juce::roundToInt (at.x), juce::roundToInt (at.y)));
-    return at;
-}
-
-// A rest of the pointer from now: the time it has lasted, and the watchdog's periods it has lasted, counted by a timer
-// of its own at TipWatchdog::periodMs. A loaded machine's timer thread runs that timer late just as it runs the
-// watchdog's, so it counts the watchdog's checks where a wall clock can't.
-struct Rest final : private juce::Timer
-{
-    Rest() { startTimer (staple::TipWatchdog::periodMs); }
-    ~Rest() override { stopTimer(); }
-
-    juce::uint32 elapsedMs() const { return juce::Time::getMillisecondCounter() - startedAt; }
-    int periods = 0;
-
-private:
-    void timerCallback() override { ++periods; }
-    const juce::uint32 startedAt = juce::Time::getMillisecondCounter();
-};
-
-// Lets the timers run, the pointer sent again where it is each round, until done() is true (harness::settleUntil).
-bool restUntil (harness::HostWindow& window, const std::function<bool()>& done)
-{
-    return harness::settleUntil ([&] {
-        window.pointerAgain();
-        return done();
-    });
-}
-
-// A point right of knob, outside its bounds.
-juce::Point<float> rightOf (staple::Knob& knob) { return { static_cast<float> (knob.getWidth()) + 10.0f, knob.getFaceCentre().y }; }
-
 // The unit step at degrees up from level, right, round a face's centre (screen y runs down).
 juce::Point<float> direction (float degrees)
 {
@@ -197,9 +156,6 @@ void walk (harness::HostWindow& window, juce::Point<float> a, juce::Point<float>
     }
 }
 
-// The knob with a label, whose Readout covers the label from its top, 20 px under the face; or without, whose Readout
-// is 6 px under the face.
-staple::Knob& labelledOrNot (Hosted& e, bool labelled) { return labelled ? e.labelFrequency() : e.small; }
 } // namespace
 
 namespace
@@ -233,26 +189,6 @@ KnobOfKind knobOf (Hosted& e, Kind kind)
     return { e.small, "" };
 }
 
-// Points on knob's hit area, on its half away from its Readout, off the face's centre with the Readout below (y flips
-// when it's above): round the face near its edge, from level with the centre over the top; round the ring's lane where
-// it has one; and two starts whose moves to the Readout's near corners run close to the way's edge (a Small face's top
-// left, the ring's left just below its centre's level).
-std::vector<juce::Point<float>> startsAwayFromReadout (staple::Knob& knob, Kind kind)
-{
-    std::vector<juce::Point<float>> starts;
-    const float r = knob.getFaceRadius();
-    for (const float degrees : { 0.0f, 30.0f, 60.0f, 90.0f, 120.0f, 150.0f, 180.0f })
-    {
-        starts.push_back (direction (degrees) * (0.9f * r));
-        if (kind == Kind::ringed)
-            starts.push_back (direction (degrees) * ringMiddleRadius (knob));
-    }
-    if (kind == Kind::small || kind == Kind::readoutAbove)
-        starts.push_back ({ -13.0f, -7.0f });
-    if (kind == Kind::ringed)
-        starts.push_back ({ -46.0f, 5.0f });
-    return starts;
-}
 } // namespace
 
 namespace

@@ -77,31 +77,9 @@ TEST_CASE ("The editor draws every stock widget with Staple's LookAndFeel, token
 
 namespace
 {
-// The largest difference in alpha between two images, over the pixels a predicate keeps.
-int largestAlphaDifference (const juce::Image& a, const juce::Image& b, const std::function<bool (juce::Point<float>)>& compared)
-{
-    int largest = 0;
-    for (int y = 0; y < a.getHeight(); ++y)
-        for (int x = 0; x < a.getWidth(); ++x)
-            if (compared ({ x + 0.5f, y + 0.5f }))
-                largest = std::max (largest, std::abs (a.getPixelAt (x, y).getAlpha() - b.getPixelAt (x, y).getAlpha()));
-    return largest;
-}
 } // namespace
 
 namespace
 {
-// The largest difference of any colour channel between two images of the same size.
-int largestColourDifference (const juce::Image& a, const juce::Image& b)
-{
-    int largest = 0;
-    for (int y = 0; y < a.getHeight(); ++y)
-        for (int x = 0; x < a.getWidth(); ++x)
-        {
-            const auto ca = a.getPixelAt (x, y), cb = b.getPixelAt (x, y);
-            largest = std::max ({ largest, std::abs (ca.getRed() - cb.getRed()), std::abs (ca.getGreen() - cb.getGreen()), std::abs (ca.getBlue() - cb.getBlue()) });
-        }
-    return largest;
-}
 } // namespace
 
