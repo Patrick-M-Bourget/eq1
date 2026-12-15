@@ -1,5 +1,6 @@
 #pragma once
 
+#include "plugkit/ui/eq/BandPanel.h"
 #include "plugkit/ui/staple/controls/IconButton.h"
 #include "plugkit/ui/staple/controls/SlideOutPanel.h"
 
@@ -18,16 +19,16 @@ class PluginProcessor;
 // Detection Audition, the Band/Free Detection Range switch, and the Attack and Release knobs with Auto at their
 // centres. Each click or drag is one undo step. Detection Audition plays the Band's detection signal while it is held,
 // by the mouse or by Space, and lets go on its release, a Band change or the editor closing.
-class DynamicsSection final : public juce::Component
+class DynamicsSection final : public plugkit::ui::eq::BandDynamicsSection
 {
 public:
     explicit DynamicsSection (PluginProcessor& processor);
     ~DynamicsSection() override;
 
     // The Band Slot to edit, or 0 for none.
-    void show (int slot);
-    void setBandColour (juce::Colour colour);
-    void releaseAudition();
+    void show (int slot) override;
+    void setBandColour (juce::Colour colour) override;
+    void releaseAudition() override;
 
     // The Detection Range switch: a bell and "Band", or ↔ and "Free".
     class DetectionRangeButton;

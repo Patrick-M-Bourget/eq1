@@ -23,22 +23,11 @@ juce_add_plugin(eq1
 target_sources(eq1 PRIVATE
     PluginProcessor.cpp
     Parameters.cpp
-    BandEditing.cpp
-    BandMenu.cpp
-    BandPanel.cpp
-    ShapeIcon.cpp
-    HoverCard.cpp
     DetectionRangeBar.cpp
-    DynamicRangeRing.cpp
     DynamicsSection.cpp
-    EqDisplay.cpp
-    display/CurvesLayer.cpp
-    display/DisplayGeometry.cpp
-    display/GhostLayer.cpp
-    display/HandlesLayer.cpp
+    EqBands.cpp
     DisplayRange.cpp
     DisplayRangeChip.cpp
-    BandClipboard.cpp
     AnalyzerPopover.cpp
     FooterBar.cpp
     PluginEditor.cpp

@@ -1,4 +1,5 @@
-#include "BandEditing.h"
+#include "ClipboardBands.h"
+#include "EqBands.h"
 #include "BandSettingsByName.h"
 #include "PluginProcessor.h"
 #include "eq1/Engine.h"
@@ -29,7 +30,9 @@ struct Host
 {
     juce::ScopedJuceInitialiser_GUI juce;
     eq1::PluginProcessor processor;
-    eq1::BandEditing editing { processor, processor.editHistory() };
+    eq1::EqHostOf eqHost { processor };
+    eq1::eq::BandParameters bands = eq1::bandParametersOf (processor);
+    eq1::BandEditing editing { bands, processor.editHistory() };
 
     float value (int slot, const char* control)
     {
@@ -231,7 +234,7 @@ TEST_CASE ("Under Gain Scale, Gains added and dragged on the display are the Gai
     Host host;
     auto* gainScale = host.processor.parameterState().getParameter ("gain_scale");
     gainScale->setValueNotifyingHost (gainScale->convertTo0to1 (50.0f));
-    CHECK (host.editing.settings().gainScale == 0.5);
+    CHECK (host.processor.hostSettings().read().gainScale == 0.5);
 
     // Added where the display shows +6 dB: heard at +6, so stored at +12.
     const auto slot = host.editing.add (1000.0, 6.0);
@@ -333,7 +336,8 @@ TEST_CASE ("An editor closed in the middle of a drag still ends its gestures")
     GestureLog log;
     host.processor.addListener (&log);
     {
-        eq1::BandEditing editing { host.processor, host.processor.editHistory() };
+        auto bands = eq1::bandParametersOf (host.processor);
+        eq1::BandEditing editing { bands, host.processor.editHistory() };
         editing.beginDrag ({ 1 });
         editing.dragBy (2.0, 1.0);
     }
@@ -470,7 +474,7 @@ TEST_CASE ("Clear Dynamics puts every dynamics setting back to its default, as o
     host.editing.clearDynamics ({ 1, 2 });
 
     const eq1::BandSettings defaults;
-    const auto cleared = host.editing.band (1);
+    const auto cleared = host.processor.hostSettings().band (1);
     CHECK_FALSE (eq1::isDynamic (cleared));
     CHECK_THAT (cleared.dynamicRange, WithinAbs (defaults.dynamicRange, 1.0e-9));
     CHECK_THAT (cleared.threshold, WithinAbs (defaults.threshold, 1.0e-4));
@@ -668,11 +672,11 @@ TEST_CASE ("Split doesn't change the output of a Band that isn't dynamic")
         for (auto& sample : channel)
             sample = unit (random);
     const auto signal = [&] (int ch, int n) { return noise[static_cast<size_t> (ch)][static_cast<size_t> (n)]; };
-    const auto before = play (host.editing.settings(), 8192 / splitSampleRate, signal);
+    const auto before = play (host.processor.hostSettings().read(), 8192 / splitSampleRate, signal);
 
     REQUIRE (host.editing.split ({ 1 }) == std::vector<int> { 1 });
     REQUIRE (host.value (3, "placement") == 2.0f);
-    const auto after = play (host.editing.settings(), 8192 / splitSampleRate, signal);
+    const auto after = play (host.processor.hostSettings().read(), 8192 / splitSampleRate, signal);
 
     for (size_t ch = 0; ch < 2; ++ch)
         for (size_t i = 0; i < noise[ch].size(); ++i)
@@ -695,7 +699,7 @@ TEST_CASE ("A split Dynamic Band's halves each move with their own channel only"
     const auto toneOnLeft = [] (int ch, int n) {
         return ch == 0 ? static_cast<float> (0.5 * std::sin (2.0 * std::numbers::pi * 1000.0 * n / splitSampleRate)) : 0.0f;
     };
-    const auto played = play (host.editing.settings(), 1.0, toneOnLeft);
+    const auto played = play (host.processor.hostSettings().read(), 1.0, toneOnLeft);
     CHECK_THAT (played.liveGains[0], WithinAbs (-9.0, 0.05));
     CHECK (played.liveGains[1] == 0.0);
 }
@@ -721,10 +725,10 @@ TEST_CASE ("Paste adds the Bands in the lowest free Band Slots with every stored
     band.detectionRange = eq1::DetectionRange::Free;
     band.detectionHigh = 6000.0;
 
-    CHECK (host.editing.paste ({ band, eq1::BandSettings {} }) == std::vector<int> { 2, 4 });
+    CHECK (eq1::paste (host.editing, { band, eq1::BandSettings {} }) == std::vector<int> { 2, 4 });
     band.inUse = true;
-    CHECK (near (host.editing.band (2), band));
-    CHECK (near (host.editing.band (4), eq1::BandSettings { .inUse = true }));
+    CHECK (near (host.processor.hostSettings().band (2), band));
+    CHECK (near (host.processor.hostSettings().band (4), eq1::BandSettings { .inUse = true }));
 
     auto& history = host.processor.editHistory();
     CHECK (history.undoSteps() == 1);
@@ -740,7 +744,7 @@ TEST_CASE ("Paste keeps stored Gain and Dynamic Range whatever the Gain Scale")
     gainScale->setValueNotifyingHost (gainScale->convertTo0to1 (50.0f));
     const eq1::BandSettings band { .gain = 6.0, .dynamicRange = -4.0 };
 
-    REQUIRE (host.editing.paste ({ band }) == std::vector<int> { 1 });
+    REQUIRE (eq1::paste (host.editing, { band }) == std::vector<int> { 1 });
     CHECK_THAT (host.value (1, "gain"), WithinAbs (6.0, 1.0e-4));
     CHECK_THAT (host.value (1, "dynamic_range"), WithinAbs (-4.0, 1.0e-4));
 }
@@ -752,10 +756,10 @@ TEST_CASE ("Paste with fewer free Band Slots than Bands pastes the lowest-Freque
         host.addBand (slot, 100.0f, 0.0f);
     const std::vector<eq1::BandSettings> bands { { .frequency = 5000.0 }, { .frequency = 200.0, .gain = 1.0 }, { .frequency = 200.0, .gain = 2.0 } };
 
-    CHECK (host.editing.paste (bands) == std::vector<int> { 23, 24 });
+    CHECK (eq1::paste (host.editing, bands) == std::vector<int> { 23, 24 });
     CHECK_THAT (host.value (23, "gain"), WithinAbs (1.0, 1.0e-4));
     CHECK_THAT (host.value (24, "gain"), WithinAbs (2.0, 1.0e-4));
-    CHECK (host.editing.paste (bands).empty());
+    CHECK (eq1::paste (host.editing, bands).empty());
     CHECK (host.processor.editHistory().undoSteps() == 1);
 }
 
