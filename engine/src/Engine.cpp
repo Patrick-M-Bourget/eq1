@@ -29,7 +29,7 @@ using plugkit::NoSubnormals;
 using plugkit::OutputLevelTap;
 
 // An Analyzer tap's ring of mono samples (docs/performance.md, "Footprint").
-using AnalysisFifo = plugkit::TapRing<float, 1>;
+using AnalysisFifo = plugkit::MeanTap;
 using plugkit::Smoother;
 using plugkit::encodeMid;
 using plugkit::encodeSide;
@@ -158,21 +158,6 @@ struct Engine::Impl
     static constexpr int maxOutputLevelChannels = 2;
     std::array<OutputLevelTap, maxOutputLevelChannels> outputLevels;
     std::atomic<int> outputLevelChannels { 0 };
-
-    // A non-finite input sample reaches the Analyzer as 0, as it does the output.
-    static void pushMonoMix (AnalysisFifo& fifo, const float* const* channels, int numChannels, int numSamples)
-    {
-        if (numChannels <= 0)
-            return;
-        const float scale = 1.0f / static_cast<float> (numChannels);
-        fifo.push (numSamples, [&] (int i) {
-            float sum = 0.0f;
-            for (int ch = 0; ch < numChannels; ++ch)
-                sum += channels[ch][i];
-            const float mix = sum * scale;
-            return std::isfinite (mix) ? mix : 0.0f;
-        });
-    }
 
     void applySettings()
     {
@@ -343,11 +328,11 @@ void Engine::process (AudioBlock main, const ConstAudioBlock* sidechain)
     impl->updateAutoGain (main.numSamples);
 
     const int channels = std::min (main.numChannels, impl->numChannels);
-    Impl::pushMonoMix (impl->preEq, main.channels, channels, main.numSamples);
+    impl->preEq.push (plugkit::ConstAudioBlock { main.channels, channels, main.numSamples });
     // A Sidechain without channels, or shorter than the block, counts as none connected.
     const bool sidechainConnected = sidechain != nullptr && sidechain->numChannels > 0 && sidechain->numSamples >= main.numSamples;
     if (sidechainConnected)
-        Impl::pushMonoMix (impl->sidechain, sidechain->channels, sidechain->numChannels, main.numSamples);
+        impl->sidechain.push (plugkit::ConstAudioBlock { sidechain->channels, sidechain->numChannels, main.numSamples });
     const int sidechainChannels = sidechainConnected ? std::min (sidechain->numChannels, 2) : 0;
 
     double loudestDetection = Dynamics::nothingHeardDb;
@@ -419,7 +404,7 @@ void Engine::process (AudioBlock main, const ConstAudioBlock* sidechain)
         }
     }
 
-    Impl::pushMonoMix (impl->postEq, main.channels, channels, main.numSamples);
+    impl->postEq.push (plugkit::ConstAudioBlock { main.channels, channels, main.numSamples });
     for (int ch = 0; ch < std::min (channels, Impl::maxOutputLevelChannels); ++ch)
         impl->outputLevels[static_cast<size_t> (ch)].process (main.channels[ch], main.numSamples);
     impl->detectionLevel.hold (loudestDetection);

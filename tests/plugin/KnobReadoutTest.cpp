@@ -2,7 +2,7 @@
 // it (harness::HostWindow): JUCE's MouseInputSource decides which component is under the pointer and sends the enters
 // and exits, so the Readout hears of the pointer only when JUCE tells it, as in a host.
 
-#include "DynamicRangeRing.h"
+#include "EqBands.h"
 #include "EditorHarness.h"
 #include "plugkit/ui/staple/controls/Knob.h"
 #include "plugkit/ui/staple/controls/KnobTooltip.h"

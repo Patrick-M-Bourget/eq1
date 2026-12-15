@@ -1,13 +1,14 @@
 #pragma once
 
-#include "BandEditing.h"
-#include "BandPanel.h"
 #include "DetectionRangeBar.h"
 #include "DisplayRangeChip.h"
-#include "EqDisplay.h"
+#include "EqBands.h"
 #include "FooterBar.h"
 #include "plugkit/ui/EditorShell.h"
 #include "plugkit/ui/OutputMeter.h"
+#include "plugkit/ui/eq/BandEditing.h"
+#include "plugkit/ui/eq/BandPanel.h"
+#include "plugkit/ui/eq/EqDisplay.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -35,9 +36,11 @@ private:
     void layOutBody (juce::Rectangle<int> area) override;
 
     PluginProcessor& eqProcessor;
-    BandEditing editing;
-    EqDisplay display;
-    BandPanel panel;
+    EqHostOf host;
+    eq::BandParameters bands;
+    eq::BandEditing editing;
+    eq::EqDisplay display;
+    eq::BandPanel panel;
     DetectionRangeBar detectionRange; // over the display, under the panel
     FooterBar footer;
     DisplayRangeChip displayRange;

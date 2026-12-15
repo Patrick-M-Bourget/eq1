@@ -1,5 +1,5 @@
 #include "EditorHarness.h"
-#include "EqDisplay.h"
+#include "EqBands.h"
 #include "FooterBar.h"
 #include "PluginProcessor.h"
 #include "plugkit/ui/OutputMeter.h"

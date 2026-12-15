@@ -3,6 +3,8 @@
 #include "plugkit/ui/EditorTick.h"
 #include "plugkit/ui/staple/controls/RangeBar.h"
 
+#include "plugkit/ui/eq/BandPanel.h"
+
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -13,8 +15,6 @@ namespace eq1
 using plugkit::ui::EditorTick;
 
 class PluginProcessor;
-class BandEditing;
-class BandPanel;
 
 // The Free Detection Range of the Band the Band panel shows, as plugkit's range bar on the display just above the
 // panel (HANDOFF.md §5.5; staple::RangeBar draws and drags it): in the Band's colour, its handles attached to the
@@ -26,7 +26,7 @@ class BandPanel;
 class DetectionRangeBar final : public staple::RangeBar, private EditorTick::Client, private juce::ComponentListener
 {
 public:
-    DetectionRangeBar (PluginProcessor& processor, BandEditing& editing, BandPanel& panel);
+    DetectionRangeBar (PluginProcessor& processor, plugkit::ui::eq::BandPanel& panel);
     ~DetectionRangeBar() override;
 
     // Where the display is in the parent: the bar spans its width and sits above the panel.
@@ -39,8 +39,7 @@ private:
     void update();
 
     PluginProcessor& processor;
-    BandEditing& editing;
-    BandPanel& panel;
+    plugkit::ui::eq::BandPanel& panel;
     juce::Rectangle<int> display;
     int slot = 0;
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;

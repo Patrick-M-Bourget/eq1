@@ -1,6 +1,7 @@
 #pragma once
 
 #include "plugkit/Band.h"
+#include "plugkit/BandResponse.h"
 #include "plugkit/BandShape.h"
 #include "plugkit/OutputStage.h" // PanMode
 #include "plugkit/Placement.h"
@@ -18,17 +19,11 @@ using plugkit::liveGainLimitDb;
 using plugkit::Shape;
 using plugkit::StereoPlacement;
 
-// Cuts, Notch, Band Pass and All Pass have no Gain: a Band with one of them keeps its stored Gain
-// and ignores it, until its Shape changes back.
-inline bool hasGain (Shape shape)
-{
-    return shape == Shape::Bell || shape == Shape::LowShelf || shape == Shape::HighShelf || shape == Shape::TiltShelf
-           || shape == Shape::FlatTilt;
-}
-
-// The Shapes that can be dynamic: those with a Gain to move. A Band with another Shape keeps its
-// dynamics settings and ignores them, until its Shape changes back.
-inline bool hasDynamics (Shape shape) { return hasGain (shape); }
+// Cuts, Notch, Band Pass and All Pass have no Gain: a Band with one of them keeps its stored Gain and ignores it,
+// until its Shape changes back. The Shapes that can be dynamic are those with a Gain to move: a Band with another Shape
+// keeps its dynamics settings and ignores them. Both are plugkit's (plugkit/BandResponse.h).
+using plugkit::hasDynamics;
+using plugkit::hasGain;
 
 // The signal a Dynamic Band listens to: the main input, or the Sidechain.
 enum class DetectionSource

@@ -1,5 +1,5 @@
-#include "BandClipboard.h"
-#include "BandMenu.h"
+#include "ClipboardBands.h"
+#include "EqBands.h"
 #include "BandSettingsByName.h"
 #include "PluginProcessor.h"
 
@@ -16,7 +16,9 @@ struct Host
 {
     juce::ScopedJuceInitialiser_GUI juce;
     eq1::PluginProcessor processor;
-    eq1::BandEditing editing { processor, processor.editHistory() };
+    eq1::EqHostOf eqHost { processor };
+    eq1::eq::BandParameters bands = eq1::bandParametersOf (processor);
+    eq1::BandEditing editing { bands, processor.editHistory() };
     int deletes = 0, selectAlls = 0;
     std::vector<int> selected;
     juce::String clipboard; // the system clipboard's text, which the tests never touch
@@ -42,14 +44,15 @@ struct Host
 
     juce::PopupMenu menu (std::vector<int> selection, bool stereo = true)
     {
-        return eq1::BandMenu { editing,
+        return eq1::eq::BandMenu { editing,
                                std::move (selection),
                                stereo,
                                [this] { ++deletes; },
                                [this] { ++selectAlls; },
                                [this] (std::vector<int> slots) { selected = std::move (slots); },
                                clipboard,
-                               [this] (const juce::String& text) { clipboard = text; } }
+                               [this] (const juce::String& text) { clipboard = text; },
+                               eq1::clipboardFormat() }
             .build();
     }
 };
@@ -290,7 +293,7 @@ TEST_CASE ("Copy puts the selected Bands on the clipboard with no undo step; Cut
     Host host;
     host.addBand (1, 100.0f, 3.0f);
     host.addBand (2, 1000.0f, -3.0f);
-    const auto copied = eq1::captureBands ({ host.editing.band (1), host.editing.band (2) }).toXmlString();
+    const auto copied = eq1::captureBands ({ host.processor.hostSettings().band (1), host.processor.hostSettings().band (2) }).toXmlString();
 
     item (host.menu ({ 1, 2 }), "Copy").action();
     CHECK (host.clipboard == copied);
@@ -311,7 +314,7 @@ TEST_CASE ("Paste adds the clipboard's Bands and selects them, as one undo step,
 
     item (host.menu ({ 1 }), "Paste").action();
     CHECK (host.selected == std::vector<int> { 2 });
-    CHECK (byName (host.editing.band (2)) == byName (host.editing.band (1)));
+    CHECK (byName (host.processor.hostSettings().band (2)) == byName (host.processor.hostSettings().band (1)));
     item (host.menu ({}), "Paste").action();
     CHECK (host.selected == std::vector<int> { 3 });
     CHECK (host.processor.editHistory().undoSteps() == 2);
@@ -346,6 +349,6 @@ TEST_CASE ("With fewer free Band Slots than Bands on the clipboard, Paste reads 
     CHECK (textsOf (menu)[0] == "Paste (2 of 3)");
     item (menu, "Paste (2 of 3)").action();
     CHECK (host.selected == std::vector<int> { 23, 24 });
-    CHECK (byName (host.editing.band (23)) == byName (host.editing.band (2)));
-    CHECK (byName (host.editing.band (24)) == byName (host.editing.band (3)));
+    CHECK (byName (host.processor.hostSettings().band (23)) == byName (host.processor.hostSettings().band (2)));
+    CHECK (byName (host.processor.hostSettings().band (24)) == byName (host.processor.hostSettings().band (3)));
 }

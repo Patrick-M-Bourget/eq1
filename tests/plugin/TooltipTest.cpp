@@ -1,5 +1,5 @@
 #include "AnalyzerPopover.h"
-#include "BandPanel.h"
+#include "EqBands.h"
 #include "EditorHarness.h"
 #include "FooterBar.h"
 #include "plugkit/ui/HeaderBar.h"

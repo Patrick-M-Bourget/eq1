@@ -1,4 +1,4 @@
-#include "BandEditing.h"
+#include "EqBands.h"
 #include "plugkit/ui/EditHistory.h"
 #include "Parameters.h"
 #include "PluginProcessor.h"
@@ -21,7 +21,9 @@ struct Host
     juce::ScopedJuceInitialiser_GUI juce;
     eq1::PluginProcessor processor;
     eq1::EditHistory& history = processor.editHistory();
-    eq1::BandEditing editing { processor, history };
+    eq1::EqHostOf eqHost { processor };
+    eq1::eq::BandParameters bands = eq1::bandParametersOf (processor);
+    eq1::BandEditing editing { bands, history };
 
     juce::RangedAudioParameter& parameter (const juce::String& id) { return *processor.parameterState().getParameter (id); }
     float value (const juce::String& id) { return processor.parameterState().getRawParameterValue (id)->load(); }

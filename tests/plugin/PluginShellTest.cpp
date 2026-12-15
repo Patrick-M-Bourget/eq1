@@ -1,4 +1,4 @@
-#include "BandPanel.h"
+#include "EqBands.h"
 #include "EditorHarness.h"
 #include "FooterBar.h"
 #include "PluginProcessor.h"

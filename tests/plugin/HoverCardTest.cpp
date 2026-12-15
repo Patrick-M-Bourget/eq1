@@ -1,6 +1,6 @@
 #include "EditorHarness.h"
 #include "plugkit/ui/HeaderBar.h"
-#include "HoverCard.h"
+#include "EqBands.h"
 #include "Parameters.h"
 #include "plugkit/ui/staple/controls/IconButton.h"
 

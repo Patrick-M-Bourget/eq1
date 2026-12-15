@@ -1,5 +1,5 @@
-#include "BandClipboard.h"
-#include "BandEditing.h"
+#include "ClipboardBands.h"
+#include "EqBands.h"
 #include "BandSettingsByName.h"
 #include "PluginProcessor.h"
 
@@ -42,7 +42,9 @@ struct Host
 {
     juce::ScopedJuceInitialiser_GUI juce;
     eq1::PluginProcessor processor;
-    eq1::BandEditing editing { processor, processor.editHistory() };
+    eq1::EqHostOf eqHost { processor };
+    eq1::eq::BandParameters bands = eq1::bandParametersOf (processor);
+    eq1::BandEditing editing { bands, processor.editHistory() };
 
     explicit Host (float gainScale)
     {
@@ -110,11 +112,11 @@ TEST_CASE ("Bands from a newer eq1 read what this one knows; a setting a Band le
 TEST_CASE ("Copy then Paste in another instance recreates the Bands with every stored setting, whatever either Gain Scale")
 {
     Host from (50.0f), to (200.0f);
-    REQUIRE (from.editing.paste ({ everySettingChanged(), bandAt (80.0) }) == std::vector<int> { 1, 2 });
+    REQUIRE (eq1::paste (from.editing, { everySettingChanged(), bandAt (80.0) }) == std::vector<int> { 1, 2 });
     to.editing.add (100.0, 3.0);
 
-    const auto text = eq1::captureBands ({ from.editing.band (1), from.editing.band (2) }).toXmlString();
-    CHECK (to.editing.paste (eq1::clipboardBands (text)) == std::vector<int> { 2, 3 });
+    const auto text = eq1::captureBands ({ from.processor.hostSettings().band (1), from.processor.hostSettings().band (2) }).toXmlString();
+    CHECK (eq1::paste (to.editing, eq1::clipboardBands (text)) == std::vector<int> { 2, 3 });
     for (const auto& control : { "bypass", "shape", "frequency", "gain", "q", "slope", "brickwall", "placement", "dynamic_range", "threshold",
                                  "threshold_auto", "attack", "release", "dynamics_bypass", "detection_source", "detection_range",
                                  "detection_low", "detection_high", "in_use" })
@@ -128,7 +130,7 @@ TEST_CASE ("Copy then Paste in another instance recreates the Bands with every s
 TEST_CASE ("A copied selection's clipboard text holds its Bands' stored settings, in the selection's order")
 {
     Host host (50.0f);
-    REQUIRE (host.editing.paste ({ bandAt (80.0), everySettingChanged(), bandAt (900.0) }) == std::vector<int> { 1, 2, 3 });
+    REQUIRE (eq1::paste (host.editing, { bandAt (80.0), everySettingChanged(), bandAt (900.0) }) == std::vector<int> { 1, 2, 3 });
 
     const auto copied = eq1::clipboardBands (eq1::copiedText (host.editing, { 3, 2 }));
     REQUIRE (copied.size() == 2);

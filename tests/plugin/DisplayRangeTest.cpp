@@ -1,4 +1,4 @@
-#include "BandEditing.h"
+#include "EqBands.h"
 #include "DisplayRange.h"
 #include "PluginProcessor.h"
 
@@ -21,7 +21,9 @@ struct Host
 {
     juce::ScopedJuceInitialiser_GUI juce;
     eq1::PluginProcessor processor;
-    eq1::BandEditing editing { processor, processor.editHistory() };
+    eq1::EqHostOf eqHost { processor };
+    eq1::eq::BandParameters bands = eq1::bandParametersOf (processor);
+    eq1::BandEditing editing { bands, processor.editHistory() };
 
     juce::RangedAudioParameter& parameter (const juce::String& id) { return *processor.parameterState().getParameter (id); }
 
@@ -47,7 +49,7 @@ struct Host
     void dragTo (double gain)
     {
         editing.beginDrag ({ 1 });
-        editing.dragBy (1.0, gain - editing.band (1).gain);
+        editing.dragBy (1.0, gain - editing.band (1).eq.gain);
         editing.endDrag();
     }
 
@@ -78,7 +80,7 @@ TEST_CASE ("Dragging a Band beyond the Display Range zooms out when the drag end
     host.editing.beginDrag ({ 1 });
     host.editing.dragBy (1.0, 15.0);
     CHECK (host.frame() == 12);
-    CHECK_THAT (host.editing.band (1).gain, WithinAbs (15.0, 1.0e-4));
+    CHECK_THAT (host.processor.hostSettings().band (1).gain, WithinAbs (15.0, 1.0e-4));
     host.editing.endDrag();
     CHECK (host.frame() == 30);
 }
@@ -146,7 +148,7 @@ TEST_CASE ("Bringing a Band back within a smaller range leaves the Display Range
     CHECK (host.frame() == 30);
     host.processor.editHistory().undo();
     host.processor.editHistory().undo();
-    REQUIRE_THAT (host.editing.band (1).gain, WithinAbs (3.0, 1.0e-4));
+    REQUIRE_THAT (host.processor.hostSettings().band (1).gain, WithinAbs (3.0, 1.0e-4));
     CHECK (host.frame() == 30);
 }
 

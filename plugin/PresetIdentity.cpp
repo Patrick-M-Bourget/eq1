@@ -9,19 +9,12 @@ namespace
 {
 const juce::Identifier presetType { "eq1" };
 
+// Each bundled file, named by its file (UTF-8: Factory names hold an en dash, "Drums – Kick In Punch").
 std::vector<PresetLibrary::FactoryPresetData> factoryPresetData()
 {
-    std::vector<PresetLibrary::FactoryPresetData> presets;
-    for (int i = 0; i < FactoryPresets::namedResourceListSize; ++i)
-    {
-        int size = 0;
-        const auto* data = FactoryPresets::getNamedResource (FactoryPresets::namedResourceList[i], size);
-        // Filenames are UTF-8: Factory names hold an en dash ("Drums – Kick In Punch").
-        presets.push_back ({ juce::String::fromUTF8 (FactoryPresets::originalFilenames[i]).upToLastOccurrenceOf (presetFileExtension, false, false),
-                             data,
-                             size });
-    }
-    return presets;
+    return PresetLibrary::bundledFactoryPresets (
+        { FactoryPresets::namedResourceListSize, FactoryPresets::namedResourceList, FactoryPresets::originalFilenames, FactoryPresets::getNamedResource },
+        presetFileExtension);
 }
 } // namespace
 

@@ -1,7 +1,5 @@
 #include "DetectionRangeBar.h"
 
-#include "BandEditing.h"
-#include "BandPanel.h"
 #include "Parameters.h"
 #include "PluginProcessor.h"
 #include "staple/Tokens.h"
@@ -14,9 +12,9 @@ namespace
 namespace tokens = staple::tokens;
 } // namespace
 
-DetectionRangeBar::DetectionRangeBar (PluginProcessor& p, BandEditing& e, BandPanel& b)
+DetectionRangeBar::DetectionRangeBar (PluginProcessor& p, plugkit::ui::eq::BandPanel& b)
     : RangeBar ("Detection Low", "Detection High", "Detection Range"), EditorTick::Client (static_cast<juce::Component&> (*this)),
-      processor (p), editing (e), panel (b)
+      processor (p), panel (b)
 {
     setVisible (false);
     panel.addComponentListener (this);
@@ -59,7 +57,7 @@ void DetectionRangeBar::update()
     bool free = false;
     if (slot != 0)
     {
-        const auto band = editing.band (slot);
+        const auto band = processor.hostSettings().band (slot);
         free = isDynamic (band) && ! band.bypass && band.detectionRange == DetectionRange::Free;
     }
     // Over the display, its line detectionRangeBarAbovePanel above the slab's top (the bell excluded).

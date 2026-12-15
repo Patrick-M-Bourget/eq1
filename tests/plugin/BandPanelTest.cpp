@@ -1,7 +1,5 @@
-#include "BandEditing.h"
-#include "BandPanel.h"
+#include "EqBands.h"
 #include "DetectionRangeBar.h"
-#include "DynamicRangeRing.h"
 #include "DynamicsSection.h"
 #include "EditorHarness.h"
 #include "PluginProcessor.h"
@@ -33,8 +31,18 @@ struct Host
 {
     juce::ScopedJuceInitialiser_GUI juce;
     eq1::PluginProcessor processor;
-    eq1::BandEditing editing { processor, processor.editHistory() };
-    std::unique_ptr<eq1::BandPanel> panel = std::make_unique<eq1::BandPanel> (processor, editing);
+    eq1::EqHostOf eqHost { processor };
+    eq1::eq::BandParameters bands = eq1::bandParametersOf (processor);
+    eq1::BandEditing editing { bands, processor.editHistory() };
+    std::unique_ptr<eq1::BandPanel> panel = makePanel();
+
+    // The panel as eq1's editor makes it, with eq1's dynamics section.
+    std::unique_ptr<eq1::BandPanel> makePanel()
+    {
+        auto made = std::make_unique<eq1::BandPanel> (eqHost, editing);
+        made->setDynamicsSection (std::make_unique<eq1::DynamicsSection> (processor));
+        return made;
+    }
 
     Host()
     {

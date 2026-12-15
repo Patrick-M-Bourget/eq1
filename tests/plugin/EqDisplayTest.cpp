@@ -1,5 +1,6 @@
 #include "EditorHarness.h"
-#include "BandClipboard.h"
+#include "ClipboardBands.h"
+#include "EqBands.h"
 #include "DisplayRangeChip.h"
 #include "Parameters.h"
 #include "plugkit/ui/display/DisplayFades.h"
@@ -58,6 +59,15 @@ TEST_CASE ("Cmd/Ctrl+A on the display selects every Band in use")
     for (int slot : { 2, 5, 9 })
         CHECK (host.value (slot, "in_use") == 0.0f);
 }
+
+namespace
+{
+// The display's tap for an eq1 Analysis Tap.
+eq1::eq::Tap tapOf (eq1::AnalysisTap tap)
+{
+    return tap == eq1::AnalysisTap::PreEq ? eq1::eq::Tap::preEq : tap == eq1::AnalysisTap::PostEq ? eq1::eq::Tap::postEq : eq1::eq::Tap::sidechain;
+}
+} // namespace
 
 namespace
 {
@@ -503,7 +513,7 @@ TEST_CASE ("A spectrum turned back on starts afresh from silence, showing none o
                                         .showSidechain = tap == eq1::AnalysisTap::Sidechain,
                                         .tiltDbPerOctave = 0.0,
                                         .peakHold = false };
-    const auto& spectrum = host.display.spectrum (tap);
+    const auto& spectrum = host.display.spectrum (tapOf (tap));
     // A 1 kHz tone at -6 dB, shown.
     host.processor.setAnalyzerSettings (shown);
     playTone (host, 1000.0, 0.5, 1000);

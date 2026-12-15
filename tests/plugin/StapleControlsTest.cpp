@@ -223,7 +223,7 @@ TEST_CASE ("An EdgeSelector attached with ComboBoxAttachment sets its parameter 
     staple::EdgeSelector shape ("Shape", staple::EdgeSelector::Side::left);
     addShapes (shape);
     Attachment::ComboBoxAttachment attachment (kit.state(), eq1::parameters::shapeId (1), shape);
-    kit.add (shape, { 0, 10, staple::tokens::layout::edgeSelectorWidth, staple::tokens::layout::edgeSelectorHeight });
+    kit.add (shape, { 0, 10, staple::tokens::bandPanel::edgeSelectorWidth, staple::tokens::bandPanel::edgeSelectorHeight });
     CHECK (shape.getText() == "Bell");
 
     shape.setSelectedId (5, juce::sendNotificationSync); // as a pick from its list does
@@ -362,7 +362,7 @@ struct HoverKit
         shape.setSelectedId (1);
         shape.setEdgeColour (staple::tokens::band[3]);
         shape.setIconColour (staple::tokens::band[3]);
-        kit.add (shape, { 20, 20, staple::tokens::layout::edgeSelectorWidth, staple::tokens::layout::edgeSelectorHeight });
+        kit.add (shape, { 20, 20, staple::tokens::bandPanel::edgeSelectorWidth, staple::tokens::bandPanel::edgeSelectorHeight });
         repaints = &harness::countRepaintsOf (kit.window); // owned by the window
     }
 

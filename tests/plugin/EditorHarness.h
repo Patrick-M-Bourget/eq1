@@ -2,9 +2,8 @@
 
 // eq1's editor harness: plugkit's (plugkit/test/EditorHarness.h) over eq1's processor, with the EQ display's helpers.
 
-#include "EqDisplay.h"
+#include "EqBands.h"
 #include "PluginProcessor.h"
-#include "display/DisplayGeometry.h"
 #include "plugkit/test/EditorHarness.h"
 #include "plugkit/ui/EditorTick.h"
 
