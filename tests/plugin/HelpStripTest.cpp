@@ -116,3 +116,10 @@ TEST_CASE ("Help strip screenshots", "[.screens]")
     REQUIRE_FALSE (host.strip.isOpen());
     harness::writeSnapshot (*host.editor, "help-strip-closed");
 }
+
+TEST_CASE ("Every control says what it does in the help strip, hidden panels' too")
+{
+    HelpEditor host;
+    INFO (staple::describeControlsWithoutHelp (*host.editor, true));
+    CHECK (staple::controlsWithoutHelp (*host.editor, true).empty());
+}

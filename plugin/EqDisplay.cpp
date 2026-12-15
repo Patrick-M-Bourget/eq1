@@ -147,6 +147,8 @@ EqDisplay::EqDisplay (PluginProcessor& p, BandEditing& e)
     setName ("EQ Display");
     setTitle ("EQ display");
     setWantsKeyboardFocus (true);
+    // Its help is its handles', set while the pointer is over one (showHelpAt); the rest of it has none of its own.
+    staple::setNeedsNoHelp (*this);
     for (int slot = 1; slot <= numBandSlots; ++slot)
     {
         auto& handle = handles[static_cast<size_t> (slot - 1)];
