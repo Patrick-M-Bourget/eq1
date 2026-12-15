@@ -3,7 +3,6 @@ add_compile_options(${eq1_compile_options})
 add_library(eq1_engine STATIC
     src/Engine.cpp
     src/AutoGain.cpp
-    src/Band.cpp
     src/Dynamics.cpp
     src/Response.cpp
 )

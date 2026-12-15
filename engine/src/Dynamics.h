@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Band.h"
+#include "plugkit/Band.h"
 #include "plugkit/RunGrid.h"
 #include "plugkit/Smoother.h"
 #include "eq1/Settings.h"
@@ -12,6 +12,7 @@
 namespace eq1
 {
 
+using plugkit::Band;
 using plugkit::Smoother;
 using plugkit::runSamples;
 

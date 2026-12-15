@@ -1,5 +1,6 @@
 #pragma once
 
+#include "plugkit/Band.h"
 #include "plugkit/BandShape.h"
 #include "plugkit/OutputStage.h" // PanMode
 #include "plugkit/Placement.h"
@@ -148,11 +149,15 @@ inline constexpr double lowestFrequencyHz = 10.0, highestFrequencyHz = 30000.0;
 // as Cuts that leave only a narrow band, would otherwise ask for a boost that blows up the signal.
 inline constexpr double autoGainLimitDb = 30.0;
 
-// What plugkit's Shape designs read from a Band (plugkit/ShapeDesign.h).
-inline plugkit::BandShape bandShape (const BandSettings& band)
+// What plugkit's Band plays of a Band slot (plugkit/Band.h): everything but its dynamics.
+inline plugkit::BandSettings eqPart (const BandSettings& band)
 {
-    return { .shape = band.shape, .slope = band.slope, .brickwall = band.brickwall, .gain = band.gain, .frequency = band.frequency, .q = band.q };
+    return { .inUse = band.inUse, .bypass = band.bypass, .shape = band.shape, .frequency = band.frequency, .gain = band.gain,
+             .q = band.q, .slope = band.slope, .brickwall = band.brickwall, .placement = band.placement };
 }
+
+// What plugkit's Shape designs read from a Band (plugkit/ShapeDesign.h).
+inline plugkit::BandShape bandShape (const BandSettings& band) { return plugkit::bandShape (eqPart (band)); }
 
 // True when the Band's Live Gain moves with its detection signal.
 inline bool isDynamic (const BandSettings& band) { return hasDynamics (band.shape) && band.dynamicRange != 0.0; }

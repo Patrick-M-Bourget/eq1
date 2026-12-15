@@ -1,7 +1,6 @@
 #include "eq1/Engine.h"
 
 #include "AutoGain.h"
-#include "Band.h"
 #include "plugkit/Crossfade.h"
 #include "DetectionLevelTap.h"
 #include "Dynamics.h"
@@ -190,7 +189,7 @@ struct Engine::Impl
         for (size_t band = 0; band < bands.size(); ++band)
         {
             const auto playing = scaledByGainScale (settings.bands[band], settings.gainScale);
-            bands[band].setSettings (playing, snapToSettings);
+            bands[band].setSettings (eqPart (playing), snapToSettings);
             dynamics[band].setSettings (playing, snapToSettings);
         }
         if (snapToSettings)
@@ -226,7 +225,7 @@ struct Engine::Impl
             wantedSoloRegion = soloRegionOf (*soloed);
             // The playing Solo follows its Band's edits.
             if (playing == wanted && ! snapToSettings)
-                soloRegion.setSettings (wantedSoloRegion, false);
+                soloRegion.setSettings (eqPart (wantedSoloRegion), false);
         }
         const auto* metered = bandIn (settings.meteredSlot);
         const int newMeteredSlot = metered != nullptr && ! metered->bypass && hasDynamics (metered->shape) ? settings.meteredSlot : 0;
@@ -271,7 +270,7 @@ struct Engine::Impl
             return;
         // A newly Soloed Band's region starts at once; the crossfade to it is heldMix's.
         if (! playing.audition)
-            soloRegion.setSettings (wantedSoloRegion, true);
+            soloRegion.setSettings (eqPart (wantedSoloRegion), true);
         if (snap)
             heldMix.reset (1.0);
         else
