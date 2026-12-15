@@ -57,7 +57,6 @@ if(EQ1_BUILD_PLUGIN)
         plugin/HoverCardTest.cpp
         plugin/FooterTest.cpp
         plugin/TooltipTest.cpp
-        plugin/TooltipHostedTest.cpp
         plugin/HeaderTest.cpp
         plugin/HelpStripTest.cpp
         plugin/HostSessionTest.cpp

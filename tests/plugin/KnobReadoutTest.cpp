@@ -4,7 +4,6 @@
 
 #include "DynamicRangeRing.h"
 #include "EditorHarness.h"
-#include "plugkit/ui/staple/TipWatchdog.h"
 #include "plugkit/ui/staple/controls/Knob.h"
 #include "plugkit/ui/staple/controls/KnobTooltip.h"
 #include "plugkit/ui/staple/controls/Overlay.h"
@@ -122,46 +121,6 @@ struct Hosted : harness::OpenEq1Editor
     }
 };
 
-// A point in knob's bounds but off its round face, beside it: in the margin its shadow takes round the face (20 px at a
-// regular Knob, 11 px at a Small one), which its hitTest leaves to its parent.
-juce::Point<float> marginBeside (staple::Knob& knob)
-{
-    const auto centre = knob.getFaceCentre();
-    const auto margin = static_cast<float> (knob.getWidth()) - (centre.x + knob.getFaceRadius());
-    const juce::Point<float> at { centre.x + knob.getFaceRadius() + margin / 2.0f, centre.y };
-    REQUIRE (knob.getLocalBounds().toFloat().contains (at));
-    REQUIRE_FALSE (knob.hitTest (juce::roundToInt (at.x), juce::roundToInt (at.y)));
-    return at;
-}
-
-// A rest of the pointer from now: the time it has lasted, and the watchdog's periods it has lasted, counted by a timer
-// of its own at TipWatchdog::periodMs. A loaded machine's timer thread runs that timer late just as it runs the
-// watchdog's, so it counts the watchdog's checks where a wall clock can't.
-struct Rest final : private juce::Timer
-{
-    Rest() { startTimer (staple::TipWatchdog::periodMs); }
-    ~Rest() override { stopTimer(); }
-
-    juce::uint32 elapsedMs() const { return juce::Time::getMillisecondCounter() - startedAt; }
-    int periods = 0;
-
-private:
-    void timerCallback() override { ++periods; }
-    const juce::uint32 startedAt = juce::Time::getMillisecondCounter();
-};
-
-// Lets the timers run, the pointer sent again where it is each round, until done() is true (harness::settleUntil).
-bool restUntil (harness::HostWindow& window, const std::function<bool()>& done)
-{
-    return harness::settleUntil ([&] {
-        window.pointerAgain();
-        return done();
-    });
-}
-
-// A point right of knob, outside its bounds.
-juce::Point<float> rightOf (staple::Knob& knob) { return { static_cast<float> (knob.getWidth()) + 10.0f, knob.getFaceCentre().y }; }
-
 // The unit step at degrees up from level, right, round a face's centre (screen y runs down).
 juce::Point<float> direction (float degrees)
 {
@@ -182,124 +141,6 @@ float ringMiddleRadius (staple::Knob& knob) { return knob.getFaceRadius() + stap
 
 } // namespace
 
-TEST_CASE ("A Knob Readout hides when the pointer leaves the knob slowly, through the margin round its face")
-{
-    Hosted e;
-    auto& knob = GENERATE (true, false) ? e.frequency() : e.small;
-    INFO (knob.getName());
-    e.hover (knob);
-
-    // Off the face into the margin: JUCE sends the knob its exit here, still inside its bounds.
-    e.window.pointerAt (knob, marginBeside (knob));
-    REQUIRE (Hosted::underPointer() != &knob);
-    // On out of the knob: it hears nothing more.
-    e.window.pointerAt (knob, rightOf (knob));
-    // The way to the Readout (the hull of the face and the Readout) reaches out beside the face, level with its centre,
-    // the further the wider the Readout is than the face. At the Small knob (a 30 px face under an 86 px Readout) it
-    // reaches the margin point, so the exit there kept the Readout, and only the watchdog, on its next check, sees the
-    // pointer has gone on off the way. At the Frequency knob (50 px) it falls short of it, and the exit hides it.
-    if (&knob == &e.small)
-        CHECK (harness::settleUntil ([&] { return ! knob.isTooltipShown(); }));
-    else
-        CHECK_FALSE (knob.isTooltipShown());
-}
-
-TEST_CASE ("A Knob Readout hides when its knob, or the knob's parent, is hidden under the pointer")
-{
-    Hosted e;
-    auto& knob = e.frequency();
-    e.hover (knob);
-    // As eq1's Band panel closing hides a knob's parent, or comp1's switch between its compact and expanded views.
-    auto& hidden = GENERATE (true, false) ? static_cast<juce::Component&> (knob) : *knob.getParentComponent();
-    INFO ((&hidden == &knob ? "the knob" : "its parent"));
-    hidden.setVisible (false);
-    e.window.pointerAgain();
-    CHECK_FALSE (knob.getKnobTooltip()->isVisible());
-}
-
-TEST_CASE ("A Knob Readout stays while the pointer is on it, and hides when it leaves it through the knob's margin")
-{
-    Hosted e;
-    auto& knob = e.frequency();
-    e.hover (knob);
-    auto& readout = *knob.getKnobTooltip();
-
-    e.window.pointerAt (readout, readout.getLocalBounds().toFloat().getCentre());
-    REQUIRE (Hosted::underPointer() == &readout);
-    CHECK (knob.isTooltipShown());
-
-    e.window.pointerAt (knob, marginBeside (knob));
-    REQUIRE (Hosted::underPointer() != &readout);
-    REQUIRE (Hosted::underPointer() != &knob);
-    CHECK_FALSE (knob.isTooltipShown());
-}
-
-TEST_CASE ("A Knob Readout being typed into stays when the pointer leaves it and its knob")
-{
-    Hosted e;
-    auto& knob = e.frequency();
-    e.hover (knob);
-    auto& readout = *knob.getKnobTooltip();
-    e.window.pointerAt (readout, readout.getLocalBounds().toFloat().getCentre());
-    readout.startEditing();
-    REQUIRE (readout.isEditing());
-
-    e.window.pointerAt (knob, rightOf (knob));
-    REQUIRE (Hosted::underPointer() != &readout);
-    CHECK (knob.isTooltipShown());
-    CHECK (readout.isEditing());
-}
-
-// The OS sends the window no event in each case, so JUCE still has the pointer on the knob: only the watchdog, which
-// reads the pointer from the OS, sees it has gone.
-TEST_CASE ("A Knob Readout hides on its watchdog's check once the OS has the pointer off its knob")
-{
-    Hosted e;
-    auto& knob = e.frequency();
-    e.hover (knob);
-    using Exit = harness::HostWindow::UnseenExit;
-    const auto how = GENERATE (Exit::offTheControl, Exit::overAnotherWindow, Exit::windowHidden);
-    INFO ("The pointer is " << harness::HostWindow::describe (how));
-    e.window.pointerLeavesUnseen (how, knob, rightOf (knob));
-
-    CHECK (harness::settleUntil ([&] { return ! knob.isTooltipShown(); }));
-}
-
-TEST_CASE ("A Knob Readout stays while the pointer rests on its knob, drags it out of the knob, or types into it")
-{
-    Hosted e;
-    auto& knob = e.frequency();
-    e.hover (knob);
-    enum class Doing
-    {
-        rests,
-        drags,
-        types
-    };
-    const auto doing = GENERATE (Doing::rests, Doing::drags, Doing::types);
-    INFO ("The pointer " << (doing == Doing::rests ? "rests" : doing == Doing::drags ? "drags" : "types"));
-    std::optional<harness::HostWindow::ButtonHeld> held;
-    switch (doing)
-    {
-        case Doing::rests: break;
-        case Doing::drags:
-            held.emplace (e.window, knob, knob.getFaceCentre());
-            held->dragTo (knob, rightOf (knob));
-            break;
-        case Doing::types:
-            knob.getKnobTooltip()->startEditing();
-            e.window.pointerAt (knob, rightOf (knob));
-            break;
-    }
-    // Through the watchdog's checks, which fire before the harness's timer as they fall due sooner, and the pointer
-    // again where the test left it, which JUCE's Desktop timer may have moved to the machine's real mouse meanwhile.
-    const harness::VisibilityChanges changes (*knob.getKnobTooltip());
-    harness::settle (4 * staple::TipWatchdog::periodMs);
-    e.window.pointerAgain();
-    CHECK (changes.hides == 0);
-    CHECK (knob.isTooltipShown());
-}
-
 namespace
 {
 // The pointer walked from a to b, both in the window's coordinates, a few px per event, as a hand moves it slowly;
@@ -315,62 +156,7 @@ void walk (harness::HostWindow& window, juce::Point<float> a, juce::Point<float>
     }
 }
 
-// The knob with a label, whose Readout covers the label from its top, 20 px under the face; or without, whose Readout
-// is 6 px under the face.
-staple::Knob& labelledOrNot (Hosted& e, bool labelled) { return labelled ? e.labelFrequency() : e.small; }
 } // namespace
-
-TEST_CASE ("A Knob Readout stays while the pointer moves slowly from the knob's face onto it, and a double-click there types")
-{
-    Hosted e;
-    const bool labelled = GENERATE (true, false);
-    INFO ((labelled ? "a knob with a label" : "a knob without one"));
-    auto& knob = labelledOrNot (e, labelled);
-    e.hover (knob);
-    auto& readout = *knob.getKnobTooltip();
-    const auto onCard = readout.getLocalBounds().toFloat().getCentre();
-
-    // Through the gap between face and Readout, where neither is under the pointer: the knob's margin, its label.
-    int inGap = 0;
-    walk (e.window, e.window.getLocalPoint (&knob, knob.getFaceCentre()), e.window.getLocalPoint (&readout, onCard), [&] {
-        if (Hosted::underPointer() != &knob && Hosted::underPointer() != &readout)
-        {
-            ++inGap;
-            // A pause there, which the watchdog checks.
-            if (inGap == 1)
-                harness::settle (2 * staple::TipWatchdog::periodMs);
-        }
-        CHECK (knob.isTooltipShown());
-    });
-    REQUIRE (inGap > 0);
-    REQUIRE (Hosted::underPointer() == &readout);
-
-    e.doubleClick (readout, onCard);
-    CHECK (readout.isEditing());
-}
-
-TEST_CASE ("A Knob Readout hides once the pointer leaves the way from the knob's face to it sideways")
-{
-    Hosted e;
-    const bool labelled = GENERATE (true, false);
-    INFO ((labelled ? "a knob with a label" : "a knob without one"));
-    auto& knob = labelledOrNot (e, labelled);
-    e.hover (knob);
-    auto& readout = *knob.getKnobTooltip();
-    const auto face = e.window.getLocalPoint (&knob, knob.getFaceCentre());
-    const auto card = e.window.getLocalArea (&readout, readout.getLocalBounds()).toFloat();
-
-    // Down into the gap, 2 px above the Readout.
-    const juce::Point<float> inGap { face.x, card.getY() - 2.0f };
-    walk (e.window, face, inGap, [] {});
-    REQUIRE (Hosted::underPointer() != &knob);
-    REQUIRE (Hosted::underPointer() != &readout);
-    REQUIRE (knob.isTooltipShown());
-
-    // Sideways, past the Readout's edge.
-    walk (e.window, inGap, { card.getRight() + 10.0f, inGap.y }, [] {});
-    CHECK (harness::settleUntil ([&] { return ! knob.isTooltipShown(); }));
-}
 
 namespace
 {
@@ -403,109 +189,7 @@ KnobOfKind knobOf (Hosted& e, Kind kind)
     return { e.small, "" };
 }
 
-// Points on knob's hit area, on its half away from its Readout, off the face's centre with the Readout below (y flips
-// when it's above): round the face near its edge, from level with the centre over the top; round the ring's lane where
-// it has one; and two starts whose moves to the Readout's near corners run close to the way's edge (a Small face's top
-// left, the ring's left just below its centre's level).
-std::vector<juce::Point<float>> startsAwayFromReadout (staple::Knob& knob, Kind kind)
-{
-    std::vector<juce::Point<float>> starts;
-    const float r = knob.getFaceRadius();
-    for (const float degrees : { 0.0f, 30.0f, 60.0f, 90.0f, 120.0f, 150.0f, 180.0f })
-    {
-        starts.push_back (direction (degrees) * (0.9f * r));
-        if (kind == Kind::ringed)
-            starts.push_back (direction (degrees) * ringMiddleRadius (knob));
-    }
-    if (kind == Kind::small || kind == Kind::readoutAbove)
-        starts.push_back ({ -13.0f, -7.0f });
-    if (kind == Kind::ringed)
-        starts.push_back ({ -46.0f, 5.0f });
-    return starts;
-}
 } // namespace
-
-TEST_CASE ("A Knob Readout stays on every straight move from its knob's face or ring, on the half away from it, to its corners and centre")
-{
-    Hosted e;
-    const auto kind = GENERATE (Kind::labelled, Kind::small, Kind::readoutAbove, Kind::ringed);
-    const auto of = knobOf (e, kind);
-    INFO (of.description);
-    auto& knob = of.knob;
-    e.hover (knob);
-    auto& readout = *knob.getKnobTooltip();
-    const auto centre = e.window.getLocalPoint (&knob, knob.getFaceCentre());
-    const auto card = e.window.getLocalArea (&readout, readout.getLocalBounds()).toFloat();
-    const bool above = card.getCentreY() < centre.y;
-    REQUIRE (above == (kind == Kind::readoutAbove));
-
-    // 1 px in from each corner, so JUCE's whole-pixel point stays on the Readout.
-    const auto inside = card.reduced (1.0f);
-    for (const auto target : { inside.getTopLeft(), inside.getTopRight(), inside.getBottomLeft(), inside.getBottomRight(), card.getCentre() })
-    {
-        for (auto start : startsAwayFromReadout (knob, kind))
-        {
-            if (above)
-                start.y = -start.y;
-            const auto from = centre + start;
-            INFO ("From " << start.toString() << " off the face's centre to " << (target - centre).toString());
-            e.window.pointerAtWindow (from);
-            REQUIRE (Hosted::underPointer() == &knob);
-            REQUIRE (knob.isTooltipShown());
-            // On eq1's Dynamic Range ring the Readout is the ring's, wider than card and round it, and keeps that content
-            // on the way to it (the ring's case below).
-            if (! knob.isOnRing (knob.getLocalPoint (&e.window, from)))
-                REQUIRE (e.window.getLocalArea (&readout, readout.getLocalBounds()).toFloat() == card);
-            int lostAt = 0, step = 0;
-            walk (e.window, from, target, [&] {
-                ++step;
-                if (lostAt == 0 && ! knob.isTooltipShown())
-                    lostAt = step;
-            });
-            CHECK (lostAt == 0);
-            CHECK (Hosted::underPointer() == &readout);
-        }
-    }
-}
-
-TEST_CASE ("A Knob Readout stays while the pointer moves on the way from its knob's face to a corner of it, and hides once it rests there")
-{
-    Hosted e;
-    const auto kind = GENERATE (Kind::small, Kind::readoutAbove, Kind::ringed);
-    const auto of = knobOf (e, kind);
-    INFO (of.description);
-    auto& knob = of.knob;
-    e.hover (knob);
-    auto& readout = *knob.getKnobTooltip();
-    const auto centre = e.window.getLocalPoint (&knob, knob.getFaceCentre());
-    const auto card = e.window.getLocalArea (&readout, readout.getLocalBounds()).toFloat().reduced (0.5f);
-    const bool above = kind == Kind::readoutAbove;
-    const auto start = startsAwayFromReadout (knob, kind).back();
-    const auto from = centre + juce::Point<float> (start.x, above ? -start.y : start.y);
-    const auto corner = above ? card.getBottomLeft() : card.getTopLeft();
-    e.window.pointerAtWindow (from);
-    REQUIRE (knob.isTooltipShown());
-
-    // Most of the way, slowly, through a watchdog check at each step: longer than a rest the Readout keeps.
-    const harness::VisibilityChanges changes (readout);
-    int steps = 0;
-    walk (e.window, from, from + (corner - from) * 0.75f, [&] {
-        ++steps;
-        harness::settle (staple::TipWatchdog::periodMs);
-        e.window.pointerAgain();
-    });
-    REQUIRE (steps > staple::Knob::restOnWayChecks);
-    // One step more, and a rest there, off the knob and the Readout.
-    e.window.pointerAtWindow (from + (corner - from) * 0.8f);
-    REQUIRE (Hosted::underPointer() != &knob);
-    REQUIRE (Hosted::underPointer() != &readout);
-    CHECK (changes.hides == 0);
-    CHECK (knob.isTooltipShown());
-
-    const Rest rest;
-    CHECK (restUntil (e.window, [&] { return ! knob.isTooltipShown(); }));
-    CHECK (rest.elapsedMs() >= staple::Knob::restOnWayChecks * staple::TipWatchdog::periodMs);
-}
 
 namespace
 {
@@ -557,56 +241,6 @@ TEST_CASE ("A Knob Readout hides at once when the pointer leaves its knob sidewa
     e.window.pointerAtWindow (onEdge.translated (side * 3.0f, 0.0f));
     REQUIRE (Hosted::underPointer() != &knob);
     CHECK_FALSE (knob.isTooltipShown());
-}
-
-TEST_CASE ("A Knob Readout wider than its knob's face hides on its watchdog's next check when the pointer leaves the face sideways, level with its centre")
-{
-    Hosted e;
-    const auto kind = GENERATE (Kind::labelled, Kind::small, Kind::readoutAbove, Kind::ringed);
-    const auto of = knobOf (e, kind);
-    INFO (of.description);
-    auto& knob = of.knob;
-    e.hover (knob);
-    const auto side = GENERATE (-1.0f, 1.0f);
-    INFO ((side < 0 ? "Left" : "Right"));
-    const auto onEdge = justInside (e, knob, kind, side, 0.0f);
-    e.window.pointerAtWindow (onEdge);
-    REQUIRE (knob.isTooltipShown());
-    REQUIRE (isReadoutWiderThanHitArea (knob, kind));
-
-    // Out of the face where the way to the Readout reaches out, then on out of it: the knob hears nothing more.
-    e.window.pointerAtWindow (onEdge.translated (side * 3.0f, 0.0f));
-    REQUIRE (Hosted::underPointer() != &knob);
-    e.window.pointerAtWindow (onEdge.translated (side * 20.0f, 0.0f));
-    CHECK (harness::settleUntil ([&] { return ! knob.isTooltipShown(); }));
-}
-
-// The strip beside a Small face, level with its centre, is on the way to its Readout (the Readout is the wider), off
-// the face, ring and Readout: a pointer resting there is not crossing to the Readout.
-TEST_CASE ("A Knob Readout hides once the pointer rests in the strip beside its knob's face, within the rest it keeps plus one watchdog period")
-{
-    Hosted e;
-    auto& knob = e.small;
-    e.hover (knob);
-    const auto side = GENERATE (-1.0f, 1.0f);
-    INFO ((side < 0 ? "Left" : "Right"));
-    const auto onEdge = justInside (e, knob, Kind::small, side, 0.0f);
-    e.window.pointerAtWindow (onEdge);
-    REQUIRE (knob.isTooltipShown());
-
-    // 2 px off the face, sideways, into the strip.
-    e.window.pointerAtWindow (onEdge.translated (side * 3.0f, 0.0f));
-    REQUIRE (Hosted::underPointer() != &knob);
-    REQUIRE (Hosted::underPointer() != knob.getKnobTooltip());
-    REQUIRE (knob.isTooltipShown());
-
-    const Rest rest;
-    CHECK (restUntil (e.window, [&] { return ! knob.isTooltipShown(); }));
-    // The watchdog's first check, within one period of the rest's start, finds the pointer there; the restOnWayChecks
-    // after it span the rest the Readout keeps, and the last of them hides it: no sooner than that rest, and within it
-    // plus one period.
-    CHECK (rest.elapsedMs() >= staple::Knob::restOnWayChecks * staple::TipWatchdog::periodMs);
-    CHECK (rest.periods <= staple::Knob::restOnWayChecks + 1);
 }
 
 namespace

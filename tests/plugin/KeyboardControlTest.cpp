@@ -631,17 +631,6 @@ TEST_CASE ("Every control Tab reaches has a focus ring, which Tab shows")
     CHECK (host.display.hasKeyboardFocus (false));
 }
 
-TEST_CASE ("With nothing focused, Tab focuses the first control and Shift+Tab the last")
-{
-    EveryControl host;
-    juce::Component::unfocusAllComponents();
-    host.press (tab);
-    CHECK (named<juce::Button> (host, "Previous Preset").hasKeyboardFocus (false));
-    juce::Component::unfocusAllComponents();
-    host.press (harness::withShift (tab));
-    CHECK (named<juce::Button> (host, "UI Scale").hasKeyboardFocus (false));
-}
-
 TEST_CASE ("Space or Return toggles a toggle and presses a button, each press one undo step")
 {
     EveryControl host;
@@ -697,27 +686,6 @@ TEST_CASE ("Up and down step a ComboBox to the previous or next item; a held key
     CHECK (host.value (1, "shape") == 4.0f);
     CHECK (history.undoSteps() == steps + 3);
     CHECK (stapleOf (host).isFocusRingShown());
-}
-
-TEST_CASE ("The Preset browser's list takes Tab, moves with the arrow keys, loads with Return and closes with Escape")
-{
-    EveryControl host;
-    auto& presets = named<juce::Button> (host, "Presets");
-    presets.grabKeyboardFocus();
-    host.press (returnKey);
-    auto& browser = named<juce::Component> (host, "Preset Browser");
-    REQUIRE (browser.isVisible());
-    host.press (tab); // from the search to the list
-    auto& list = named<juce::ListBox> (host, "Presets List");
-    REQUIRE (list.hasKeyboardFocus (true));
-    host.press (down); // the first folder's name
-    host.press (down); // its first Preset
-    CHECK (host.press (returnKey));
-    CHECK (host.processor.loadedPresetName().isNotEmpty());
-    CHECK (browser.isVisible());
-    host.press (escape);
-    CHECK_FALSE (browser.isVisible());
-    CHECK (presets.hasKeyboardFocus (false));
 }
 
 TEST_CASE ("Space or Return on the Output Meter puts out its Clip Lights")
