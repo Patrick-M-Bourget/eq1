@@ -12,7 +12,6 @@ include(Catch)
 add_executable(eq1_engine_tests
     engine/AnalysisTapTest.cpp
     engine/BandSlotTest.cpp
-    engine/BellResponseTest.cpp
     engine/BellStabilityTest.cpp
     engine/ClickFreeTest.cpp
     engine/DynamicsTest.cpp
@@ -27,7 +26,6 @@ add_executable(eq1_engine_tests
     engine/RobustnessTest.cpp
     engine/SampleRateAndBlockSizeTest.cpp
     engine/SettingsHandoffTest.cpp
-    engine/ShapeResponseTest.cpp
     engine/SoloTest.cpp
     engine/StereoPlacementTest.cpp
 )

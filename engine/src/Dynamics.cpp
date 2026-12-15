@@ -120,8 +120,8 @@ void Dynamics::setSettings (const BandSettings& settings, bool snap)
     }
     else
     {
-        rangeFilter.setSettings (rangeFilterSettings, false);
-        highLimit.setSettings (highLimitSettings, false);
+        rangeFilter.setSettings (eqPart (rangeFilterSettings), false);
+        highLimit.setSettings (eqPart (highLimitSettings), false);
     }
     if (snap)
     {
@@ -137,8 +137,8 @@ void Dynamics::setSettings (const BandSettings& settings, bool snap)
 
 void Dynamics::startAfresh()
 {
-    rangeFilter.setSettings (rangeFilterSettings, true);
-    highLimit.setSettings (highLimitSettings, true);
+    rangeFilter.setSettings (eqPart (rangeFilterSettings), true);
+    highLimit.setSettings (eqPart (highLimitSettings), true);
     power = {};
     runLevelCount = 0;
     movement = sustain = 0.0;

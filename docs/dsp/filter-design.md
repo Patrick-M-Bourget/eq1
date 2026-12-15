@@ -60,7 +60,7 @@ How each Shape becomes a decramped digital filter (ADR 0001), what analog curve 
 
 ## Test tolerances
 
-How far the Engine's response may stray from the analog target in `tests/engine/ShapeResponseTest.cpp`, by where Frequency sits relative to Nyquist. Cuts, Band Pass and Notch are read against the target shifted up to 1/12 octave either way: **louder** is how far the response rises above the highest of those (or above −60 dB, where the target is lower), **quieter** how far it falls below the lowest of them, where that is above −24 dB. Louder matters most: the skirt then passes what it should remove.
+How far the Engine's response may stray from the analog target in plugkit's `tests/ShapeResponseTest.cpp` (eq1's Band design, lifted into plugkit), by where Frequency sits relative to Nyquist. Cuts, Band Pass and Notch are read against the target shifted up to 1/12 octave either way: **louder** is how far the response rises above the highest of those (or above −60 dB, where the target is lower), **quieter** how far it falls below the lowest of them, where that is above −24 dB. Louder matters most: the skirt then passes what it should remove.
 
 **Band Pass** (louder / quieter, dB):
 
