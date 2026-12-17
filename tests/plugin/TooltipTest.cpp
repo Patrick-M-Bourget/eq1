@@ -175,13 +175,22 @@ TEST_CASE ("The Preset name's Tooltip sits centred below the name, clear of the 
         CHECK_FALSE (tip.intersects (neighbour));
 }
 
+TEST_CASE ("Global Bypass shows its tooltip below the header, inside the right edge")
+{
+    Tooltips host;
+    auto& button = host.showing ("Global Bypass");
+    const auto tip = host.tooltipOf (button);
+    CHECK (tip.getY() >= host.inEditor (button).getBottom());
+    CHECK (host.editor->getLocalBounds().contains (tip));
+}
+
 TEST_CASE ("A footer control's Tooltip sits centred above it, inside the window")
 {
     Tooltips host;
     auto& footer = *harness::findChild<eq1::FooterBar> (*host.editor);
     // plugkit's controls that still have a Tooltip; eq1's own (the Analyzer button, Gain Scale) say what they do in
     // the help strip instead (HelpStripTest.cpp).
-    juce::Component* controls[] = { &host.showing ("Global Bypass"), &host.showing<plugkit::ui::OutputReadout>(),
+    juce::Component* controls[] = { &host.showing<plugkit::ui::OutputReadout>(),
                                     &host.showing<plugkit::ui::UiScaleMenu>() };
     for (auto* control : controls)
     {
