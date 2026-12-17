@@ -107,7 +107,7 @@ TEST_CASE ("A Band panel knob's Knob Readout covers its label from the label's t
     const juce::Rectangle<int> icons[] = { host.inEditor (host.showing ("Band 1 Clear Dynamics")),
                                            host.inEditor (host.showing ("Band 1 Dynamics Bypass")),
                                            host.inEditor (host.showing ("Hide Band 1 dynamics")) };
-    const std::pair<const char*, const char*> knobs[] = { { "Band 1 Frequency", "Frequency" }, { "Band 1 Gain", "Gain" }, { "Band 1 Q", "Q" },
+    const std::pair<const char*, const char*> knobs[] = { { "Band 1 Frequency", "FREQUENCY" }, { "Band 1 Gain", "GAIN" }, { "Band 1 Q", "Q" },
                                                           { "Band 1 Attack", "A" }, { "Band 1 Release", "R" } };
     for (auto [title, labelText] : knobs)
     {

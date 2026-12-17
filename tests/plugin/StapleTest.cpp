@@ -29,7 +29,7 @@ TEST_CASE ("The editor draws every stock widget with Staple's LookAndFeel, token
     REQUIRE (staple != nullptr);
     CHECK (staple->getTypefaceForFont (juce::FontOptions {})->getName() == "Manrope");
     CHECK (staple->getPopupMenuFont().getTypefacePtr()->getName() == "Manrope");
-    CHECK (staple->findColour (juce::PopupMenu::backgroundColourId).withAlpha (1.0f) == staple::tokens::colour::menu);
+    CHECK (staple->findColour (juce::PopupMenu::backgroundColourId).withAlpha (1.0f) == staple::tokens::colour::graphite);
 
     namespace colour = staple::tokens::colour;
     int sliders = 0, combos = 0, labels = 0;
