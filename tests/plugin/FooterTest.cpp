@@ -76,7 +76,7 @@ TEST_CASE ("Cmd/Ctrl+B toggles Global Bypass as a click does, leaving every Band
     host.settle();
     host.display.grabKeyboardFocus();
     const int steps = host.undoSteps();
-    CHECK_FALSE (harness::findChild<plugkit::ui::HeaderBar> (*host.editor)->globalBypass().isBypassedLabelShown());
+    CHECK_FALSE (harness::findChild<plugkit::ui::HeaderBar> (*host.editor)->globalBypass().isBypassed());
     CHECK_FALSE (host.gainScale.isNotApplied());
     CHECK_FALSE (host.output.isNotApplied());
 
@@ -88,7 +88,7 @@ TEST_CASE ("Cmd/Ctrl+B toggles Global Bypass as a click does, leaving every Band
     CHECK (host.value (2, "bypass") == 1.0f);
     CHECK (host.value (1, "dynamics_bypass") == 1.0f);
     host.settle();
-    CHECK (harness::findChild<plugkit::ui::HeaderBar> (*host.editor)->globalBypass().isBypassedLabelShown());
+    CHECK (harness::findChild<plugkit::ui::HeaderBar> (*host.editor)->globalBypass().isBypassed());
     CHECK (host.gainScale.isNotApplied());
     CHECK (host.output.isNotApplied());
 
@@ -96,7 +96,7 @@ TEST_CASE ("Cmd/Ctrl+B toggles Global Bypass as a click does, leaving every Band
     CHECK (host.value ("global_bypass") == 0.0f);
     CHECK (host.undoSteps() == steps + 2);
     host.settle();
-    CHECK_FALSE (harness::findChild<plugkit::ui::HeaderBar> (*host.editor)->globalBypass().isBypassedLabelShown());
+    CHECK_FALSE (harness::findChild<plugkit::ui::HeaderBar> (*host.editor)->globalBypass().isBypassed());
     CHECK_FALSE (host.output.isNotApplied());
 
     // And a click does the same.
