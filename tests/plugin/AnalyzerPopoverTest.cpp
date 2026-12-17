@@ -1,4 +1,4 @@
-#include "AnalyzerPopover.h"
+#include "plugkit/ui/AnalyzerPopover.h"
 #include "EditorHarness.h"
 #include "FooterBar.h"
 
@@ -14,8 +14,8 @@ const juce::KeyPress up (juce::KeyPress::upKey), down (juce::KeyPress::downKey),
 struct Analyzer : harness::OpenEq1Editor
 {
     eq1::FooterBar& footer = *harness::findChild<eq1::FooterBar> (*editor);
-    eq1::AnalyzerButton& button = *harness::findChild<eq1::AnalyzerButton> (*editor);
-    eq1::AnalyzerPopover& popover = footer.getAnalyzerPopover();
+    plugkit::ui::AnalyzerButton& button = *harness::findChild<plugkit::ui::AnalyzerButton> (*editor);
+    plugkit::ui::AnalyzerPopover& popover = footer.getAnalyzerPopover();
 
     template <typename T>
     T& titled (const juce::String& title)
@@ -49,10 +49,10 @@ struct Analyzer : harness::OpenEq1Editor
 
 TEST_CASE ("The Analyzer button reads the Pre and Post settings: Pre + Post, Pre, Post or Off")
 {
-    CHECK (eq1::analyzerButtonText ({ .showPreEq = true, .showPostEq = true }) == "Pre + Post");
-    CHECK (eq1::analyzerButtonText ({ .showPreEq = true, .showPostEq = false }) == "Pre");
-    CHECK (eq1::analyzerButtonText ({ .showPreEq = false, .showPostEq = true }) == "Post");
-    CHECK (eq1::analyzerButtonText ({ .showPreEq = false, .showPostEq = false, .showSidechain = true }) == "Off");
+    CHECK (plugkit::ui::analyzerButtonText ({ .showPreEq = true, .showPostEq = true }) == "Pre + Post");
+    CHECK (plugkit::ui::analyzerButtonText ({ .showPreEq = true, .showPostEq = false }) == "Pre");
+    CHECK (plugkit::ui::analyzerButtonText ({ .showPreEq = false, .showPostEq = true }) == "Post");
+    CHECK (plugkit::ui::analyzerButtonText ({ .showPreEq = false, .showPostEq = false, .showSidechain = true }) == "Off");
 
     Analyzer host;
     host.settle();
@@ -218,13 +218,13 @@ TEST_CASE ("A click on Range, Resolution or Speed moves it to the next value in 
 
 TEST_CASE ("Analyzer Tilt cycles Off, 3, 4.5 and 6 dB/oct, a value in between going to the next listed one above")
 {
-    CHECK (eq1::nextAnalyzerTilt (0.0) == 3.0);
-    CHECK (eq1::nextAnalyzerTilt (3.0) == 4.5);
-    CHECK (eq1::nextAnalyzerTilt (4.5) == 6.0);
-    CHECK (eq1::nextAnalyzerTilt (6.0) == 0.0);
-    CHECK (eq1::nextAnalyzerTilt (0.5) == 3.0);
-    CHECK (eq1::nextAnalyzerTilt (3.5) == 4.5);
-    CHECK (eq1::nextAnalyzerTilt (5.5) == 6.0);
+    CHECK (plugkit::ui::nextAnalyzerTilt (0.0) == 3.0);
+    CHECK (plugkit::ui::nextAnalyzerTilt (3.0) == 4.5);
+    CHECK (plugkit::ui::nextAnalyzerTilt (4.5) == 6.0);
+    CHECK (plugkit::ui::nextAnalyzerTilt (6.0) == 0.0);
+    CHECK (plugkit::ui::nextAnalyzerTilt (0.5) == 3.0);
+    CHECK (plugkit::ui::nextAnalyzerTilt (3.5) == 4.5);
+    CHECK (plugkit::ui::nextAnalyzerTilt (5.5) == 6.0);
 
     Analyzer host;
     host.open();

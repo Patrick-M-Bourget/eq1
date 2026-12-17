@@ -1,4 +1,4 @@
-#include "AnalyzerPopover.h"
+#include "plugkit/ui/AnalyzerPopover.h"
 #include "EditorHarness.h"
 #include "FooterBar.h"
 #include "plugkit/ui/OutputPopover.h"
@@ -502,7 +502,7 @@ TEST_CASE ("A click on the UI Scale button with its menu open closes the menu, a
 TEST_CASE ("A click on the Output readout or the Analyzer button with its popover open closes the popover")
 {
     Footer host;
-    auto& analyzer = *harness::findChild<eq1::AnalyzerButton> (*host.editor);
+    auto& analyzer = *harness::findChild<plugkit::ui::AnalyzerButton> (*host.editor);
     auto& analyzerPopover = host.footer.getAnalyzerPopover();
     const auto pressOn = [] (juce::Component& c) { return harness::mouseEvent (c, c.getLocalBounds().getCentre().toFloat(), juce::ModifierKeys::leftButtonModifier); };
     for (auto [opener, popover] : { std::pair<juce::Button*, staple::Popover*> { &host.output, &host.popover }, { &analyzer, &analyzerPopover } })

@@ -94,33 +94,54 @@ OutputPopover::Options outputPopoverOptions (PluginProcessor& p)
     options.panRing = true;
     return options;
 }
+
+plugkit::ui::PluginFooter::Config footerConfig (PluginProcessor& processor)
+{
+    plugkit::ui::PluginFooter::Config config;
+    config.globalBypassId = parameters::globalBypassId;
+    config.outputGainId = parameters::outputGainId;
+    config.outputSilentDb = parameters::outputGainSilentDb;
+    config.popover = outputPopoverOptions (processor);
+    config.read = [&processor, estimatedFor = Settings {}, estimateDb = 0.0, estimated = false] () mutable {
+        const auto settings = processor.hostSettings().read();
+        double db = settings.outputGainDb;
+        if (settings.autoGain && std::isfinite (db))
+        {
+            // Worked out again only when the Bands or Gain Scale change, at the rate the curve is drawn at.
+            if (const auto inputs = autoGainInputs (settings); ! estimated || inputs != estimatedFor)
+            {
+                const double sampleRate = sampleRateOrAssumed (processor);
+                estimateDb = autoGainDb (settings, sampleRate);
+                estimatedFor = inputs;
+                estimated = true;
+            }
+            db += estimateDb;
+        }
+        return plugkit::ui::PluginFooter::Reading { db, settings.globalBypass };
+    };
+    return config;
+}
 } // namespace
 
 FooterBar::FooterBar (PluginProcessor& p)
-    : EditorTick::Client (static_cast<juce::Component&> (*this)), processor (p), globalBypass (p.parameterState(), parameters::globalBypassId),
-      uiScale (p.session()), analyzerPopover (p),
-      outputPopover (p, p.parameterState(), outputPopoverOptions (p))
+    : PluginFooter (p, p.parameterState(), p.session(), footerConfig (p)), processor (p),
+      analyzerPopover ([&p] { return p.analyzerSettings(); }, [&p] (const auto& settings) { p.setAnalyzerSettings (settings); })
 {
     auto& state = processor.parameterState();
-
-    // The power button, with "Bypassed" fading in beside it while on (plugkit's FooterBypass).
-    globalBypass.onChange = [this] (bool on) { showBypass (on); };
-    addAndMakeVisible (globalBypass);
-
     analyzerLabel.setText ("Analyzer", juce::dontSendNotification);
     analyzerLabel.setFont (staple::font (size::fs3));
     analyzerLabel.setColour (juce::Label::textColourId, colour::text2);
     analyzerLabel.setBorderSize ({});
     analyzerLabel.setInterceptsMouseClicks (false, false);
     analyzerLabel.setAccessible (false); // the button carries the name
-    addAndMakeVisible (analyzerLabel);
+    addLeft (analyzerLabel, [this] { return staple::textWidth (analyzerLabel.getFont(), analyzerLabel.getText()); });
     analyzer.onClick = [this] {
         if (analyzerPopover.isOpen())
             analyzerPopover.close();
         else
             analyzerPopover.openFrom (analyzer, analyzerLabel);
     };
-    addAndMakeVisible (analyzer);
+    addLeft (analyzer);
     // Back in the footer, hidden, once closed.
     analyzerPopover.onClose = [this] { addChildComponent (analyzerPopover); };
     analyzerPopover.onSettingsChanged = [this] { showAnalyzerSources(); };
@@ -128,142 +149,53 @@ FooterBar::FooterBar (PluginProcessor& p)
 
     gainScaleAttachment = std::make_unique<SliderAttachment> (state, parameters::gainScaleId, gainScale);
     gainScale.describe (parameters::lookUp (state, parameters::gainScaleId));
-    addAndMakeVisible (gainScale);
-
-    output.makeDraggable();
-    outputGainAttachment = std::make_unique<SliderAttachment> (state, parameters::outputGainId, output.outputGain());
-    // The readout follows a drag at once, rather than at the next tick.
-    output.outputGain().onValueChange = [this] { showOutputLevel(); };
-    output.onClick = [this] {
-        if (outputPopover.isOpen())
-            outputPopover.close();
-        else
-        {
-            outputPopover.openFrom (output);
-            output.setOpen (outputPopover.isOpen());
-        }
-    };
-    addAndMakeVisible (output);
-    // Back in the footer, hidden, once closed.
-    outputPopover.onClose = [this] {
-        output.setOpen (false);
-        addChildComponent (outputPopover);
-    };
-    outputPopover.onMeterToggled = [this] {
+    addRight (gainScale, [] { return std::max (gainScaleWidth, staple::textWidth (readoutFont(), "200%") + 2 * readoutPadding); });
+    outputPopover().onMeterToggled = [this] {
         if (onMeterToggled != nullptr)
             onMeterToggled();
     };
-    addChildComponent (outputPopover);
 
-    uiScale.onPicked = [this] (int percent) {
+    uiScaleMenu().onPicked = [this] (int percent) {
         if (onUiScalePicked != nullptr)
             onUiScalePicked (percent);
     };
-    addAndMakeVisible (uiScale);
 
     // What the footer's controls do, for the help strip under it (the Analyzer button and Gain Scale give their own).
-    staple::setHelp (globalBypass, "Passes the input through unprocessed (Cmd/Ctrl+B)", "Global Bypass");
-    staple::setHelp (output, "Output Gain: drag up or down, or click for Output Pan, Phase Invert and Auto Gain", "Output");
-    staple::setHelp (uiScale, "How large eq1 is drawn; the sound doesn't change", "UI Scale");
+    staple::setHelp (globalBypass(), "Passes the input through unprocessed (Cmd/Ctrl+B)", "Global Bypass");
+    staple::setHelp (outputReadout(), "Output Gain: drag up or down, or click for Output Pan, Phase Invert and Auto Gain", "Output");
+    staple::setHelp (uiScaleMenu(), "How large eq1 is drawn; the sound doesn't change", "UI Scale");
 
-    // On-screen order.
-    int order = 0;
-    for (juce::Component* child : std::initializer_list<juce::Component*> { &globalBypass, &analyzer, &gainScale, &output, &uiScale })
-        child->setExplicitFocusOrder (++order);
-
-    showBypass (globalBypass.isBypassedLabelShown());
-    showOutputLevel();
-    showAnalyzerSources();
+    refresh();
 }
 
 FooterBar::~FooterBar()
 {
-    globalBypass.onChange = nullptr;
-    outputPopover.onClose = nullptr;
+    outputPopover().onMeterToggled = nullptr;
     analyzerPopover.onClose = nullptr;
 }
 
 void FooterBar::toggleGlobalBypass()
 {
-    auto& button = globalBypass.button();
+    auto& button = globalBypass().button();
     button.setToggleState (! button.getToggleState(), juce::sendNotificationSync);
 }
 
-void FooterBar::tick (double)
+bool FooterBar::tickItems (const Reading& reading)
 {
-    showBypass (globalBypass.isBypassedLabelShown());
-    showOutputLevel();
+    if (reading.notApplied != gainScale.isNotApplied())
+        gainScale.setNotApplied (reading.notApplied);
     showAnalyzerSources();
-}
-
-// Under Global Bypass the readouts are drawn not applied; the footer lays out again around "Bypassed".
-void FooterBar::showBypass (bool on)
-{
-    if (on == gainScale.isNotApplied())
-        return;
-    gainScale.setNotApplied (on);
-    output.setNotApplied (on);
-    resized();
-    repaint();
-}
-
-void FooterBar::showOutputLevel()
-{
-    const auto settings = processor.hostSettings().read();
-    double db = settings.outputGainDb;
-    if (settings.autoGain && std::isfinite (db))
-    {
-        // Worked out again only when the Bands or Gain Scale change, at the rate the curve is drawn at.
-        if (const auto inputs = autoGainInputs (settings); ! estimated || inputs != estimatedFor)
-        {
-            const double sampleRate = sampleRateOrAssumed (processor);
-            estimateDb = autoGainDb (settings, sampleRate);
-            estimatedFor = inputs;
-            estimated = true;
-        }
-        db += estimateDb;
-    }
-    const auto text = outputReadoutText (db);
-    if (text != output.getButtonText())
-    {
-        output.setButtonText (text);
-        resized();
-    }
+    return false;
 }
 
 void FooterBar::showAnalyzerSources()
 {
-    const auto text = analyzerButtonText (processor.analyzerSettings());
+    const auto text = plugkit::ui::analyzerButtonText (processor.analyzerSettings());
     if (text != analyzer.getButtonText())
     {
         analyzer.setButtonText (text);
         resized();
     }
-}
-
-void FooterBar::resized()
-{
-    // Padded 0 0 0 6.
-    auto row = getLocalBounds().withTrimmedLeft (footer::inset);
-    row = row.withSizeKeepingCentre (row.getWidth(), footer::itemHeight);
-
-    // Global Bypass, with "Bypassed" while on, then the next piece a gap after it.
-    globalBypass.setBounds (row.removeFromLeft (globalBypass.getIdealWidth()));
-    row.removeFromLeft (footer::gap);
-    // "Analyzer", then its button, 8 apart.
-    const int labelWidth = staple::textWidth (analyzerLabel.getFont(), analyzerLabel.getText());
-    analyzerLabel.setBounds (row.removeFromLeft (labelWidth));
-    row.removeFromLeft (footer::labelGap);
-    analyzer.setBounds (row.removeFromLeft (analyzer.getIdealWidth()));
-
-    uiScale.setBounds (row.removeFromRight (footer::itemHeight));
-    row.removeFromRight (footer::gap);
-    // The readouts, 2 apart, 4 in from the UI Scale menu's gap.
-    row.removeFromRight (4);
-    output.setBounds (row.removeFromRight (std::max (footer::outputWidth, output.getIdealWidth() + 2 * (readoutPadding - 6))));
-    row.removeFromRight (2);
-    const int gainScaleText = staple::textWidth (readoutFont(), "200%");
-    gainScale.setBounds (row.removeFromRight (std::max (gainScaleWidth, gainScaleText + 2 * readoutPadding)));
 }
 
 } // namespace eq1

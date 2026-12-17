@@ -1,6 +1,6 @@
 #include "PluginEditor.h"
 
-#include "DynamicsSection.h"
+#include "plugkit/ui/eq/DynamicsSection.h"
 #include "PluginProcessor.h"
 #include "plugkit/ui/staple/Help.h"
 #include "staple/Tokens.h"
@@ -15,9 +15,9 @@ namespace layout = staple::tokens::layout;
 
 PluginEditor::PluginEditor (PluginProcessor& p)
     : EditorShell (p, p.session(), { staple::wordmark, parameters::globalBypassId }), eqProcessor (p), host (p), bands (bandParametersOf (p)),
-      editing (bands, p.editHistory()), display (host, editing), panel (host, editing), detectionRange (p, panel), footer (p), displayRange (p), meter (p)
+      editing (bands, p.editHistory()), display (host, editing), panel (host, editing), detectionRange (bands, panel), footer (p), displayRange (p), meter (p)
 {
-    panel.setDynamicsSection (std::make_unique<DynamicsSection> (p));
+    panel.setDynamicsSection (dynamicsSectionFor (p, bands));
     display.onSelectionChanged = [this] (int slot) { panel.show (slot); };
     panel.onSelectBand = [this] (int slot) { display.selectBand (slot); };
     content().addAndMakeVisible (display);

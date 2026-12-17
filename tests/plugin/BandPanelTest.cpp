@@ -1,6 +1,6 @@
 #include "EqBands.h"
-#include "DetectionRangeBar.h"
-#include "DynamicsSection.h"
+#include "plugkit/ui/eq/DetectionRangeBar.h"
+#include "plugkit/ui/eq/DynamicsSection.h"
 #include "EditorHarness.h"
 #include "PluginProcessor.h"
 #include "plugkit/ui/LevelBallistics.h"
@@ -40,7 +40,7 @@ struct Host
     std::unique_ptr<eq1::BandPanel> makePanel()
     {
         auto made = std::make_unique<eq1::BandPanel> (eqHost, editing);
-        made->setDynamicsSection (std::make_unique<eq1::DynamicsSection> (processor));
+        made->setDynamicsSection (eq1::dynamicsSectionFor (processor, bands));
         return made;
     }
 
@@ -907,11 +907,11 @@ TEST_CASE ("The dynamics section opens and closes, widening the panel alone; it 
     auto& panel = host.panel();
     const auto closed = panel.getBounds();
     const auto displayBounds = host.display.getBounds();
-    CHECK_FALSE (host.findAll<eq1::DynamicsSection> ().front()->isShowing());
+    CHECK_FALSE (host.findAll<plugkit::ui::eq::DynamicsSection> ().front()->isShowing());
 
     host.set (1, "dynamic_range", -6.0f);
     host.settleAnimations (400);
-    auto& section = *host.findAll<eq1::DynamicsSection>().front();
+    auto& section = *host.findAll<plugkit::ui::eq::DynamicsSection>().front();
     // Open by default: wider by the section, about the same centre.
     CHECK (section.isShowing());
     CHECK (panel.isDynamicsOpen());
@@ -984,7 +984,7 @@ TEST_CASE ("With the dynamics section open the slab grows 11 px up, its bottom w
     REQUIRE (panel.isDynamicsOpen());
     check (634, 126, 502, 508, 539, 581);
     // The dynamics section inside the slab.
-    auto& section = *host.findAll<eq1::DynamicsSection>().front();
+    auto& section = *host.findAll<plugkit::ui::eq::DynamicsSection>().front();
     CHECK (panel.slabBounds().contains (panel.getParentComponent()->getLocalArea (&section, section.getLocalBounds())));
 
     host.control<juce::Button> ("Hide Band 1 dynamics").onClick();
@@ -1119,7 +1119,7 @@ struct FreeEditor : DynamicEditor
         set (1, "detection_high", 4500.0f);
         settle (120);
     }
-    eq1::DetectionRangeBar& bar() { return *findAll<eq1::DetectionRangeBar>().front(); }
+    plugkit::ui::eq::DetectionRangeBar& bar() { return *findAll<plugkit::ui::eq::DetectionRangeBar>().front(); }
     juce::Slider& handle (const char* which) { return control<juce::Slider> (juce::String ("Band 1 Detection ") + which); }
 };
 } // namespace
@@ -1127,7 +1127,7 @@ struct FreeEditor : DynamicEditor
 TEST_CASE ("The Detection Range bar shows on a Free Dynamic Band that isn't Bypassed, above the Band panel")
 {
     PanelEditor host;
-    auto& bar = *host.findAll<eq1::DetectionRangeBar>().front();
+    auto& bar = *host.findAll<plugkit::ui::eq::DetectionRangeBar>().front();
     CHECK_FALSE (bar.isVisible());
     host.set (1, "detection_range", 1.0f);
     host.settle (120);
@@ -1185,7 +1185,7 @@ TEST_CASE ("Dragging a Detection Range handle or the segment is one undo step, k
     }
     SECTION ("the segment moves both by one ratio, stopping at 20 Hz")
     {
-        auto& segment = *host.findAll<eq1::DetectionRangeBar::Segment>().front();
+        auto& segment = *host.findAll<plugkit::ui::eq::DetectionRangeBar::Segment>().front();
         CHECK (segment.getTitle() == "Band 1 Detection Range");
         CHECK (segment.valueText() == juce::String::fromUTF8 ("120 Hz \xe2\x80\x93 4.50 kHz"));
         const auto from = centreOf (segment);

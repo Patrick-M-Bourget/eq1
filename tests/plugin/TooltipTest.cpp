@@ -1,4 +1,4 @@
-#include "AnalyzerPopover.h"
+#include "plugkit/ui/AnalyzerPopover.h"
 #include "EqBands.h"
 #include "EditorHarness.h"
 #include "FooterBar.h"
