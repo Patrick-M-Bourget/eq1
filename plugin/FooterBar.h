@@ -4,7 +4,7 @@
 #include "plugkit/ui/OutputPopover.h"
 #include "Parameters.h"
 #include "plugkit/ui/EditorTick.h"
-#include "plugkit/ui/FooterBypass.h"
+#include "plugkit/ui/PluginFooter.h"
 #include "plugkit/ui/KeyboardSlider.h"
 #include "plugkit/ui/OutputReadout.h"
 #include "plugkit/ui/UiScaleMenu.h"
@@ -68,13 +68,11 @@ private:
 // output popover; the Analyzer button, which reads the sources the Analyzer shows, opens the Analyzer
 // popover. It follows Global Bypass, the Output readout's level and the Analyzer's sources on the
 // editor's tick (EditorTick).
-class FooterBar final : public juce::Component, private EditorTick::Client
+class FooterBar final : public plugkit::ui::PluginFooter
 {
 public:
     explicit FooterBar (PluginProcessor& processor);
     ~FooterBar() override;
-
-    void resized() override;
 
     // After a UI Scale is picked, with its percent.
     std::function<void (int)> onUiScalePicked;
@@ -83,35 +81,23 @@ public:
 
     // Toggles Global Bypass as a click on its button does (Cmd/Ctrl+B).
     void toggleGlobalBypass();
-    bool isBypassedLabelShown() const { return globalBypass.isBypassedLabelShown(); }
+    bool isBypassedLabelShown() { return globalBypass().isBypassedLabelShown(); }
 
-    OutputPopover& getOutputPopover() { return outputPopover; }
+    OutputPopover& getOutputPopover() { return outputPopover(); }
     AnalyzerPopover& getAnalyzerPopover() { return analyzerPopover; }
 
 private:
-    void tick (double seconds) override;
+    bool tickItems (const Reading& reading) override;
     void showAnalyzerSources();
-    void showBypass (bool on);
-    void showOutputLevel();
 
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
 
     PluginProcessor& processor;
-    plugkit::ui::FooterBypass globalBypass;
     juce::Label analyzerLabel;
     AnalyzerButton analyzer;
     GainScaleReadout gainScale;
-    OutputReadout output;
-    UiScaleMenu uiScale;
-    std::unique_ptr<SliderAttachment> gainScaleAttachment, outputGainAttachment;
-    // Auto Gain's estimate, and the inputs it was worked out for (autoGainInputs).
-    Settings estimatedFor;
-    double estimateDb = 0.0;
-    bool estimated = false;
-
-    // Hidden children of the footer while closed.
+    std::unique_ptr<SliderAttachment> gainScaleAttachment;
     AnalyzerPopover analyzerPopover;
-    OutputPopover outputPopover;
 };
 
 } // namespace eq1
