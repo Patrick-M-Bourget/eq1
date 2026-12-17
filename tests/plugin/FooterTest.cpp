@@ -1,6 +1,7 @@
 #include "plugkit/ui/AnalyzerPopover.h"
 #include "EditorHarness.h"
 #include "FooterBar.h"
+#include "plugkit/ui/HeaderBar.h"
 #include "plugkit/ui/OutputPopover.h"
 #include "plugkit/ui/OutputMeter.h"
 #include "plugkit/ui/staple/Help.h"
@@ -75,7 +76,7 @@ TEST_CASE ("Cmd/Ctrl+B toggles Global Bypass as a click does, leaving every Band
     host.settle();
     host.display.grabKeyboardFocus();
     const int steps = host.undoSteps();
-    CHECK_FALSE (host.footer.isBypassedLabelShown());
+    CHECK_FALSE (harness::findChild<plugkit::ui::HeaderBar> (*host.editor)->globalBypass().isBypassedLabelShown());
     CHECK_FALSE (host.gainScale.isNotApplied());
     CHECK_FALSE (host.output.isNotApplied());
 
@@ -87,7 +88,7 @@ TEST_CASE ("Cmd/Ctrl+B toggles Global Bypass as a click does, leaving every Band
     CHECK (host.value (2, "bypass") == 1.0f);
     CHECK (host.value (1, "dynamics_bypass") == 1.0f);
     host.settle();
-    CHECK (host.footer.isBypassedLabelShown());
+    CHECK (harness::findChild<plugkit::ui::HeaderBar> (*host.editor)->globalBypass().isBypassedLabelShown());
     CHECK (host.gainScale.isNotApplied());
     CHECK (host.output.isNotApplied());
 
@@ -95,7 +96,7 @@ TEST_CASE ("Cmd/Ctrl+B toggles Global Bypass as a click does, leaving every Band
     CHECK (host.value ("global_bypass") == 0.0f);
     CHECK (host.undoSteps() == steps + 2);
     host.settle();
-    CHECK_FALSE (host.footer.isBypassedLabelShown());
+    CHECK_FALSE (harness::findChild<plugkit::ui::HeaderBar> (*host.editor)->globalBypass().isBypassedLabelShown());
     CHECK_FALSE (host.output.isNotApplied());
 
     // And a click does the same.
@@ -201,7 +202,7 @@ TEST_CASE ("Output Pan is the ring on the Output Gain knob: dragging its lane pa
     CHECK (host.undoSteps() == steps + 2);
 }
 
-TEST_CASE ("The footer's Global Bypass and UI Scale buttons draw 14 px icons")
+TEST_CASE ("Global Bypass in the header and UI Scale in the footer draw 14 px icons")
 {
     Footer host;
     for (const juce::String title : { "Global Bypass", "UI Scale" })
@@ -557,10 +558,10 @@ TEST_CASE ("Footer snapshots: normal, under Global Bypass and with the output po
         harness::writeSnapshot (*host.editor, juce::String ("footer-") + name, host.editor->getLocalBounds().removeFromBottom (300));
     };
     write ("normal");
-    host.footer.toggleGlobalBypass();
+    host.set ("global_bypass", 1.0f);
     host.settleAnimations (300);
     write ("bypassed");
-    host.footer.toggleGlobalBypass();
+    host.set ("global_bypass", 0.0f);
     host.openPopover();
     host.settleAnimations (300);
     write ("popover");

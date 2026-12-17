@@ -332,14 +332,14 @@ TEST_CASE ("Tab walks the header, Display Range, the Bands, the Band panel and t
 
     const auto order = focusOrder (*host.editor);
     // The header, left to right.
-    CHECK (slice (order, 0, 7) == std::vector<juce::String> { "Previous Preset", "Presets", "Next Preset", "Undo", "Redo", "A/B Compare", "Copy" });
+    CHECK (slice (order, 0, 8) == std::vector<juce::String> { "Previous Preset", "Presets", "Next Preset", "Undo", "Redo", "A/B Compare", "Copy", "Global Bypass" });
     // Display Range, the display and its Bands by Frequency, each shown Dynamic Range Handle (the Dynamic
     // Band's, and the selected Band's) after its Band, then the Output Meter's Clip Lights.
-    CHECK (slice (order, 7, 8) == std::vector<juce::String> { "Display Range", "EQ Display", "Band 2", "Band 2 Dynamic Range Handle", "Band 1",
+    CHECK (slice (order, 8, 8) == std::vector<juce::String> { "Display Range", "EQ Display", "Band 2", "Band 2 Dynamic Range Handle", "Band 1",
                                                               "Band 1 Dynamic Range Handle", "Band 3", "Output Meter" });
     // The footer, left to right, last.
     REQUIRE (order.size() >= 5);
-    CHECK (slice (order, order.size() - 5, 5) == std::vector<juce::String> { "Global Bypass", "Analyzer", "Gain Scale", "Output", "UI Scale" });
+    CHECK (slice (order, order.size() - 4, 4) == std::vector<juce::String> { "Analyzer", "Gain Scale", "Output", "UI Scale" });
     CHECK (focusProblems (host).empty());
 
     SECTION ("a control Tab can't reach is a problem")

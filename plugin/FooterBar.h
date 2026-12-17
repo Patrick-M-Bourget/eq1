@@ -62,8 +62,7 @@ private:
     bool notApplied = false;
 };
 
-// The window's footer (HANDOFF.md §4, §5.7, §5.12): from the left, Global Bypass (plugkit's FooterBypass, with
-// "Bypassed" beside it while on) and the Analyzer button; at the right, the Gain Scale and Output readouts and the
+// The window's footer (HANDOFF.md §4, §5.7, §5.12): from the left, the Analyzer button; at the right, the Gain Scale and Output readouts and the
 // UI Scale menu. Under Global Bypass the readouts are drawn in text4, not applied. Output opens the
 // output popover; the Analyzer button, which reads the sources the Analyzer shows, opens the Analyzer
 // popover. It follows Global Bypass, the Output readout's level and the Analyzer's sources on the
@@ -79,9 +78,6 @@ public:
     // After the Output Meter's toggle shows or hides it.
     std::function<void()> onMeterToggled;
 
-    // Toggles Global Bypass as a click on its button does (Cmd/Ctrl+B).
-    void toggleGlobalBypass();
-    bool isBypassedLabelShown() { return globalBypass().isBypassedLabelShown(); }
 
     OutputPopover& getOutputPopover() { return outputPopover(); }
     AnalyzerPopover& getAnalyzerPopover() { return analyzerPopover; }

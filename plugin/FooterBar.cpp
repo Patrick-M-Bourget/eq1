@@ -98,7 +98,6 @@ OutputPopover::Options outputPopoverOptions (PluginProcessor& p)
 plugkit::ui::PluginFooter::Config footerConfig (PluginProcessor& processor)
 {
     plugkit::ui::PluginFooter::Config config;
-    config.globalBypassId = parameters::globalBypassId;
     config.outputGainId = parameters::outputGainId;
     config.outputSilentDb = parameters::outputGainSilentDb;
     config.popover = outputPopoverOptions (processor);
@@ -161,7 +160,6 @@ FooterBar::FooterBar (PluginProcessor& p)
     };
 
     // What the footer's controls do, for the help strip under it (the Analyzer button and Gain Scale give their own).
-    staple::setHelp (globalBypass(), "Passes the input through unprocessed (Cmd/Ctrl+B)", "Global Bypass");
     staple::setHelp (outputReadout(), "Output Gain: drag up or down, or click for Output Pan, Phase Invert and Auto Gain", "Output");
     staple::setHelp (uiScaleMenu(), "How large eq1 is drawn; the sound doesn't change", "UI Scale");
 
@@ -172,12 +170,6 @@ FooterBar::~FooterBar()
 {
     outputPopover().onMeterToggled = nullptr;
     analyzerPopover.onClose = nullptr;
-}
-
-void FooterBar::toggleGlobalBypass()
-{
-    auto& button = globalBypass().button();
-    button.setToggleState (! button.getToggleState(), juce::sendNotificationSync);
 }
 
 bool FooterBar::tickItems (const Reading& reading)
