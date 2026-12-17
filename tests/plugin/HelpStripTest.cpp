@@ -1,6 +1,6 @@
 // The help strip under the footer (plugkit's HelpStrip): what each of eq1's controls does, one control from each area.
 
-#include "AnalyzerPopover.h"
+#include "plugkit/ui/AnalyzerPopover.h"
 #include "EditorHarness.h"
 #include "FooterBar.h"
 #include "plugkit/ui/HelpStrip.h"
@@ -56,10 +56,10 @@ TEST_CASE ("The help strip names the control under the pointer and says what it 
     CHECK (host.pointAt (threshold).text.contains ("Gain"));
     // The footer.
     CHECK (host.pointAt (host.showing<eq1::GainScaleReadout>()).title == "Gain Scale");
-    CHECK (host.pointAt (host.showing<eq1::AnalyzerButton>()).title == "Analyzer");
+    CHECK (host.pointAt (host.showing<plugkit::ui::AnalyzerButton>()).title == "Analyzer");
     CHECK (host.pointAt (host.showing ("Global Bypass")).title == "Global Bypass");
     // The Analyzer popover.
-    host.showing<eq1::AnalyzerButton>().onClick();
+    host.showing<plugkit::ui::AnalyzerButton>().onClick();
     host.settleAnimations (300);
     CHECK (host.pointAt (host.showing ("Analyzer Pre-EQ")) == staple::Help { "Pre", "Shows the spectrum before the EQ" });
     CHECK (host.pointAt (host.showing ("Analyzer Peak Hold")).title == "Peak Hold");
@@ -86,9 +86,9 @@ TEST_CASE ("On the display the help strip names a Band's handle and its Dynamic 
 TEST_CASE ("eq1's own controls say what they do in the help strip, not in a Tooltip")
 {
     HelpEditor host;
-    host.showing<eq1::AnalyzerButton>().onClick();
+    host.showing<plugkit::ui::AnalyzerButton>().onClick();
     host.settleAnimations (300);
-    juce::Component* controls[] = { &host.showing<eq1::AnalyzerButton>(), &host.showing<eq1::GainScaleReadout>(),
+    juce::Component* controls[] = { &host.showing<plugkit::ui::AnalyzerButton>(), &host.showing<eq1::GainScaleReadout>(),
                                     &host.showing ("Analyzer Pre-EQ"), &host.showing ("Analyzer Peak Hold") };
     for (auto* control : controls)
     {

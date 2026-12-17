@@ -47,6 +47,15 @@ eq::BandParameters bandParametersOf (PluginProcessor& processor)
     return bands;
 }
 
+std::unique_ptr<eq::DynamicsSection> dynamicsSectionFor (PluginProcessor& processor, eq::BandParameters& bands)
+{
+    eq::DynamicsSection::Detector detector {
+        [&processor] (int slot) { return processor.meteredSlot() == slot ? processor.readDetectionLevel() : -100.0; },
+        [&processor] (int slot) { processor.setDetectionAudition (slot); }
+    };
+    return std::make_unique<eq::DynamicsSection> (bands, processor.editHistory(), std::move (detector));
+}
+
 plugkit::ui::EditHistory& EqHostOf::editHistory() { return processor.editHistory(); }
 double EqHostOf::sampleRate() const { return plugkit::ui::sampleRateOrAssumed (processor); }
 bool EqHostOf::isStereoPlacementAvailable() const { return processor.isStereoPlacementAvailable(); }

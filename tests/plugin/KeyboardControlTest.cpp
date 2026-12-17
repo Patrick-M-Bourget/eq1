@@ -1,5 +1,5 @@
 #include "EqBands.h"
-#include "DetectionRangeBar.h"
+#include "plugkit/ui/eq/DetectionRangeBar.h"
 #include "EditorHarness.h"
 #include "FooterBar.h"
 #include "plugkit/ui/HeaderBar.h"
@@ -276,7 +276,7 @@ int groupOf (juce::Component& component)
             return 5;
         if (dynamic_cast<eq1::FooterBar*> (c) != nullptr)
             return 4;
-        if (dynamic_cast<eq1::BandPanel*> (c) != nullptr || dynamic_cast<eq1::DetectionRangeBar*> (c) != nullptr)
+        if (dynamic_cast<eq1::BandPanel*> (c) != nullptr || dynamic_cast<plugkit::ui::eq::DetectionRangeBar*> (c) != nullptr)
             return 3;
         if (dynamic_cast<eq1::EqDisplay*> (c) != nullptr || dynamic_cast<plugkit::ui::OutputMeter*> (c) != nullptr)
             return 2;

@@ -23,12 +23,9 @@ juce_add_plugin(eq1
 target_sources(eq1 PRIVATE
     PluginProcessor.cpp
     Parameters.cpp
-    DetectionRangeBar.cpp
-    DynamicsSection.cpp
     EqBands.cpp
     DisplayRange.cpp
     DisplayRangeChip.cpp
-    AnalyzerPopover.cpp
     FooterBar.cpp
     PluginEditor.cpp
     PresetIdentity.cpp)

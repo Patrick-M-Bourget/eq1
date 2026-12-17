@@ -98,7 +98,7 @@ OutputPopover::Options outputPopoverOptions (PluginProcessor& p)
 
 FooterBar::FooterBar (PluginProcessor& p)
     : EditorTick::Client (static_cast<juce::Component&> (*this)), processor (p), globalBypass (p.parameterState(), parameters::globalBypassId),
-      uiScale (p.session()), analyzerPopover (p),
+      uiScale (p.session()), analyzerPopover ([&p] { return p.analyzerSettings(); }, [&p] (const auto& settings) { p.setAnalyzerSettings (settings); }),
       outputPopover (p, p.parameterState(), outputPopoverOptions (p))
 {
     auto& state = processor.parameterState();
@@ -233,7 +233,7 @@ void FooterBar::showOutputLevel()
 
 void FooterBar::showAnalyzerSources()
 {
-    const auto text = analyzerButtonText (processor.analyzerSettings());
+    const auto text = plugkit::ui::analyzerButtonText (processor.analyzerSettings());
     if (text != analyzer.getButtonText())
     {
         analyzer.setButtonText (text);

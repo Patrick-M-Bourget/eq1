@@ -6,6 +6,7 @@
 #include "plugkit/ui/eq/BandPanel.h"
 #include "plugkit/ui/eq/BandParameters.h"
 #include "plugkit/ui/eq/EqDisplay.h"
+#include "plugkit/ui/eq/DynamicsSection.h"
 #include "plugkit/ui/eq/EqHost.h"
 #include "plugkit/ui/eq/HoverCard.h"
 
@@ -27,6 +28,7 @@ using eq::HoverCard;
 // Scale. A new Band takes the defaults of Threshold, Threshold Auto, Attack and Release but keeps its slot's Detection
 // settings; Clear Dynamics resets them all.
 eq::BandParameters bandParametersOf (PluginProcessor& processor);
+std::unique_ptr<eq::DynamicsSection> dynamicsSectionFor (PluginProcessor& processor, eq::BandParameters& bands);
 
 // What the EQ display and Band panel ask eq1 beyond its parameters: its PluginProcessor's undo history, Display Range,
 // Live Gains, Solo, Metered Band, Global Bypass, Analyzer and clipboard format.

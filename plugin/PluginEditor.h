@@ -1,6 +1,6 @@
 #pragma once
 
-#include "DetectionRangeBar.h"
+#include "plugkit/ui/eq/DetectionRangeBar.h"
 #include "DisplayRangeChip.h"
 #include "EqBands.h"
 #include "FooterBar.h"
@@ -41,7 +41,7 @@ private:
     eq::BandEditing editing;
     eq::EqDisplay display;
     eq::BandPanel panel;
-    DetectionRangeBar detectionRange; // over the display, under the panel
+    eq::DetectionRangeBar detectionRange; // over the display, under the panel
     FooterBar footer;
     DisplayRangeChip displayRange;
     OutputMeter meter;
