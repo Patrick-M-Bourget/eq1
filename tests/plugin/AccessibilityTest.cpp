@@ -166,11 +166,13 @@ TEST_CASE ("Every control in the editor has an accessible name in the glossary's
                 names.push_back (name);
         host.closeCallOut();
     }
-    // The Preset browser lists the subfolders of this machine's User folder too: not the editor's own names.
+    // A User folder may share a title with a factory category. Remove only
+    // the matching User occurrence so the category must still be accessible.
     const auto library = eq1::presetLibrary();
     for (const auto& folder : eq1::PresetLibrary::folders (library.listing(), library.userSubfolders()))
-        if (folder.depth > 0)
-            std::erase (names, folder.name);
+        if (folder.path.startsWith ("User/"))
+            if (auto it = std::find (names.begin(), names.end(), folder.name); it != names.end())
+                names.erase (it);
     std::sort (names.begin(), names.end());
 
     // Every name, for the reviewer to check against GLOSSARY.md.
@@ -212,7 +214,18 @@ TEST_CASE ("Every control in the editor has an accessible name in the glossary's
                                          "Close Preset browser",
                                          "Copy A to B",
                                          "Display Range",
-                                         "Factory", // the Preset browser's folders
+                                         "Factory",
+                                         "Bass",
+                                         "Drums",
+                                         "Guitar",
+                                         "Keys",
+                                         "Master",
+                                         "Mix Bus",
+                                         "Orchestral",
+                                         "Sends",
+                                         "Synth",
+                                         "Utility",
+                                         "Vocals",
                                          "Gain Scale",
                                          "Global Bypass",
                                          "Hide Band 4 dynamics",
