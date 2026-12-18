@@ -321,7 +321,7 @@ TEST_CASE ("A click on the Display Range chip with its menu open closes the menu
     auto* chip = harness::findChild<eq1::DisplayRangeChip> (*host.editor);
     REQUIRE (chip != nullptr);
     juce::PopupMenu::dismissAllActiveMenus();
-    chip->clicked();
+    chip->onClick();
     harness::clickOpenerOfOpenMenu (*chip);
     CHECK (harness::openMenu() == nullptr);
     CHECK (host.processor.displayRangeDb() == 12);
