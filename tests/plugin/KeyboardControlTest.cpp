@@ -88,6 +88,18 @@ void checkArrowSteps (OpenEq1Editor& host, const std::vector<juce::Slider*>& sli
         CAPTURE (slider->getName());
         slider->grabKeyboardFocus();
         REQUIRE (slider->hasKeyboardFocus (false));
+        if (slider->getName() == "Output Gain")
+        {
+            const double initial = slider->getValue();
+            CHECK (host.press (down));
+            CHECK_THAT (slider->getValue(), WithinAbs (initial - 1.0, 1.0e-4));
+            CHECK (host.press (harness::withShift (right)));
+            CHECK_THAT (slider->getValue(), WithinAbs (initial - 0.9, 1.0e-4));
+            slider->setValue (slider->getMaximum(), juce::sendNotificationSync);
+            CHECK (host.press (up));
+            CHECK_THAT (slider->getValue(), WithinAbs (slider->getMaximum(), 1.0e-4));
+            continue;
+        }
         const auto position = [slider] { return slider->valueToProportionOfLength (slider->getValue()); };
         const double start = position();
 
@@ -109,7 +121,7 @@ void checkArrowSteps (OpenEq1Editor& host, const std::vector<juce::Slider*>& sli
 }
 } // namespace
 
-TEST_CASE ("Arrow keys step every slider 1% of its range, 0.2% with Shift, within its range")
+TEST_CASE ("Arrow keys respect normal and fine steps and stop at each slider's maximum")
 {
     EveryControl host;
     // The Band panel's Frequency, Gain, Q and Slope, the Dynamic Range ring, Threshold, Attack and

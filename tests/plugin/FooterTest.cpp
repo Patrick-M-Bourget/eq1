@@ -305,12 +305,15 @@ TEST_CASE ("The Output readout steps Output Gain on up and down as the popover's
     host.output.grabKeyboardFocus();
     REQUIRE (host.output.hasKeyboardFocus (false));
     const int steps = host.undoSteps();
-    // 1% of the range, from its centre.
+    // Steps are in dB, independent of the attached range.
     CHECK (host.press (up));
-    CHECK_THAT (host.value ("output_gain"), WithinAbs (0.8537, 1.0e-3));
+    CHECK_THAT (host.value ("output_gain"), WithinAbs (1.0f, 1.0e-3));
     CHECK (host.press (down));
     CHECK (host.value ("output_gain") == 0.0f);
     CHECK (host.undoSteps() == steps + 2);
+    CHECK (host.press (juce::KeyPress (juce::KeyPress::downKey, juce::ModifierKeys::shiftModifier, 0)));
+    CHECK (std::abs (host.value ("output_gain") + 0.1f) < 1.0e-4f);
+    CHECK (host.undoSteps() == steps + 3);
     CHECK_FALSE (host.popover.isOpen());
     CHECK (host.press (juce::KeyPress (juce::KeyPress::returnKey)));
     CHECK (host.settleUntil ([&] { return host.popover.isOpen(); }));
