@@ -254,7 +254,7 @@ float distanceToSegment (juce::Point<float> p, juce::Point<float> a, juce::Point
 }
 } // namespace
 
-// The ring's Readout (eq1's Dynamic Range one, 136 px) is wider than the knob's own (86 px), and the way to it is built
+// The Dynamic Range Readout is wider than the Gain knob's own, and the way to it is built
 // from it: the content that showed as the pointer left the ring stays until the pointer is back on the face or ring,
 // read again as the knob's value and the ring's move on the way (automation, eq1's Dynamic Range).
 TEST_CASE ("A ring's own Knob Readout keeps its content on every straight move from the ring, past the face, to its corners")

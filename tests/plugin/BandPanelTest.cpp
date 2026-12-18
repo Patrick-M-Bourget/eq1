@@ -730,7 +730,8 @@ TEST_CASE ("Dragging the Gain knob's ring sets Dynamic Range, 60 dB per 200 px, 
     SECTION ("hovering the ring shows Dynamic Range in the Gain knob's tooltip")
     {
         gain.mouseEnter (harness::mouseEvent (gain, host.onRing(), {}, host.onRing()));
-        CHECK (gain.tooltipTitle() == "Band 1 Dynamic Range");
+        CHECK (gain.tooltipTitle() == "Dynamic Range");
+        CHECK (host.ring().getTitle() == "Band 1 Dynamic Range");
         CHECK (gain.tooltipValue() == "+9.00 dB");
         const auto face = gain.getFaceCentre();
         gain.mouseMove (harness::mouseEvent (gain, face, {}, face));
