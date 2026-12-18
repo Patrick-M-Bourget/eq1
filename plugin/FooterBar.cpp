@@ -159,10 +159,6 @@ FooterBar::FooterBar (PluginProcessor& p)
             onUiScalePicked (percent);
     };
 
-    // What the footer's controls do, for the help strip under it (the Analyzer button and Gain Scale give their own).
-    staple::setHelp (outputReadout(), "Output Gain: drag up or down, or click for Output Pan, Phase Invert and Auto Gain", "Output");
-    staple::setHelp (uiScaleMenu(), "How large eq1 is drawn; the sound doesn't change", "UI Scale");
-
     refresh();
 }
 
