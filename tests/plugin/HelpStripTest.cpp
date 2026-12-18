@@ -4,6 +4,7 @@
 #include "EditorHarness.h"
 #include "FooterBar.h"
 #include "plugkit/ui/HelpStrip.h"
+#include "plugkit/ui/OutputMeter.h"
 #include "plugkit/ui/staple/Help.h"
 #include "plugkit/ui/staple/controls/SlideOutPanel.h"
 
@@ -22,6 +23,14 @@ struct HelpEditor : harness::OpenEq1Editor
         set (1, "dynamic_range", -6.0f);
         display.selectBand (1);
         settle (50);
+    }
+
+    staple::Help pointAtOutputMeter()
+    {
+        harness::useLayout (processor, juce::AudioChannelSet::stereo());
+        auto& meter = showing<plugkit::ui::OutputMeter>();
+        REQUIRE (settleUntil ([&] { return meter.peakReadout().contains ("R "); }));
+        return pointAt (meter);
     }
 
     // What the strip shows with the pointer on c.
@@ -54,6 +63,9 @@ TEST_CASE ("The help strip names the control under the pointer and says what it 
     auto& threshold = *host.findAll<staple::ThresholdFader>().front();
     CHECK (host.pointAt (threshold).title == "Threshold");
     CHECK (host.pointAt (threshold).text.contains ("Gain"));
+    const auto peak = host.pointAtOutputMeter();
+    CHECK (peak.title == "Output Meter");
+    CHECK (peak.text.endsWith ("dBFS"));
     // The footer.
     CHECK (host.pointAt (host.showing<eq1::GainScaleReadout>()).title == "Gain Scale");
     CHECK (host.pointAt (host.showing<plugkit::ui::AnalyzerButton>()).title == "Analyzer");
@@ -124,4 +136,12 @@ TEST_CASE ("Every control says what it does in the help strip, hidden panels' to
     HelpEditor host;
     INFO (staple::describeControlsWithoutHelp (*host.editor, true));
     CHECK (staple::controlsWithoutHelp (*host.editor, true).empty());
+}
+
+TEST_CASE ("Snapshots: the help strip on the Output Meter", "[.screens]")
+{
+    HelpEditor host;
+    host.pointAtOutputMeter();
+    host.settleAnimations (300);
+    harness::writeSnapshot (*host.editor, "help-output-meter", {}, 2.0f);
 }
