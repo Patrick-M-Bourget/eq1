@@ -31,7 +31,6 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     // What they do, for the help strip under the footer; the display gives its handles' as the pointer moves.
     display.setDisplayHelp ("Double-click to add a Band, drag across Bands to pick several, right-click for more", "EQ Display");
     staple::setHelp (displayRange, "How many dB above and below 0 the display shows; the sound doesn't change", "Display Range");
-    staple::setHelp (meter, "What eq1 sends on, per channel; click a Clip Light to put it out", "Output Meter");
     staple::setHelp (detectionRange, "The part of the spectrum the Band's detector listens to; drag its ends", "Detection Range");
 
     // The menu has set the session's UI Scale (plugkit's UiScaleMenu).
