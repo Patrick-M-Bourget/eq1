@@ -108,7 +108,7 @@ TEST_CASE ("A Band panel knob's Knob Readout covers its label from the label's t
                                            host.inEditor (host.showing ("Band 1 Dynamics Bypass")),
                                            host.inEditor (host.showing ("Hide Band 1 dynamics")) };
     const std::pair<const char*, const char*> knobs[] = { { "Band 1 Frequency", "FREQUENCY" }, { "Band 1 Gain", "GAIN" }, { "Band 1 Q", "Q" },
-                                                          { "Band 1 Attack", "A" }, { "Band 1 Release", "R" } };
+                                                          { "Band 1 Attack", "ATK" }, { "Band 1 Release", "REL" } };
     for (auto [title, labelText] : knobs)
     {
         CAPTURE (title);
