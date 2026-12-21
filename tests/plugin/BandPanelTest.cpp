@@ -1051,6 +1051,29 @@ TEST_CASE ("The Detection Level reaches the Threshold fader's thumb for the Thre
     CHECK_THAT (fader.levelTopY (eq1::levelFloorDb), WithinAbs (fader.getHeight(), 1.0e-4));
 }
 
+TEST_CASE ("Focused EQ auditions end on Space release or a focus change without a second click")
+{
+    DynamicEditor host;
+    auto& solo = host.control<staple::IconButton> ("Band 1 Solo");
+    auto& audition = host.control<staple::IconButton> ("Band 1 Detection Audition");
+    const juce::KeyPress space (juce::KeyPress::spaceKey);
+    solo.grabKeyboardFocus();
+    REQUIRE (solo.hasKeyboardFocus (false));
+    REQUIRE (host.hold (space));
+    REQUIRE (host.hold (space));
+    CHECK (host.processor.soloSlot() == 1);
+    audition.grabKeyboardFocus();
+    REQUIRE (audition.hasKeyboardFocus (false));
+    CHECK (host.processor.soloSlot() == 0);
+    host.release();
+    REQUIRE (host.hold (space));
+    CHECK (host.processor.detectionAuditionSlot() == 1);
+    host.release();
+    host.settle();
+    CHECK (host.processor.detectionAuditionSlot() == 0);
+    CHECK_FALSE (audition.isLit());
+}
+
 TEST_CASE ("Holding Detection Audition plays the detection signal and lights it; its release, a Band change and closing the editor let go")
 {
     auto host = std::make_unique<DynamicEditor>();
