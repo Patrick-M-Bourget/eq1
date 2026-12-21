@@ -21,8 +21,6 @@ namespace layout
     constexpr int minimumWidth = 960, minimumHeight = 600, maximumWidth = 2560, maximumHeight = 1600;
     // Below this display width the grid drops its minor Frequency lines and every other Frequency label.
     constexpr int narrowDisplayWidth = 800;
-    // The Band panel's bottom above the display's; its look is the kit's (tokens::bandPanel).
-    constexpr int bandPanelAboveBottom = 36;
     constexpr int detectionRangeBarAbovePanel = 30;
 } // namespace layout
 
