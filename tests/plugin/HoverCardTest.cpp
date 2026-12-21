@@ -423,7 +423,7 @@ TEST_CASE ("Double-clicking a Hover Card value types it: Enter sets it as one un
     CHECK (card.body() == body);
 }
 
-TEST_CASE ("On a Cut the Hover Card shows its Slope in Gain's place, on other gainless Shapes \"No Gain\", read-only; a Bypassed Band's values fade and stay editable")
+TEST_CASE ("On a Cut the Hover Card shows its Slope in Gain's place, on other gainless Shapes \"No Gain\", read-only; a Bypassed Band's values fade and become read-only")
 {
     OpenEq1Editor host;
     host.addBand (4, 1000.0f, 0.0f, static_cast<float> (eq1::Shape::LowCut));
@@ -443,10 +443,10 @@ TEST_CASE ("On a Cut the Hover Card shows its Slope in Gain's place, on other ga
     host.set (4, "shape", static_cast<float> (eq1::Shape::Bell));
     host.set (4, "bypass", 1.0f);
     host.settleAnimations (300);
-    CHECK (gain.isEnabled());
+    CHECK_FALSE (gain.isEnabled());
     auto& frequency = control<eq1::HoverCard::Value> (card, "Band 4 Frequency");
     CHECK_THAT (frequency.getAlpha(), WithinAbs (0.38, 1.0e-3));
-    CHECK (frequency.isEnabled());
+    CHECK_FALSE (frequency.isEnabled());
     CHECK (control (card, "Band 4 Bypass").getAlpha() == 1.0f);
 }
 
