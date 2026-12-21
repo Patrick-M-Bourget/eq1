@@ -714,6 +714,40 @@ struct DynamicEditor : PanelEditor
 
 } // namespace
 
+TEST_CASE ("Dynamics Bypass locks the range without redirecting its gestures to static Gain")
+{
+    DynamicEditor host;
+    auto& gain = host.gain();
+    const auto lane = host.onRing();
+    const auto after = lane.translated (0.0f, -50.0f);
+    host.set (1, "gain", 2.0f);
+    host.set (1, "dynamic_range", -5.0f);
+    host.settle (120);
+    gain.mouseDown (harness::mouseEvent (gain, lane, leftButton, lane));
+    host.set (1, "dynamics_bypass", 1.0f);
+    host.settle (120);
+    REQUIRE_FALSE (host.ring().isEnabled());
+    CHECK_FALSE (gain.ringHighlighted());
+    REQUIRE (gain.isEnabled());
+    gain.mouseDrag (harness::mouseEvent (gain, after, leftButton, lane));
+    gain.mouseUp (harness::mouseEvent (gain, after, {}, lane));
+    const auto steps = host.processor.editHistory().undoSteps();
+    CHECK_FALSE (gain.isOnRing (lane));
+    dragOn (gain, lane, { 0.0f, -30.0f });
+    dragOn (gain, gain.getFaceCentre(), { 0.0f, -30.0f }, juce::ModifierKeys::altModifier);
+    doubleClickOn (gain, lane);
+    CHECK_FALSE (gain.editFromKeyboard (true));
+    CHECK_THAT (host.value (1, "dynamic_range"), WithinAbs (-5.0, 1.0e-4));
+    CHECK_THAT (host.value (1, "gain"), WithinAbs (2.0, 1.0e-4));
+    CHECK (host.processor.editHistory().undoSteps() == steps);
+
+    host.set (1, "dynamics_bypass", 0.0f);
+    host.settle (120);
+    REQUIRE (gain.isOnRing (lane));
+    dragOn (gain, lane, { 0.0f, -10.0f });
+    CHECK_THAT (host.value (1, "dynamic_range"), WithinAbs (-2.0, 1.0e-4));
+}
+
 TEST_CASE ("Dragging the Gain knob's ring sets Dynamic Range, 60 dB per 200 px, as one undo step; a double-click on it sets 0")
 {
     DynamicEditor host;
