@@ -190,7 +190,6 @@ TEST_CASE ("Every control in the editor has an accessible name in the glossary's
                                          "Band 4",
                                          "Band 4 Attack",
                                          "Band 4 Bypass",
-                                         "Band 4 Clear Dynamics",
                                          "Band 4 Delete",
                                          "Band 4 Detection Audition",
                                          "Band 4 Detection High",

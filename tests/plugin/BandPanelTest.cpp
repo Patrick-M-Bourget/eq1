@@ -224,7 +224,7 @@ TEST_CASE ("A Bypassed Band locks editing without fading disabled controls twice
     host.set (1, "bypass", 1.0f);
     host.settleAnimations (300);
     for (const juce::String title : { "Band 1 Solo", "Band 1 Shape", "Band 1 Slope", "Band 1 Frequency", "Band 1 Gain", "Band 1 Q",
-                                      "Band 1 Stereo Placement", "Previous Band", "Next Band", "Band 1 Clear Dynamics",
+                                      "Band 1 Stereo Placement", "Previous Band", "Next Band",
                                       "Band 1 Dynamics Bypass" })
     {
         CAPTURE (title);
@@ -870,7 +870,7 @@ TEST_CASE ("The ring's Live Gain arc measures Live Gain's movement as Gain Scale
     }
 }
 
-TEST_CASE ("The dynamics icons show only on a Dynamic Band: Clear Dynamics clears it in one undo step, Dynamics Bypass toggles")
+TEST_CASE ("Dynamics Bypass keeps settings and the Band menu clears dynamics in one undo step")
 {
     PanelEditor host;
     for (const juce::String title : { "Band 1 Clear Dynamics", "Band 1 Dynamics Bypass", "Hide Band 1 dynamics" })
@@ -887,14 +887,32 @@ TEST_CASE ("The dynamics icons show only on a Dynamic Band: Clear Dynamics clear
     CHECK (host.value (1, "dynamics_bypass") == 1.0f);
     CHECK (bypass.isOff());
 
+    CHECK_THAT (host.value (1, "dynamic_range"), WithinAbs (-6.0, 1.0e-4));
+    bypass.setToggleState (false, juce::sendNotificationSync);
+    host.settle (120);
+    CHECK (host.findAll<juce::Button> ([] (juce::Button& b) { return b.getTitle() == "Band 1 Clear Dynamics"; }).empty());
+    auto& node = host.control ("Band 1");
+    node.grabKeyboardFocus();
+    REQUIRE (node.hasKeyboardFocus (false));
+    REQUIRE (host.press (withMods (juce::KeyPress::F10Key, juce::ModifierKeys::shiftModifier)));
+    host.settle();
+    CHECK (juce::PopupMenu::dismissAllActiveMenus());
+    host.settle();
     const int steps = history.undoSteps();
-    host.control<juce::Button> ("Band 1 Clear Dynamics").onClick();
+    const auto clear = harness::actionOf (host.display.rightClickAt (host.at (1000.0)), "Clear Dynamics");
+    REQUIRE (clear != nullptr);
+    clear();
     CHECK (host.value (1, "dynamic_range") == 0.0f);
     CHECK (host.value (1, "dynamics_bypass") == 0.0f);
     CHECK (host.value (1, "threshold_auto") == 1.0f);
     CHECK (history.undoSteps() == steps + 1);
     host.settle (120);
     CHECK_FALSE (bypass.isShowing());
+    history.undo();
+    host.settle (120);
+    CHECK_THAT (host.value (1, "dynamic_range"), WithinAbs (-6.0, 1.0e-4));
+    CHECK (host.value (1, "threshold_auto") == 0.0f);
+    CHECK (bypass.isShowing());
 }
 
 TEST_CASE ("The Band panel's Slope and Dynamics buttons are not repainted while the Band stays as it is, and are when its Shape changes")
