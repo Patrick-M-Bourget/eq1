@@ -217,7 +217,7 @@ TEST_CASE ("Controls a Band's Shape or the track doesn't offer are shown dimmed,
     }
 }
 
-TEST_CASE ("A Bypassed Band's panel fades to 38 % but Bypass and Delete, and stays editable")
+TEST_CASE ("A Bypassed Band locks editing without fading disabled controls twice")
 {
     PanelEditor host;
     host.set (1, "dynamic_range", -6.0f);
@@ -228,18 +228,30 @@ TEST_CASE ("A Bypassed Band's panel fades to 38 % but Bypass and Delete, and sta
                                       "Band 1 Dynamics Bypass" })
     {
         CAPTURE (title);
-        CHECK_THAT (host.control (title).getAlpha(), WithinAbs (0.38, 0.01));
+        CHECK (host.control (title).getAlpha() == 1.0f);
     }
     for (const juce::String title : { "Band 1 Bypass", "Band 1 Delete" })
         CHECK (host.control (title).getAlpha() == 1.0f);
     auto& gain = host.control<juce::Slider> ("Band 1 Gain");
-    CHECK (gain.isEnabled());
-    gain.setValue (4.0, juce::sendNotificationSync);
-    CHECK_THAT (host.value (1, "gain"), WithinAbs (4.0, 1.0e-4));
+    CHECK_FALSE (gain.isEnabled());
+    CHECK_FALSE (host.control ("Band 1 Frequency").isEnabled());
+    CHECK_FALSE (host.control ("Band 1 Q").isEnabled());
+    CHECK (host.control ("Band 1 Bypass").isEnabled());
+    CHECK (host.control ("Next Band").isEnabled());
 
+    CHECK (! host.control<staple::ThresholdFader> ("Band 1 Threshold").isEnabled());
+    CHECK (host.control<juce::Button> ("Band 1 Detection Range").getAlpha() < 1.0f);
     host.set (1, "bypass", 0.0f);
     host.settleAnimations (300);
     CHECK (host.control ("Band 1 Gain").getAlpha() == 1.0f);
+    CHECK (host.control<staple::ThresholdFader> ("Band 1 Threshold").isEnabled());
+    CHECK (host.control<juce::Button> ("Band 1 Detection Range").getAlpha() == 1.0f);
+    CHECK (gain.isEnabled());
+    host.set (1, "dynamics_bypass", 1.0f);
+    host.settle();
+    CHECK (gain.isEnabled());
+    CHECK_FALSE (host.control ("Band 1 Dynamic Range").isEnabled());
+    CHECK (host.control ("Band 1 Dynamics Bypass").isEnabled());
 }
 
 TEST_CASE ("Holding the Band panel's Solo button Solos its Band until it is let go, the Band changes or is deleted")

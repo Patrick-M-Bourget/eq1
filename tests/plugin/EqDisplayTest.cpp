@@ -400,6 +400,20 @@ TEST_CASE ("A click inside a Band's filled curve selects it, the smallest curve 
     CHECK (selected.empty());
 }
 
+TEST_CASE ("Bypassed handles remain selectable but resist drags and nudges")
+{
+    OpenEq1Editor host;
+    host.addBand (1, 1000.0f, 0.0f);
+    host.set (1, "bypass", 1.0f);
+    host.settle();
+    host.drag (host.at (1000.0), host.at (2000.0), juce::ModifierKeys (juce::ModifierKeys::leftButtonModifier));
+    CHECK (host.display.selection() == std::set<int> { 1 });
+    host.display.grabKeyboardFocus();
+    host.press (juce::KeyPress (juce::KeyPress::upKey));
+    CHECK_THAT (host.value (1, "frequency"), WithinRel (1000.0f, 1.0e-4f));
+    CHECK_THAT (host.value (1, "gain"), WithinAbs (0.0f, 1.0e-4f));
+}
+
 TEST_CASE ("A drag from empty space draws a marquee that selects the Bands inside it")
 {
     OpenEq1Editor host;
