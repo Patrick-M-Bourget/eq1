@@ -17,7 +17,7 @@ namespace layout
     constexpr int displayWidth = 1134, displayWidthWithoutMeter = 1186, displayHeight = 612;
     // A new editor's window; it resizes between the minimum, below which the Band panel would collide
     // with the Frequency labels, and the maximum.
-    constexpr int windowWidth = 1200, windowHeight = 760;
+    constexpr int windowWidth = editorLargeWidth, windowHeight = editorLargeHeight;
     constexpr int minimumWidth = 960, minimumHeight = 600, maximumWidth = 2560, maximumHeight = 1600;
     // Below this display width the grid drops its minor Frequency lines and every other Frequency label.
     constexpr int narrowDisplayWidth = 800;
