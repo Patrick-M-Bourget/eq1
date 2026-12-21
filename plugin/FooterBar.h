@@ -5,7 +5,7 @@
 #include "Parameters.h"
 #include "plugkit/ui/EditorTick.h"
 #include "plugkit/ui/PluginFooter.h"
-#include "plugkit/ui/KeyboardSlider.h"
+#include "plugkit/ui/FooterReadout.h"
 #include "plugkit/ui/OutputReadout.h"
 #include "plugkit/ui/UiScaleMenu.h"
 #include "plugkit/ui/staple/controls/TextChip.h"
@@ -37,30 +37,7 @@ class PluginProcessor;
 // silent bottom (plugkit's outputReadoutText).
 inline juce::String outputReadoutText (double db) { return plugkit::ui::outputReadoutText (db, parameters::outputGainSilentDb); }
 
-// The footer's Gain Scale readout (HANDOFF.md §5.7): its value as text ("100%"). A vertical drag moves
-// it 1% per pixel (0.25% with Shift) in whole percent, as one gesture; the up and down keys step it by
-// 5% (1% with Shift); a double-click sets 100%, as one gesture.
-class GainScaleReadout final : public KeyboardSlider
-{
-public:
-    GainScaleReadout();
-
-    // Drawn in text4 while Global Bypass leaves it unapplied.
-    void setNotApplied (bool notApplied);
-    bool isNotApplied() const { return notApplied; }
-    // What it shows: "100%".
-    juce::String text() const;
-
-    void paint (juce::Graphics& g) override;
-    void mouseDown (const juce::MouseEvent& e) override;
-    void mouseDrag (const juce::MouseEvent& e) override;
-    void mouseUp (const juce::MouseEvent& e) override;
-    void mouseDoubleClick (const juce::MouseEvent&) override {}
-
-private:
-    double valueDraggedBy (double from, float pixels, bool fine) override;
-    bool notApplied = false;
-};
+using plugkit::ui::GainScaleReadout;
 
 // The window's footer (HANDOFF.md §4, §5.7, §5.12): from the left, the Analyzer button; at the right, the Gain Scale and Output readouts and the
 // UI Scale menu. Under Global Bypass the readouts are drawn in text4, not applied. Output opens the
