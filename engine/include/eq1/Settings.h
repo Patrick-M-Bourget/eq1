@@ -1,5 +1,7 @@
 #pragma once
 
+#include "plugkit/InputStage.h"
+
 #include "plugkit/Band.h"
 #include "plugkit/BandResponse.h"
 #include "plugkit/BandShape.h"
@@ -128,6 +130,8 @@ struct Settings
     // Global Bypass: eq1's own switch, separate from the host's bypass. It crossfades to the input,
     // unprocessed by anything above, and back.
     bool globalBypass = false;
+    double inputGainDb = 0, inputPan = 0;
+    double mix = 1;
 
     bool operator== (const Settings&) const = default;
 };

@@ -175,6 +175,9 @@ TEST_CASE ("The host parameter layout is pinned: IDs, names, ranges, steps, defa
         { "pan_mode", "Pan Mode", "", 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, { "L/R", "M/S" } },
         { "phase_invert", "Phase Invert", "", 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, {} },
         { "global_bypass", "Global Bypass", "", 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, {} },
+        { "input_gain", "Input Gain", "dB", -24.0f, 24.0f, 0.0f, 0.0f, 0.0f, {} },
+        { "input_pan", "Input Pan", "%", -100.0f, 100.0f, 0.0f, 0.0f, 0.0f, {} },
+        { "mix", "Mix", "%", 0.0f, 100.0f, 0.0f, 100.0f, 50.0f, {} },
     };
 
     CHECK (parameters.size() == 24 * std::size (controls) + std::size (wholePlugin));
@@ -497,7 +500,6 @@ TEST_CASE ("The editor reads the Detection Level of the Band it meters; the mete
     processor.getStateInformation (state);
     const auto tree = harness::savedState (state);
     REQUIRE (tree.isValid());
-    // Whether the Output Meter is shown (outputMeterShown) is saved on purpose; the Metered Band isn't.
     CHECK (harness::savedNamesContaining (tree, "metered").isEmpty());
     eq1::PluginProcessor restored;
     restored.setMeteredBand (2);
@@ -907,7 +909,7 @@ TEST_CASE ("At its smallest, at every UI Scale and on mono, the editor fits ever
     // The header's, Display Range, the Clip Lights and the footer's, with no Band selected.
     CHECK (found >= 15);
     // And the output popover's, open above the footer.
-    auto* readout = harness::findChild<plugkit::ui::OutputReadout> (*editor);
+    auto* readout = &harness::findChild<eq1::FooterBar> (*editor)->outputReadout();
     REQUIRE (readout != nullptr);
     readout->onClick();
     auto& popover = harness::findChild<eq1::FooterBar> (*editor)->getOutputPopover();
@@ -929,13 +931,6 @@ TEST_CASE ("At its smallest, at every UI Scale and on mono, the editor fits ever
     CHECK (meter->getY() == display->getY());
     CHECK (meter->getHeight() == display->getHeight());
     CHECK (editor->getLocalBounds().contains (inEditor (*meter)));
-    const int withMeter = display->getWidth();
-    processor.setOutputMeterShown (false);
-    editor->resized();
-    CHECK_FALSE (meter->isVisible());
-    CHECK (display->getWidth() == withMeter + 52);
-    processor.setOutputMeterShown (true);
-    editor->resized();
 
     harness::writeSnapshot (*editor, "editor-" + juce::String (percent) + (layout == juce::AudioChannelSet::mono() ? "-mono" : "-stereo"), {}, 1.0f);
 }

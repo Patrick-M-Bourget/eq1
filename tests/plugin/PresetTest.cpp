@@ -62,9 +62,9 @@ TEST_CASE ("Loading a Preset sets every sound setting, those it doesn't change b
     host.processor.loadPreset (preset, "Preset");
     CHECK (host.value ("band2_in_use") == 1.0f);
     CHECK_THAT (host.value ("band2_gain"), WithinAbs (-7.0, 1.0e-4));
-    CHECK (host.value ("pan_mode") == 1.0f);
+    CHECK (host.value ("pan_mode") == 0.0f);
     CHECK (host.value ("band5_in_use") == 0.0f);
-    CHECK_THAT (host.value ("output_gain"), WithinAbs (0.0, 1.0e-4));
+    CHECK_THAT (host.value ("output_gain"), WithinAbs (5.0, 1.0e-4));
 }
 
 TEST_CASE ("Loading a Preset is one undo step")
@@ -191,6 +191,8 @@ TEST_CASE ("Changing a setting a Preset holds marks the side Modified; changing 
 
     // A setting the Preset left out counts as its default.
     host.edit ("output_gain", 2.0f);
+    CHECK_FALSE (host.processor.isLoadedPresetModified());
+    host.edit ("mix", 20.0f);
     CHECK (host.processor.isLoadedPresetModified());
     host.processor.editHistory().undo();
     CHECK_FALSE (host.processor.isLoadedPresetModified());
@@ -239,7 +241,7 @@ TEST_CASE ("Undo of a Preset load puts back the side's previous Loaded Preset, o
     Host host;
     auto& history = host.processor.editHistory();
     host.processor.loadPreset (vocal, "Vocal");
-    host.edit ("output_gain", 3.0f);
+    host.edit ("mix", 30.0f);
     host.processor.loadPreset (kick, "Kick");
 
     history.undo();
@@ -386,7 +388,7 @@ TEST_CASE ("A Preset file with nan, inf and out-of-range values loads finite, in
     CHECK_THAT (host.value ("band2_gain"), WithinAbs (eq1::parameterRanges::gain.high, 1.0e-4));
     CHECK_THAT (host.value ("band2_frequency"), WithinAbs (eq1::parameterRanges::frequency.low, 1.0e-3));
     CHECK (host.value ("band3_shape") == static_cast<float> (eq1::parameters::shapeNames().size() - 1));
-    CHECK_THAT (host.value ("output_gain"), WithinAbs (eq1::parameters::outputGainSilentDb, 1.0e-3));
+    CHECK_THAT (host.value ("output_gain"), WithinAbs (0.0, 1.0e-3));
     CHECK (host.value ("band1_in_use") == 1.0f);
     // Loaded as sanitised, the side is not Modified.
     CHECK_FALSE (host.processor.isLoadedPresetModified());

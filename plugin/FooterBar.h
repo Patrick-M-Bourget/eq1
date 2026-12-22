@@ -52,8 +52,7 @@ public:
 
     // After a UI Scale is picked, with its percent.
     std::function<void (int)> onUiScalePicked;
-    // After the Output Meter's toggle shows or hides it.
-    std::function<void()> onMeterToggled;
+
 
 
     OutputPopover& getOutputPopover() { return outputPopover(); }

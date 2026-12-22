@@ -202,6 +202,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     // ranges and texts, in this order.
     plugkit::ui::addOutputParameters (layout);
     layout.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { globalBypassId, 1 }, "Global Bypass", false));
+    plugkit::ui::addInputParameters (layout);
+    plugkit::ui::addMixParameter (layout);
     return layout;
 }
 
@@ -259,13 +261,17 @@ BandSettings SlotValues::read() const
 OutputValues OutputValues::of (juce::AudioProcessorValueTreeState& parameters)
 {
     return { parameters.getRawParameterValue (gainScaleId), plugkit::ui::OutputParameterReader (parameters),
-             parameters.getRawParameterValue (globalBypassId) };
+             parameters.getRawParameterValue (globalBypassId), parameters.getRawParameterValue ("input_gain"),
+             parameters.getRawParameterValue ("input_pan"), parameters.getRawParameterValue ("mix") };
 }
 
 void OutputValues::readInto (Settings& settings) const
 {
     const auto output = outputSection.read();
     settings.gainScale = gainScale->load() / 100.0;
+    settings.inputGainDb = inputGain->load();
+    settings.inputPan = inputPan->load() / 100.0;
+    settings.mix = mix->load() / 100.0;
     settings.autoGain = outputSection.autoGain();
     settings.outputGainDb = output.gainDb;
     settings.outputPan = output.pan;

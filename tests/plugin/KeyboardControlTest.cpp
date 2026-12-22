@@ -88,7 +88,7 @@ void checkArrowSteps (OpenEq1Editor& host, const std::vector<juce::Slider*>& sli
         CAPTURE (slider->getName());
         slider->grabKeyboardFocus();
         REQUIRE (slider->hasKeyboardFocus (false));
-        if (slider->getName() == "Output Gain")
+        if (slider->getName() == "Output Gain" || slider->getName() == "Mix")
         {
             const double initial = slider->getValue();
             CHECK (host.press (down));
@@ -130,11 +130,11 @@ TEST_CASE ("Arrow keys respect normal and fine steps and stop at each slider's m
     CHECK (sliders.size() == 11);
     checkArrowSteps (host, sliders);
 
-    // Output Gain and Output Pan, in the output popover.
+    // Output Gain, Output Pan and Mix, in the output popover.
     host.openCallOut ("Output");
     auto inCallOut = host.sliders();
     std::erase_if (inCallOut, [&sliders] (juce::Slider* s) { return std::find (sliders.begin(), sliders.end(), s) != sliders.end(); });
-    CHECK (inCallOut.size() == 2);
+    CHECK (inCallOut.size() == 3);
     checkArrowSteps (host, inCallOut);
 }
 
@@ -369,7 +369,7 @@ TEST_CASE ("The output popover takes focus to Output Gain as it opens from the k
     auto* popover = harness::findChild<staple::Popover> (*host.editor, [] (staple::Popover& p) { return p.isOpen(); });
     REQUIRE (popover != nullptr);
     CHECK (named<juce::Slider> (host, "Output Gain").hasKeyboardFocus (false));
-    CHECK (focusOrder (*popover) == std::vector<juce::String> { "Output Gain", "Output Pan", "Pan Mode", "Phase Invert", "Auto Gain", "Output Meter" });
+    CHECK (focusOrder (*popover) == std::vector<juce::String> { "Output Gain", "Output Pan", "Mix", "Pan Mode", "Phase Invert", "Auto Gain" });
     // The rest of the editor is walked as before, with the popover's controls among it.
     checkWalkedWith (*host.editor, *popover, closed);
     host.closeCallOut();

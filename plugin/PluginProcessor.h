@@ -184,9 +184,6 @@ public:
     OutputLevel readOutputLevel (int channel) override { return clipLights.note (channel, engine.readOutputLevel (channel)); }
     bool isClipLit (int channel) const override { return clipLights.isLit (channel); }
     void clearClipLights() override { clipLights.clear(); }
-    // Whether the editor shows the Output Meter. Saved with the session, not in Presets, not undoable.
-    bool isOutputMeterShown() const { return outputMeterShown.load(); }
-    void setOutputMeterShown (bool shown) { outputMeterShown = shown; }
 
     // The editor's window: its size in logical pixels (as at 100%) and its UI Scale in percent (one of
     // uiScale::percents). Saved with the session, not in Presets, not undoable. Message thread only.
@@ -217,7 +214,6 @@ private:
     // Kept out of the parameter state, which a host may save from another thread, and written into
     // a copy of it when saving.
     std::atomic<int> displayRange { 12 };
-    std::atomic<bool> outputMeterShown { true };
     // The Heard Gains at the editor's last look, or as a session restored them: not saved, and kept
     // while the editor is closed.
     HeardGains seenGains;

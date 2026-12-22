@@ -234,7 +234,7 @@ TEST_CASE ("Every control in the editor has an accessible name in the glossary's
                                          "Next Preset",
                                          "Output",
                                          "Output Gain",
-                                         "Output Meter",
+                                         "Input", "Mix",
                                          "Output Pan",
                                          "Pan Mode",
                                          "Phase Invert",

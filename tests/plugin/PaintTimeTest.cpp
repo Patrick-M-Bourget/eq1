@@ -30,7 +30,6 @@ TEST_CASE ("Paint time: the editor at 1200 x 760 and 2x with 24 Dynamic Bells, e
         host.set (slot, "dynamic_range", -6.0f);
     }
     processor.setAnalyzerSettings ({ .showPreEq = true, .showPostEq = true, .showSidechain = true, .peakHold = true });
-    processor.setOutputMeterShown (true);
     host.settle();
     host.click (host.at (30.0 * std::pow (2.0, 11.0 / 3.0)));
     host.settle();

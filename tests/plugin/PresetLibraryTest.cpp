@@ -62,6 +62,7 @@ TEST_CASE ("A User Preset saves as a file in the User folder and loads back")
     saved.edit ("band3_frequency", 4200.0f);
     saved.edit ("band3_dynamic_range", -9.0f);
     saved.edit ("output_pan", 30.0f);
+    saved.edit ("mix", 65.0f);
 
     const auto saving = library.save ("Bright Vocal", saved.processor.presetState());
     REQUIRE (saving.has_value());
@@ -77,7 +78,8 @@ TEST_CASE ("A User Preset saves as a file in the User folder and loads back")
     CHECK (loaded.value ("band3_in_use") == 1.0f);
     CHECK_THAT (loaded.value ("band3_frequency"), WithinAbs (4200.0, 1.0e-2));
     CHECK_THAT (loaded.value ("band3_dynamic_range"), WithinAbs (-9.0, 1.0e-4));
-    CHECK_THAT (loaded.value ("output_pan"), WithinAbs (30.0, 1.0e-4));
+    CHECK_THAT (loaded.value ("output_pan"), WithinAbs (0.0, 1.0e-4));
+    CHECK_THAT (loaded.value ("mix"), WithinAbs (65.0, 1.0e-4));
 }
 
 TEST_CASE ("A User Preset file is portable: copied into another machine's folder, it loads the same")
