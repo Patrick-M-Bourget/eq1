@@ -18,7 +18,7 @@ namespace
 OutputPopover::Options outputPopoverOptions()
 {
     OutputPopover::Options options;
-    options.autoGainTooltip = "Auto Gain: compensates the output level so EQ changes are heard without a loudness bias";
+    options.autoGainTooltip = "Auto Gain: estimates level compensation from the EQ curve. Hover over Out to see the correction.";
     // Output Pan as a ring on the Output Gain knob (eq1#292), in place of the Pan slider.
     options.panRing = true;
     return options;
@@ -30,19 +30,19 @@ plugkit::ui::PluginFooter::Config footerConfig (PluginProcessor& processor)
     config.outputGainId = parameters::outputGainId;
     config.outputSilentDb = parameters::outputGainSilentDb;
     config.popover = outputPopoverOptions();
-    config.read = [&processor, estimatedFor = Settings {}, estimateDb = 0.0, estimated = false] () mutable {
+    config.read = [&processor, estimatedFor = Settings {}, estimateDb = 0.0, estimatedRate = 0.0] () mutable {
         const auto settings = processor.hostSettings().read();
         const double db = settings.outputGainDb;
         double correction = 0.0;
         if (settings.autoGain && std::isfinite (db))
         {
-            // Worked out again only when the Bands or Gain Scale change, at the rate the curve is drawn at.
-            if (const auto inputs = autoGainInputs (settings); ! estimated || inputs != estimatedFor)
+            // A host can change the processing rate while the editor stays open.
+            const double sampleRate = sampleRateOrAssumed (processor);
+            if (const auto inputs = autoGainInputs (settings); ! juce::approximatelyEqual (estimatedRate, sampleRate) || inputs != estimatedFor)
             {
-                const double sampleRate = sampleRateOrAssumed (processor);
                 estimateDb = autoGainDb (settings, sampleRate);
                 estimatedFor = inputs;
-                estimated = true;
+                estimatedRate = sampleRate;
             }
             correction = estimateDb * settings.mix;
         }

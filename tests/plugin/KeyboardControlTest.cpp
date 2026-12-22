@@ -286,7 +286,7 @@ int groupOf (juce::Component& component)
     {
         if (dynamic_cast<juce::CallOutBox*> (c) != nullptr || dynamic_cast<staple::Popover*> (c) != nullptr)
             return 5;
-        if (dynamic_cast<eq1::FooterBar*> (c) != nullptr)
+        if (dynamic_cast<eq1::FooterBar*> (c) != nullptr || dynamic_cast<plugkit::ui::HelpStrip*> (c) != nullptr)
             return 4;
         if (dynamic_cast<eq1::BandPanel*> (c) != nullptr || dynamic_cast<plugkit::ui::eq::DetectionRangeBar*> (c) != nullptr)
             return 3;
@@ -310,9 +310,7 @@ std::vector<juce::String> focusProblems (OpenEq1Editor& host)
         const bool control = dynamic_cast<juce::Button*> (&c) != nullptr || dynamic_cast<juce::Slider*> (&c) != nullptr
                              || dynamic_cast<juce::ComboBox*> (&c) != nullptr || dynamic_cast<eq1::EqDisplay*> (&c) != nullptr
                              || dynamic_cast<plugkit::ui::OutputMeter*> (&c) != nullptr || c.getName().startsWith ("Band ");
-        // plugkit's help strip keeps its button out of Tab's order (HelpStrip), so a plugin's controls keep theirs.
-        const bool inHelpStrip = c.findParentComponentOfClass<plugkit::ui::HelpStrip>() != nullptr;
-        return control && ! inHelpStrip && c.isShowing() && c.isEnabled();
+        return control && c.isShowing() && c.isEnabled();
     });
     for (auto* control : interactive)
         if (const auto times = std::count (order.begin(), order.end(), control); times != 1)
@@ -349,9 +347,9 @@ TEST_CASE ("Tab walks the header, Display Range, the Bands, the Band panel and t
     // Band's, and the selected Band's) after its Band, then the Output Meter's Clip Lights.
     CHECK (slice (order, 8, 8) == std::vector<juce::String> { "Display Range", "EQ Display", "Band 2", "Band 2 Dynamic Range Handle", "Band 1",
                                                               "Band 1 Dynamic Range Handle", "Band 3", "Output Meter" });
-    // The footer, left to right, last.
+    // The footer, left to right, followed by the help toggle.
     REQUIRE (order.size() >= 5);
-    CHECK (slice (order, order.size() - 4, 4) == std::vector<juce::String> { "Analyzer", "Gain Scale", "Output", "UI Scale" });
+    CHECK (slice (order, order.size() - 5, 5) == std::vector<juce::String> { "Analyzer", "Gain Scale", "Output", "UI Scale", "Hide help" });
     CHECK (focusProblems (host).empty());
 
     SECTION ("a control Tab can't reach is a problem")
