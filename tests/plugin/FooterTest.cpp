@@ -212,7 +212,7 @@ TEST_CASE ("Global Bypass in the header and UI Scale in the footer draw 14 px ic
     }
 }
 
-TEST_CASE ("The Output readout shows Output Gain, plus Auto Gain's estimate while Auto Gain is on")
+TEST_CASE ("The Output readout shows manual trim and reports Auto Gain separately")
 {
     Footer host;
     host.settle();
@@ -236,7 +236,8 @@ TEST_CASE ("The Output readout shows Output Gain, plus Auto Gain's estimate whil
     settings.bands[0] = { .inUse = true, .frequency = 1000.0, .gain = 12.0 };
     const double estimate = eq1::autoGainDb (settings, 48000.0);
     REQUIRE (estimate < -1.0);
-    CHECK (host.output.getButtonText() == eq1::outputReadoutText (3.0 + estimate));
+    CHECK (host.output.getButtonText() == eq1::outputReadoutText (3.0));
+    CHECK (staple::helpTextOf (host.output).contains (eq1::outputReadoutText (estimate)));
     CHECK (eq1::outputReadoutText (-1.84) == juce::String::charToString (0x2212) + "1.8 dB");
     CHECK (eq1::outputReadoutText (0.0) == "+0.0 dB");
     CHECK (eq1::outputReadoutText (2.25) == "+2.3 dB");

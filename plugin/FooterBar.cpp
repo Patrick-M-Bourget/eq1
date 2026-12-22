@@ -32,7 +32,8 @@ plugkit::ui::PluginFooter::Config footerConfig (PluginProcessor& processor)
     config.popover = outputPopoverOptions();
     config.read = [&processor, estimatedFor = Settings {}, estimateDb = 0.0, estimated = false] () mutable {
         const auto settings = processor.hostSettings().read();
-        double db = settings.outputGainDb;
+        const double db = settings.outputGainDb;
+        double correction = 0.0;
         if (settings.autoGain && std::isfinite (db))
         {
             // Worked out again only when the Bands or Gain Scale change, at the rate the curve is drawn at.
@@ -43,9 +44,9 @@ plugkit::ui::PluginFooter::Config footerConfig (PluginProcessor& processor)
                 estimatedFor = inputs;
                 estimated = true;
             }
-            db += estimateDb * settings.mix;
+            correction = estimateDb * settings.mix;
         }
-        return plugkit::ui::PluginFooter::Reading { db, settings.globalBypass };
+        return plugkit::ui::PluginFooter::Reading { db, settings.globalBypass, false, correction };
     };
     return config;
 }
