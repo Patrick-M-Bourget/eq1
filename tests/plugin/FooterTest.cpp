@@ -243,6 +243,23 @@ TEST_CASE ("The Output readout shows manual trim and reports Auto Gain separatel
     CHECK (eq1::outputReadoutText (2.25) == "+2.3 dB");
 }
 
+TEST_CASE ("The Output readout refreshes Auto Gain when the host changes sample rate")
+{
+    Footer host;
+    host.addBand (1, 16000.0f, 24.0f);
+    host.set ("auto_gain", 1.0f);
+    const auto settings = host.processor.hostSettings().read();
+    auto correction = [&] (double rate) { return eq1::outputReadoutText (eq1::autoGainDb (settings, rate)); };
+    REQUIRE (correction (44100) != correction (96000));
+    for (double rate : { 44100.0, 96000.0 })
+    {
+        host.processor.setRateAndBufferSizeDetails (rate, 512);
+        host.settle();
+        CHECK (staple::helpTextOf (host.output).contains (correction (rate)));
+        CHECK (host.output.getButtonText() == "+0.0 dB");
+    }
+}
+
 TEST_CASE ("A vertical drag on the Output readout moves Output Gain as the popover's knob does, one undo step, without opening the popover")
 {
     Footer host;
