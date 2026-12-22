@@ -1,4 +1,5 @@
 #include "EqBands.h"
+#include "plugkit/ui/staple/Help.h"
 #include "plugkit/ui/eq/DetectionRangeBar.h"
 #include "plugkit/ui/eq/DynamicsSection.h"
 #include "EditorHarness.h"
@@ -1152,6 +1153,25 @@ TEST_CASE ("Holding Detection Audition plays the detection signal and lights it;
         host->editor.reset();
         CHECK (processor.detectionAuditionSlot() == 0);
     }
+}
+
+TEST_CASE ("External detection reports an unavailable bus without treating silence as a disconnection")
+{
+    DynamicEditor host;
+    auto& source = host.control<staple::IconButton> ("Band 1 Detection Source");
+    auto& audition = host.control<staple::IconButton> ("Band 1 Detection Audition");
+    auto* bus = host.processor.getBus (true, 1);
+    REQUIRE (bus != nullptr);
+    REQUIRE (bus->enable (false));
+    source.onClick();
+    host.settle();
+    CHECK (staple::helpTextOf (source).contains ("no sidechain bus"));
+    CHECK (staple::helpTextOf (audition).contains ("silent"));
+    REQUIRE (bus->enable (true));
+    host.settle (150);
+    CHECK (staple::helpTextOf (source).contains ("External uses"));
+    CHECK_FALSE (staple::helpTextOf (audition).contains ("silent"));
+    CHECK (source.isLit());
 }
 
 TEST_CASE ("Detection Source and Detection Range switch with a click, each one undo step")
