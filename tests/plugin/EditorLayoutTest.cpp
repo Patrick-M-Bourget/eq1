@@ -59,13 +59,6 @@ TEST_CASE ("The window is a 52 px header, the display with the meter's 40 px rai
     CHECK (areas.meter == juce::Rectangle<int> (1446, 78, 40, 726));
     CHECK (areas.footer == juce::Rectangle<int> (14, 816, 1472, 44));
 
-    // With the meter hidden the display takes its rail and gap.
-    editor->setSize (1200, 760);
-    processor.setOutputMeterShown (false);
-    editor->resized();
-    areas = areasOf (*editor);
-    CHECK_FALSE (areas.meterShown);
-    CHECK (areas.display == juce::Rectangle<int> (0, 78, 1186, 586));
 }
 
 TEST_CASE ("The Band panel floats over the display's bottom, centred, 36 px above it, at every size and UI Scale, and takes clicks on its slab and bell only")

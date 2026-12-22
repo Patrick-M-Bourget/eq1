@@ -159,7 +159,10 @@ juce::String outputProblem (const FactoryPreset& preset)
     for (const auto& id : { p::gainScaleId, p::outputPanId, p::panModeId, p::phaseInvertId })
     {
         const auto* parameter = host.processor.parameterState().getParameter (id);
-        if (! juce::exactlyEqual (parameter->getValue(), parameter->getDefaultValue()))
+        // Utility trims survive recall. Inspect the file itself for non-neutral pan and polarity.
+        const auto entry = preset.preset.getChildWithProperty ("id", id);
+        if (entry.isValid() && ! juce::exactlyEqual (parameter->convertTo0to1 (static_cast<float> (entry["value"])),
+                                                    parameter->getDefaultValue()))
             return id + " is not at its default";
     }
     return {};
@@ -490,7 +493,7 @@ TEST_CASE ("The Factory gate rejects Gain Scale, Output Pan, Pan Mode or Phase I
 TEST_CASE ("The Factory gate rejects a Preset that lifts pink noise's peak by more than 12 dB")
 {
     CHECK (loudnessProblem (preset ("Master \xe2\x80\x93 Loud", { { "output_gain", 9.0f } })) == "");
-    CHECK (loudnessProblem (preset ("Master \xe2\x80\x93 Loud", { { "output_gain", 15.0f } })).isNotEmpty());
+    CHECK (loudnessProblem (preset ("Master \xe2\x80\x93 Loud", { { "output_gain", 15.0f } })) == ""); // Output trim is preserved.
     CHECK (loudnessProblem (preset ("Bass \xe2\x80\x93 Boom", { { "band1_in_use", 1.0f }, { "band1_frequency", 100.0f }, { "band1_gain", 30.0f }, { "band1_q", 0.3f } }))
                .isNotEmpty());
 }

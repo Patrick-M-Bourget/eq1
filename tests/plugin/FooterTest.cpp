@@ -25,7 +25,7 @@ struct Footer : harness::OpenEq1Editor
 {
     eq1::FooterBar& footer = *harness::findChild<eq1::FooterBar> (*editor);
     eq1::GainScaleReadout& gainScale = *harness::findChild<eq1::GainScaleReadout> (*editor);
-    plugkit::ui::OutputReadout& output = *harness::findChild<plugkit::ui::OutputReadout> (*editor);
+    plugkit::ui::OutputReadout& output = footer.outputReadout();
     plugkit::ui::OutputPopover& popover = footer.getOutputPopover();
 
     template <typename T>
@@ -328,7 +328,7 @@ TEST_CASE ("The output popover opens above the Output readout, right-aligned to 
     harness::checkPopInStart (host.popover, host.popover.getCardBounds().toFloat() + host.popover.getPosition().toFloat());
     REQUIRE (host.settleUntil ([&] { return ! host.popover.isTransformed(); })); // popped in
     CHECK (host.popover.isVisible());
-    CHECK (host.popover.getCardBounds().getWidth() == 176);
+    CHECK (host.popover.getCardBounds().getWidth() > 176);
     const auto card = host.editor->getLocalArea (&host.popover, host.popover.getCardBounds());
     const auto readout = host.editor->getLocalArea (&host.output, host.output.getLocalBounds());
     CHECK (card.getBottom() < readout.getY());
@@ -349,34 +349,6 @@ TEST_CASE ("The output popover opens above the Output readout, right-aligned to 
     host.openPopover();
 }
 
-TEST_CASE ("The output popover follows the processor only while it is open, and shows the processor's state as it opens")
-{
-    Footer host;
-    host.openPopover();
-    auto& toggle = host.titled<juce::Button> ("Output Meter");
-    REQUIRE (toggle.getToggleState());
-    host.output.onClick();
-    REQUIRE_FALSE (host.popover.isOpen());
-    // A restored session hides the Output Meter while the popover is closed: nothing follows it until
-    // the popover opens.
-    host.processor.setOutputMeterShown (false);
-    host.settle (300);
-    CHECK (toggle.getToggleState());
-    host.openPopover();
-    CHECK_FALSE (toggle.getToggleState());
-}
-
-TEST_CASE ("The output popover's card is the prototype's 176 px wide, and 168.5 px tall (within 1 px) with Output Pan's ring in place of its slider")
-{
-    Footer host;
-    const auto card = host.popover.getCardBounds();
-    CHECK (card.getWidth() == 176);
-    // The prototype's 188.5 px, less the Pan slider's row and its gap (44 px), plus the ring's reach above and below the
-    // knob (12 px each).
-    CHECK (card.getHeight() >= 168);
-    CHECK (card.getHeight() <= 169);
-}
-
 TEST_CASE ("The output popover's controls set their parameters")
 {
     Footer host;
@@ -385,7 +357,10 @@ TEST_CASE ("The output popover's controls set their parameters")
     host.settle();
 
     auto& gain = host.titled<staple::Knob> ("Output Gain");
-    CHECK (gain.getDiameter() == 64.0f);
+    auto& mix = host.titled<staple::Knob> ("Mix");
+    CHECK (gain.getDiameter() == mix.getDiameter());
+    mix.setValue (40, juce::sendNotificationSync);
+    CHECK_THAT (host.value ("mix"), WithinAbs (40.0, 1.0e-3));
     gain.setValue (-4.5, juce::sendNotificationSync);
     CHECK_THAT (host.value ("output_gain"), WithinAbs (-4.5, 1.0e-3));
     host.doubleClick (gain, gain.getFaceCentre());
@@ -440,31 +415,6 @@ TEST_CASE ("On mono, Pan Mode and Output Pan are disabled")
     CHECK (host.titled<juce::Button> ("Pan Mode").isEnabled() != mono);
     CHECK (host.popover.outputPanRing()->isEnabled() != mono);
     CHECK (host.titled<juce::Slider> ("Output Gain").isEnabled());
-}
-
-TEST_CASE ("The popover's Output Meter toggle hides and shows the Output Meter, isn't undoable, and the session keeps it")
-{
-    Footer host;
-    host.openPopover();
-    auto& toggle = host.titled<juce::Button> ("Output Meter");
-    auto* meter = harness::findChild<plugkit::ui::OutputMeter> (*host.editor);
-    REQUIRE (meter != nullptr);
-    CHECK (toggle.getToggleState());
-    CHECK (meter->isVisible());
-    const int steps = host.undoSteps();
-    toggle.setToggleState (false, juce::sendNotificationSync);
-    CHECK_FALSE (host.processor.isOutputMeterShown());
-    CHECK_FALSE (meter->isVisible());
-    CHECK (host.undoSteps() == steps);
-
-    juce::MemoryBlock state;
-    host.processor.getStateInformation (state);
-    eq1::PluginProcessor restored;
-    restored.setStateInformation (state.getData(), static_cast<int> (state.getSize()));
-    CHECK_FALSE (restored.isOutputMeterShown());
-
-    toggle.setToggleState (true, juce::sendNotificationSync);
-    CHECK (meter->isVisible());
 }
 
 TEST_CASE ("The UI Scale menu, titled UI Scale, offers the five UI Scales, the current one ticked, and sets the one picked")

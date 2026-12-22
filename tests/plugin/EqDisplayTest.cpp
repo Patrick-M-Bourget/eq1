@@ -164,7 +164,6 @@ TEST_CASE ("The display paints no background: the window shows through it, with 
 {
     OpenEq1Editor host;
     host.processor.setAnalyzerSettings ({ .showPreEq = false, .showPostEq = false });
-    host.processor.setOutputMeterShown (true);
     // However long the editor has run first: the resting ghost Bell fades in meanwhile, by as far as
     // the editor's ticks went (up to 0.25 s a tick under load).
     const auto settled = GENERATE (as<std::string> {}, "settle", "settle (1000)", "settleAnimations");

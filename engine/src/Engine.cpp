@@ -67,6 +67,9 @@ struct Engine::Impl
     std::uint64_t gridRun = 0; // the run in progress, counted from prepare(), so a Band knows which run it missed
     std::array<std::atomic<double>, numBandSlots> liveGains {}; // for the display, after each block
     static_assert (std::atomic<double>::is_always_lock_free, "process() never locks");
+    plugkit::InputStage input;
+    Smoother dryShare;
+    std::vector<std::array<float, runSamples>> parallel;
     plugkit::OutputStage output;
 
     // Global Bypass: bypassMix crossfades from the processed output (0) to the input (1), copied into dry.
@@ -189,6 +192,12 @@ struct Engine::Impl
         {
             estimateStale = true;
         }
+        input.setSettings ({ settings.inputGainDb, settings.inputPan }, snapToSettings);
+        const double dryAmount = 1 - std::clamp (settings.mix, 0.0, 1.0);
+        if (snapToSettings)
+            dryShare.reset (dryAmount);
+        else
+            dryShare.setTarget (dryAmount);
         updateOutput (snapToSettings);
         if (snapToSettings)
             bypassMix.reset (settings.globalBypass ? 1.0 : 0.0);
@@ -228,7 +237,7 @@ struct Engine::Impl
         snapToSettings = false;
     }
 
-    void updateOutput (bool snap) { output.setSettings (outputSettingsOf (settings), settings.autoGain ? autoGain.db() : 0.0, snap); }
+    void updateOutput (bool snap) { output.setSettings (outputSettingsOf (settings), settings.autoGain ? autoGain.db() * settings.mix : 0.0, snap); }
 
     // Once a block: carries on with the Auto Gain estimate, starting a new one once the last has
     // finished if the Bands have changed since, and glides the output to it when it finishes.
@@ -291,6 +300,10 @@ void Engine::prepare (double sampleRate, int, int numChannels)
         band.prepare (sampleRate, numChannels);
     for (auto& dynamics : impl->dynamics)
         dynamics.prepare (sampleRate);
+    impl->input.prepare (sampleRate, numChannels);
+    impl->parallel.assign (static_cast<size_t> (numChannels), {});
+    impl->dryShare.configure (glideTimeConstantSeconds * sampleRate, 1.0e-6);
+    impl->dryShare.reset (0);
     impl->output.prepare (sampleRate, numChannels);
     impl->autoGain.prepare (sampleRate);
     impl->bypassMix.configure (glideTimeConstantSeconds * sampleRate, 1.0e-6);
@@ -328,7 +341,6 @@ void Engine::process (AudioBlock main, const ConstAudioBlock* sidechain)
     impl->updateAutoGain (main.numSamples);
 
     const int channels = std::min (main.numChannels, impl->numChannels);
-    impl->preEq.push (plugkit::ConstAudioBlock { main.channels, channels, main.numSamples });
     // A Sidechain without channels, or shorter than the block, counts as none connected.
     const bool sidechainConnected = sidechain != nullptr && sidechain->numChannels > 0 && sidechain->numSamples >= main.numSamples;
     if (sidechainConnected)
@@ -352,6 +364,13 @@ void Engine::process (AudioBlock main, const ConstAudioBlock* sidechain)
                 std::copy (impl->subBlock[static_cast<size_t> (ch)], impl->subBlock[static_cast<size_t> (ch)] + count,
                            impl->dry[static_cast<size_t> (ch)].data());
 
+        const plugkit::AudioBlock part { impl->subBlock.data(), channels, count };
+        impl->input.process (part);
+        impl->preEq.push (plugkit::ConstAudioBlock { part.channels, channels, count });
+        const bool blending = impl->dryShare.value() > 0 || impl->dryShare.isMoving();
+        if (blending)
+            for (int ch = 0; ch < channels; ++ch)
+                std::copy_n (part.channels[ch], count, impl->parallel[static_cast<size_t> (ch)].data());
         const bool holding = impl->heldAudible();
         const int partChannels = holding && ! impl->playing.audition ? impl->takeSoloPart (impl->subBlock.data(), channels, count) : 0;
 
@@ -368,6 +387,10 @@ void Engine::process (AudioBlock main, const ConstAudioBlock* sidechain)
         for (auto& band : impl->bands)
             band.process (impl->subBlock.data(), channels, impl->gridRun, position, count);
 
+        if (blending)
+            plugkit::crossfade (impl->dryShare, part, [&] (int ch, int i) {
+                return impl->parallel[static_cast<size_t> (ch)][static_cast<size_t> (i)];
+            });
         if (holding)
         {
             if (partChannels > 0)

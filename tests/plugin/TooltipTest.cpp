@@ -189,7 +189,7 @@ TEST_CASE ("A footer control's Tooltip sits centred above it, inside the window"
     auto& footer = *harness::findChild<eq1::FooterBar> (*host.editor);
     // plugkit's controls that still have a Tooltip; eq1's own (the Analyzer button, Gain Scale) say what they do in
     // the help strip instead (HelpStripTest.cpp).
-    juce::Component* controls[] = { &host.showing<plugkit::ui::OutputReadout>(),
+    juce::Component* controls[] = { &footer.inputReadout(), &footer.outputReadout(),
                                     &host.showing<plugkit::ui::UiScaleMenu>() };
     for (auto* control : controls)
     {
@@ -210,7 +210,7 @@ TEST_CASE ("A Tooltip in the output popover sits centred below its toggle")
 {
     // The Analyzer popover's toggles say what they do in the help strip instead (HelpStripTest.cpp).
     Tooltips host;
-    host.showing<plugkit::ui::OutputReadout>().onClick();
+    harness::findChild<eq1::FooterBar> (*host.editor)->outputReadout().onClick();
     host.settleAnimations (300);
     auto& phaseInvert = host.showing ("Phase Invert");
     checkCentredBelow (host.tooltipOf (phaseInvert), host.inEditor (phaseInvert));

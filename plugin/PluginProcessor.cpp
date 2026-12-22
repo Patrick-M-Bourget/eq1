@@ -190,7 +190,6 @@ void PluginProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = pluginSession.saved();
     state.setProperty (displayRangeProperty, displayRangeDb(), nullptr);
-    state.setProperty (outputMeterShownProperty, isOutputMeterShown(), nullptr);
     state.appendChild (toTree (analyzerSettings()), nullptr);
     if (auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
@@ -211,8 +210,7 @@ void PluginProcessor::setStateInformation (const void* data, int sizeInBytes)
         pluginSession.restore (juce::ValueTree::fromXml (*xml), [this] (juce::ValueTree& state) {
             setDisplayRangeDb (state.getProperty (displayRangeProperty, 12));
             state.removeProperty (displayRangeProperty, nullptr);
-            // Shown in a session saved before the Output Meter.
-            setOutputMeterShown (state.getProperty (outputMeterShownProperty, true));
+            // Discard the obsolete visibility flag from older sessions.
             state.removeProperty (outputMeterShownProperty, nullptr);
             if (auto saved = state.getChildWithName (analyzerType); saved.isValid())
             {

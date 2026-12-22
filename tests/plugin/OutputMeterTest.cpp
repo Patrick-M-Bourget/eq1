@@ -234,7 +234,7 @@ TEST_CASE ("The Output Meter's scale runs linearly in dB from -60 dBFS at the bo
     CHECK_THAT (plugkit::ui::OutputMeter::position (12.0), WithinAbs (1.0, 1.0e-9));
 }
 
-TEST_CASE ("The output popover's Output Meter toggle hides the Output Meter, the EQ display taking its rail, and a reopened editor follows the choice")
+TEST_CASE ("The Output Meter always has a rail and no visibility toggle")
 {
     juce::ScopedJuceInitialiser_GUI juce;
     eq1::PluginProcessor processor;
@@ -245,30 +245,17 @@ TEST_CASE ("The output popover's Output Meter toggle hides the Output Meter, the
 
     auto* display = harness::findChild<eq1::EqDisplay> (*editor);
     auto* meter = harness::findChild<plugkit::ui::OutputMeter> (*editor);
-    harness::findChild<plugkit::ui::OutputReadout> (*editor)->onClick();
+    harness::findChild<eq1::FooterBar> (*editor)->outputReadout().onClick();
     auto* button = harness::findChild<juce::Button> (*editor, [] (juce::Button& b) { return b.getTitle() == "Output Meter"; });
     REQUIRE (display != nullptr);
     REQUIRE (meter != nullptr);
-    REQUIRE (button != nullptr);
-    CHECK (button->getToggleState());
-    CHECK (editor->getLocalBounds().contains (editor->getLocalArea (button->getParentComponent(), button->getBounds())));
+    CHECK (button == nullptr);
     // Beside the EQ display, 12 px from it, its full height.
     CHECK (meter->isVisible());
     CHECK (meter->getX() == display->getRight() + 12);
     CHECK (meter->getY() == display->getY());
     CHECK (meter->getHeight() == display->getHeight());
     CHECK (meter->getWidth() == 40);
-    const int shownWidth = display->getWidth();
-
-    button->setToggleState (false, juce::sendNotificationSync);
-    CHECK_FALSE (processor.isOutputMeterShown());
-    CHECK_FALSE (meter->isVisible());
-    CHECK (display->getWidth() == shownWidth + 52);
-
-    editor.reset (processor.createEditor());
-    editor->setSize (constrainer->getMinimumWidth(), constrainer->getMinimumHeight());
-    CHECK_FALSE (harness::findChild<plugkit::ui::OutputMeter> (*editor)->isVisible());
-    CHECK_FALSE (harness::findChild<juce::Button> (*editor, [] (juce::Button& b) { return b.getTitle() == "Output Meter"; })->getToggleState());
 }
 
 namespace

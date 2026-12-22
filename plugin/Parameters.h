@@ -114,6 +114,7 @@ struct OutputValues
     // Auto Gain and the Output section's settings (plugkit's reader).
     plugkit::ui::OutputParameterReader outputSection;
     std::atomic<float>* globalBypass;
+    std::atomic<float> *inputGain, *inputPan, *mix;
 
     static OutputValues of (juce::AudioProcessorValueTreeState& parameters);
     // Sets the whole-plugin settings, leaving the Bands, Solo and Detection Audition alone.

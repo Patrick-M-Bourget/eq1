@@ -15,12 +15,9 @@ using plugkit::ui::sampleRateOrAssumed;
 
 namespace
 {
-// plugkit's output popover with eq1's Output Meter toggle and eq1's Auto Gain tooltip; its parameter IDs are eq1's.
-OutputPopover::Options outputPopoverOptions (PluginProcessor& p)
+OutputPopover::Options outputPopoverOptions()
 {
     OutputPopover::Options options;
-    options.isMeterShown = [&p] { return p.isOutputMeterShown(); };
-    options.setMeterShown = [&p] (bool shown) { p.setOutputMeterShown (shown); };
     options.autoGainTooltip = "Auto Gain: compensates the output level so EQ changes are heard without a loudness bias";
     // Output Pan as a ring on the Output Gain knob (eq1#292), in place of the Pan slider.
     options.panRing = true;
@@ -32,7 +29,7 @@ plugkit::ui::PluginFooter::Config footerConfig (PluginProcessor& processor)
     plugkit::ui::PluginFooter::Config config;
     config.outputGainId = parameters::outputGainId;
     config.outputSilentDb = parameters::outputGainSilentDb;
-    config.popover = outputPopoverOptions (processor);
+    config.popover = outputPopoverOptions();
     config.read = [&processor, estimatedFor = Settings {}, estimateDb = 0.0, estimated = false] () mutable {
         const auto settings = processor.hostSettings().read();
         double db = settings.outputGainDb;
@@ -46,7 +43,7 @@ plugkit::ui::PluginFooter::Config footerConfig (PluginProcessor& processor)
                 estimatedFor = inputs;
                 estimated = true;
             }
-            db += estimateDb;
+            db += estimateDb * settings.mix;
         }
         return plugkit::ui::PluginFooter::Reading { db, settings.globalBypass };
     };
@@ -65,10 +62,6 @@ FooterBar::FooterBar (PluginProcessor& p)
     gainScaleAttachment = std::make_unique<SliderAttachment> (state, parameters::gainScaleId, gainScale);
     gainScale.describe (parameters::lookUp (state, parameters::gainScaleId));
     addRight (gainScale);
-    outputPopover().onMeterToggled = [this] {
-        if (onMeterToggled != nullptr)
-            onMeterToggled();
-    };
 
     uiScaleMenu().onPicked = [this] (int percent) {
         if (onUiScalePicked != nullptr)
@@ -80,7 +73,6 @@ FooterBar::FooterBar (PluginProcessor& p)
 
 FooterBar::~FooterBar()
 {
-    outputPopover().onMeterToggled = nullptr;
     analyzerPopover.onClose = nullptr;
 }
 

@@ -727,3 +727,17 @@ TEST_CASE ("Auto Gain's estimate agrees with the curve the display draws within 
     }
     CHECK_THAT (autoGainDb (settings, rate), WithinAbs (curveAutoGainDb (settings, rate), 1.0e-6));
 }
+
+TEST_CASE ("Input drives both parallel paths and global bypass restores the original signal")
+{
+    auto s = test::bell (1000.0, 12.0, 1.0);
+    s.inputGainDb = -6;
+    s.mix = 0;
+    CHECK_THAT (bellGainDb (s), WithinAbs (-6, 0.01));
+    s.mix = 0.5;
+    CHECK_THAT (bellGainDb (s), WithinAbs (20 * std::log10 ((1 + std::pow (10., 0.6)) / 2) - 6, 0.01));
+    s.mix = 1;
+    CHECK_THAT (bellGainDb (s), WithinAbs (6, 0.01));
+    s.globalBypass = true;
+    CHECK_THAT (bellGainDb (s), WithinAbs (0, 0.01));
+}

@@ -35,7 +35,6 @@ public:
 private:
     void layOutBody (juce::Rectangle<int> area) override;
 
-    PluginProcessor& eqProcessor;
     EqHostOf host;
     eq::BandParameters bands;
     eq::BandEditing editing;
@@ -45,13 +44,6 @@ private:
     FooterBar footer;
     DisplayRangeChip displayRange;
     OutputMeter meter;
-    // Follows whether the Output Meter is shown, restored with the plugin's state.
-    struct MeterFollower final : EditorTick::Client
-    {
-        explicit MeterFollower (PluginEditor& e) : Client (static_cast<juce::Component&> (e.meter)), editor (e) {}
-        void tick (double) override;
-        PluginEditor& editor;
-    } meterFollower { *this };
 };
 
 } // namespace eq1
