@@ -285,11 +285,15 @@ TEST_CASE ("Holding the Band panel's Solo button Solos its Band until it is let 
     }
     SECTION ("a held handle on the display still Solos")
     {
+        CHECK (staple::helpTextOf (solo).contains ("hold a node"));
         const juce::ModifierKeys left (juce::ModifierKeys::leftButtonModifier);
         host.display.mouseDown (host.mouseEvent (host.at (1000.0), left, host.at (1000.0)));
         host.settle (450);
         CHECK (host.processor.soloSlot() == 1);
-        host.display.mouseUp (host.mouseEvent (host.at (1000.0), {}, host.at (1000.0)));
+        host.display.mouseDrag (host.mouseEvent (host.at (2000.0), left, host.at (1000.0)));
+        CHECK (host.processor.soloSlot() == 1);
+        host.display.mouseUp (host.mouseEvent (host.at (2000.0), {}, host.at (1000.0)));
+        CHECK (host.value (1, "frequency") > 1900.0f);
         CHECK (host.processor.soloSlot() == 0);
     }
 }
