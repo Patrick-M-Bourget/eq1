@@ -51,7 +51,8 @@ std::unique_ptr<eq::DynamicsSection> dynamicsSectionFor (PluginProcessor& proces
 {
     eq::DynamicsSection::Detector detector {
         [&processor] (int slot) { return processor.meteredSlot() == slot ? processor.readDetectionLevel() : -100.0; },
-        [&processor] (int slot) { processor.setDetectionAudition (slot); }
+        [&processor] (int slot) { processor.setDetectionAudition (slot); },
+        [&processor] { return processor.getChannelCountOfBus (true, 1) > 0; }
     };
     return std::make_unique<eq::DynamicsSection> (bands, processor.editHistory(), std::move (detector));
 }
