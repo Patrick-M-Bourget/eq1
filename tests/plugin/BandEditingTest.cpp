@@ -122,6 +122,54 @@ TEST_CASE ("A new Band takes the lowest free Band Slot, at the given Frequency a
     REQUIRE (host.editing.add (1000.0, 0.0) == 6);
 }
 
+TEST_CASE ("A fresh Band never listens to a deleted Band's external key, and undo brings back the original detector")
+{
+    Host host;
+    host.addBand (1, 100.0f, 0.0f);
+    host.set (1, "dynamic_range", -6.0f);
+    host.set (1, "detection_source", 1.0f); // External
+    host.set (1, "detection_range", 1.0f);  // Free
+    host.set (1, "detection_low", 60.0f);
+    host.set (1, "detection_high", 140.0f);
+    const auto original = host.controlsOf (1);
+
+    // A shape change keeps the detector dormant until the Band supports dynamics again.
+    host.editing.setShape (1, Shape::Notch);
+    CHECK_FALSE (eq1::isDynamic (host.processor.hostSettings().band (1)));
+    host.editing.setShape (1, Shape::Bell);
+    REQUIRE (host.controlsOf (1) == original);
+    auto& history = host.processor.editHistory();
+    const int steps = history.undoSteps();
+
+    host.editing.deleteBand (1);
+    SECTION ("Add")
+    {
+        REQUIRE (host.editing.add (4000.0, -2.0) == 1);
+    }
+    SECTION ("Grab")
+    {
+        REQUIRE (host.editing.grab (4000.0) == 1);
+        host.editing.dragBy (1.0, -2.0);
+        host.editing.endDrag();
+    }
+
+    const eq1::BandSettings defaults;
+    const auto fresh = host.processor.hostSettings().band (1);
+    CHECK (fresh.detectionSource == eq1::DetectionSource::Internal);
+    CHECK (fresh.detectionRange == eq1::DetectionRange::Band);
+    CHECK_THAT (fresh.detectionLow, WithinRel (defaults.detectionLow, 1.0e-4));
+    CHECK_THAT (fresh.detectionHigh, WithinRel (defaults.detectionHigh, 1.0e-4));
+
+    REQUIRE (history.undoSteps() == steps + 2);
+    history.undo();
+    CHECK (host.value (1, "in_use") == 0.0f);
+    history.undo();
+    CHECK (host.controlsOf (1) == original);
+    history.redo();
+    history.redo();
+    CHECK (host.processor.hostSettings().band (1) == fresh);
+}
+
 TEST_CASE ("With all 24 Band Slots in use, adding a Band is refused")
 {
     Host host;
