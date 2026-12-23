@@ -596,6 +596,9 @@ TEST_CASE ("A click on the panel's and footer's controls, or on a popover's open
         dynamic_cast<staple::LookAndFeel&> (host.editor->getLookAndFeel()).showFocusRing (false);
         if (auto* button = dynamic_cast<juce::Button*> (&control); button != nullptr && button->onClick != nullptr)
             button->onClick();
+        // A native menu can own focus until dismissed, especially on Windows.
+        // Finish that interaction before checking focus or clicking another control.
+        juce::PopupMenu::dismissAllActiveMenus();
         host.settle();
         CHECK (host.display.hasKeyboardFocus (true));
     };

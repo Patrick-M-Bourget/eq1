@@ -80,11 +80,24 @@ TEST_CASE ("The Hover Card hides 220 ms after the pointer leaves its handle and 
 
     // Off the display altogether, too; and back on the handle within the time, it stays.
     showCard (host, host.at (200.0, 0.0), 2);
+    harness::VisibilityChanges changes (card);
     host.display.mouseExit (host.mouseEvent ({ 1.0f, 1.0f }, {}, { 1.0f, 1.0f }));
-    host.settle (100);
-    rest (host, host.at (200.0, 0.0));
+    // Schedule the return on the same timer queue as the hide check. A busy
+    // runner can otherwise resume the test after the entire grace period.
+    struct ReturnToHandle final : juce::Timer
+    {
+        explicit ReturnToHandle (OpenEq1Editor& editor) : target (editor) { startTimer (100); }
+        void timerCallback() override
+        {
+            stopTimer();
+            rest (target, target.at (200.0, 0.0));
+        }
+        OpenEq1Editor& target;
+    } pointerReturn (host);
+    REQUIRE (harness::settleUntil ([&] { return ! pointerReturn.isTimerRunning(); }));
     host.settle (250);
     CHECK (card.shownSlot() == 2);
+    CHECK (changes.hides == 0);
     host.display.mouseExit (host.mouseEvent ({ 1.0f, 1.0f }, {}, { 1.0f, 1.0f }));
     host.settle (300);
     CHECK (card.shownSlot() == 0);
