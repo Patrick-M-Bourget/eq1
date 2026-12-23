@@ -1174,18 +1174,62 @@ TEST_CASE ("External detection reports an unavailable bus without treating silen
     DynamicEditor host;
     auto& source = host.control<staple::IconButton> ("Band 1 Detection Source");
     auto& audition = host.control<staple::IconButton> ("Band 1 Detection Audition");
+    const juce::KeyPress space (juce::KeyPress::spaceKey);
     auto* bus = host.processor.getBus (true, 1);
     REQUIRE (bus != nullptr);
     REQUIRE (bus->enable (false));
     source.onClick();
     host.settle();
     CHECK (staple::helpTextOf (source).contains ("no sidechain bus"));
-    CHECK (staple::helpTextOf (audition).contains ("silent"));
-    REQUIRE (bus->enable (true));
-    host.settle (150);
-    CHECK (staple::helpTextOf (source).contains ("External uses"));
-    CHECK_FALSE (staple::helpTextOf (audition).contains ("silent"));
+    CHECK (source.isEnabled());
     CHECK (source.isLit());
+    CHECK_FALSE (audition.isEnabled());
+    CHECK_FALSE (audition.keyPressed (space));
+    CHECK (host.processor.detectionAuditionSlot() == 0);
+    CHECK (staple::helpTextOf (audition).contains ("Internal"));
+    CHECK (audition.getDescription().contains ("sidechain bus"));
+
+    SECTION ("switching back to Internal restores listening immediately")
+    {
+        source.onClick();
+        CHECK_FALSE (source.isLit());
+        CHECK (audition.isEnabled());
+        REQUIRE (audition.keyPressed (space));
+        CHECK (host.processor.detectionAuditionSlot() == 1);
+        host.set (1, "detection_source", 1.0f);
+        CHECK_FALSE (audition.isEnabled());
+        CHECK (host.processor.detectionAuditionSlot() == 0);
+    }
+    SECTION ("a connected silent bus is available and losing it ends a held audition")
+    {
+        REQUIRE (bus->enable (true));
+        REQUIRE (host.settleUntil ([&] { return audition.isEnabled(); }));
+        CHECK (staple::helpTextOf (source).contains ("External uses"));
+        CHECK (source.isLit());
+        REQUIRE (audition.keyPressed (space));
+        CHECK (host.processor.detectionAuditionSlot() == 1);
+        REQUIRE (bus->enable (false));
+        REQUIRE (host.settleUntil ([&] { return ! audition.isEnabled(); }));
+        CHECK_FALSE (audition.isLit());
+        CHECK (host.processor.detectionAuditionSlot() == 0);
+        REQUIRE (bus->enable (true));
+        REQUIRE (host.settleUntil ([&] { return audition.isEnabled(); }));
+        CHECK_FALSE (audition.isLit());
+        CHECK (host.processor.detectionAuditionSlot() == 0);
+        REQUIRE (audition.keyPressed (space));
+        CHECK (host.processor.detectionAuditionSlot() == 1);
+        audition.keyStateChanged (false);
+        CHECK (host.processor.detectionAuditionSlot() == 0);
+    }
+    SECTION ("reconnecting the send cannot override global bypass")
+    {
+        host.set ("global_bypass", 1.0f);
+        REQUIRE (bus->enable (true));
+        REQUIRE (host.settleUntil ([&] { return staple::helpTextOf (source).contains ("External uses"); }));
+        CHECK_FALSE (audition.isEnabled());
+        host.set ("global_bypass", 0.0f);
+        CHECK (audition.isEnabled());
+    }
 }
 
 TEST_CASE ("Detection Source and Detection Range switch with a click, each one undo step")
