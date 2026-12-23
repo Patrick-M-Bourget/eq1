@@ -15,6 +15,7 @@
 
 #include <functional>
 #include <memory>
+#include <thread>
 
 namespace eq1
 {
@@ -363,6 +364,58 @@ TEST_CASE ("The Band panel's Solo button lights while its Band is Soloed by a he
     host.settle (200);
     REQUIRE (host.processor.soloSlot() == 0);
     CHECK_FALSE (solo.isLit());
+}
+
+TEST_CASE ("EQ Solo releases on interruption even if normal operation resumes before the next frame", "[eq-monitor]")
+{
+    PanelEditor host;
+    auto& solo = host.control<staple::IconButton> ("Band 1 Solo");
+    const auto point = host.at (1000.0);
+    const auto holdNode = [&] { host.display.mouseDown (host.mouseEvent (point, juce::ModifierKeys (juce::ModifierKeys::leftButtonModifier), point)); };
+    const auto releaseNode = [&] { host.display.mouseUp (host.mouseEvent (point, {}, point)); };
+    const auto bypass = [&] {
+        host.set ("global_bypass", 1.0f);
+        host.set ("global_bypass", 0.0f);
+    };
+    SECTION ("a panel press interrupted by bypass")
+    {
+        REQUIRE (solo.keyPressed (juce::KeyPress (juce::KeyPress::spaceKey)));
+        REQUIRE (host.processor.soloSlot() == 1);
+        bypass();
+        host.settle();
+        CHECK (host.processor.soloSlot() == 0);
+        CHECK_FALSE (solo.isLit());
+        solo.keyStateChanged (false);
+        REQUIRE (solo.keyPressed (juce::KeyPress (juce::KeyPress::spaceKey)));
+        CHECK (host.processor.soloSlot() == 1);
+        solo.keyStateChanged (false);
+    }
+    SECTION ("a pending or active node hold")
+    {
+        const bool pending = GENERATE (true, false);
+        holdNode();
+        if (! pending)
+        {
+            host.settle (450);
+            REQUIRE (host.processor.soloSlot() == 1);
+        }
+        SECTION ("bypass") { bypass(); }
+        SECTION ("hiding the editor")
+        {
+            host.editor->setVisible (false);
+            host.editor->setVisible (true);
+        }
+        SECTION ("hiding the display")
+        {
+            host.display.setVisible (false);
+            host.display.setVisible (true);
+        }
+        host.settle (450);
+        CHECK (host.processor.soloSlot() == 0);
+        CHECK (host.display.soloCueSlot() == 0);
+        CHECK_FALSE (solo.isLit());
+        releaseNode();
+    }
 }
 
 TEST_CASE ("The Band panel's Solo button stays dark while another Band is Soloed")
@@ -1139,6 +1192,26 @@ TEST_CASE ("Focused EQ auditions end on Space release or a focus change without 
     host.settle();
     CHECK (host.processor.detectionAuditionSlot() == 0);
     CHECK_FALSE (audition.isLit());
+}
+
+TEST_CASE ("A brief automated Global Bypass ends Detection Audition between editor frames", "[eq-monitor]")
+{
+    DynamicEditor host;
+    auto& audition = host.control<staple::IconButton> ("Band 1 Detection Audition");
+    REQUIRE (audition.keyPressed (juce::KeyPress (juce::KeyPress::spaceKey)));
+    REQUIRE (host.processor.detectionAuditionSlot() == 1);
+    std::thread automation ([&] {
+        host.set ("global_bypass", 1.0f);
+        host.set ("global_bypass", 0.0f);
+    });
+    automation.join();
+    REQUIRE (host.settleUntil ([&] { return host.processor.detectionAuditionSlot() == 0; }));
+    CHECK (audition.isEnabled());
+    CHECK_FALSE (audition.isLit());
+    audition.keyStateChanged (false);
+    REQUIRE (audition.keyPressed (juce::KeyPress (juce::KeyPress::spaceKey)));
+    CHECK (host.processor.detectionAuditionSlot() == 1);
+    audition.keyStateChanged (false);
 }
 
 TEST_CASE ("Holding Detection Audition plays the detection signal and lights it; its release, a Band change and closing the editor let go")

@@ -14,7 +14,8 @@ namespace layout = staple::tokens::layout;
 
 PluginEditor::PluginEditor (PluginProcessor& p)
     : EditorShell (p, p.session(), { staple::wordmark, parameters::globalBypassId }), host (p), bands (bandParametersOf (p)),
-      editing (bands, p.editHistory()), display (host, editing), panel (host, editing), detectionRange (bands, panel), footer (p), displayRange (p), meter (p)
+      editing (bands, p.editHistory()), display (host, editing), panel (host, editing), detectionRange (bands, panel), footer (p), displayRange (p), meter (p),
+      monitoring (*this, *p.parameterState().getParameter (parameters::globalBypassId))
 {
     panel.setDynamicsSection (dynamicsSectionFor (p, bands));
     eq::connectBandControls (display, panel, detectionRange, displayRange);
@@ -36,6 +37,44 @@ PluginEditor::PluginEditor (PluginProcessor& p)
         child->setExplicitFocusOrder (order++);
 
     open (footer);
+}
+
+PluginEditor::Monitoring::Monitoring (PluginEditor& editor, juce::AudioProcessorParameter& parameter)
+    : ComponentMovementWatcher (&editor.display), EditorTick::Client (static_cast<juce::Component&> (editor.display)), owner (editor), bypass (parameter)
+{
+    bypass.addListener (this);
+}
+
+PluginEditor::Monitoring::~Monitoring()
+{
+    bypass.removeListener (this);
+}
+
+void PluginEditor::Monitoring::interrupt()
+{
+    owner.panel.releaseMonitoring();
+    owner.display.releaseSolo();
+}
+
+void PluginEditor::Monitoring::componentPeerChanged() { interrupt(); }
+void PluginEditor::Monitoring::componentVisibilityChanged()
+{
+    if (! owner.display.isShowing()) interrupt();
+}
+
+void PluginEditor::Monitoring::parameterValueChanged (int, float value)
+{
+    if (value < 0.5f) return;
+    // Host automation can enter and leave bypass between two editor frames.
+    if (juce::MessageManager::getInstanceWithoutCreating()->isThisTheMessageThread())
+        interrupt();
+    else
+        interrupted.store (true, std::memory_order_relaxed);
+}
+
+void PluginEditor::Monitoring::tick (double)
+{
+    if (interrupted.exchange (false, std::memory_order_relaxed)) interrupt();
 }
 
 void PluginEditor::mouseDown (const juce::MouseEvent& e)
