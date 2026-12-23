@@ -782,6 +782,47 @@ struct DynamicEditor : PanelEditor
 
 } // namespace
 
+TEST_CASE ("Cycling coincident bands at either edge keeps the panel, dynamic controls and node card on the selected band")
+{
+    DynamicEditor host;
+    const auto hz = GENERATE (12.0f, 19000.0f);
+    CAPTURE (hz);
+    // Stack a dynamic Bell and a Low Cut. The cut retains its stored range but cannot use it.
+    host.set (1, "frequency", hz);
+    host.set (2, "frequency", hz);
+    host.set (2, "dynamic_range", -9);
+    host.set ("gain_scale", 0);
+    host.settleAnimations (300);
+    const int before = host.processor.editHistory().undoSteps();
+    auto checkSelection = [&] (int slot) {
+        CAPTURE (slot);
+        host.settleAnimations (300);
+        REQUIRE (host.display.selection() == std::set<int> { slot });
+        REQUIRE (host.panel().shownSlot() == slot);
+        const bool dynamic = slot == 1;
+        const auto band = "Band " + juce::String (slot);
+        CHECK (host.shows (band + " Bypass"));
+        CHECK (host.shows (band + " Solo"));
+        CHECK (host.control<staple::Knob> (band + " Gain").isEnabled() == dynamic);
+        CHECK (host.panel().isDynamicsOpen() == dynamic);
+        CHECK (host.shows ("Band 1 Dynamics Bypass") == dynamic);
+        CHECK (host.shows ("Band 1 Detection Source") == dynamic);
+        CHECK (host.processor.meteredSlot() == (dynamic ? 1 : 0));
+        auto* card = harness::findChild<eq1::HoverCard> (*host.editor);
+        REQUIRE (card);
+        REQUIRE (host.restUntil (host.at (hz), [&] { return card->shownSlot() == slot; }));
+        CHECK (host.display.keyPressed (juce::KeyPress (juce::KeyPress::escapeKey)));
+    };
+    checkSelection (1);
+    host.control<juce::Button> ("Next Band").onClick();
+    checkSelection (2);
+    host.control<juce::Button> ("Previous Band").onClick();
+    checkSelection (1);
+    CHECK (host.processor.editHistory().undoSteps() == before);
+    CHECK_THAT (host.value (1, "dynamic_range"), WithinAbs (-6.0, 0.01));
+    CHECK_THAT (host.value (2, "dynamic_range"), WithinAbs (-9.0, 0.01));
+}
+
 TEST_CASE ("Dynamics Bypass locks the range without redirecting its gestures to static Gain")
 {
     DynamicEditor host;
