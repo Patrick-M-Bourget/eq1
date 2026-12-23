@@ -44,6 +44,24 @@ private:
     FooterBar footer;
     DisplayRangeChip displayRange;
     OutputMeter meter;
+
+    // A mouse-up is not guaranteed when the peer or an ancestor disappears.
+    struct Monitoring final : juce::ComponentMovementWatcher, juce::AudioProcessorParameter::Listener, EditorTick::Client
+    {
+        Monitoring (PluginEditor&, juce::AudioProcessorParameter&);
+        ~Monitoring() override;
+        void componentMovedOrResized (bool, bool) override {}
+        void componentPeerChanged() override;
+        void componentVisibilityChanged() override;
+        void parameterValueChanged (int, float) override;
+        void parameterGestureChanged (int, bool) override {}
+        void tick (double) override;
+        void interrupt();
+
+        PluginEditor& owner;
+        juce::AudioProcessorParameter& bypass;
+        std::atomic<bool> interrupted { false };
+    } monitoring;
 };
 
 } // namespace eq1
