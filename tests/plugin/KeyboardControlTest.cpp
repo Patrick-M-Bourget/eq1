@@ -573,7 +573,8 @@ TEST_CASE ("Clicking Undo, Redo, A/B Compare, Copy or Presets leaves keyboard fo
     CHECK (host.value (2, "in_use") == 0.0f);
 }
 
-TEST_CASE ("A click on the panel's and footer's controls, or on a popover's opener, leaves keyboard focus where it was, so Delete still deletes")
+TEST_CASE ("A click on the panel's and footer's controls, or on a popover's opener, leaves keyboard focus where it was, so Delete still deletes",
+           "[native-menu-focus]")
 {
     EveryControl host;
     host.addBand (2, 200.0f, 0.0f);
@@ -598,8 +599,12 @@ TEST_CASE ("A click on the panel's and footer's controls, or on a popover's open
             button->onClick();
         // A native menu can own focus until dismissed, especially on Windows.
         // Finish that interaction before checking focus or clicking another control.
-        juce::PopupMenu::dismissAllActiveMenus();
+        const bool menu = juce::PopupMenu::dismissAllActiveMenus();
         host.settle();
+        if (menu)
+            REQUIRE (harness::settleUntil ([&] {
+                return juce::Component::getNumCurrentlyModalComponents() == 0 && host.display.hasKeyboardFocus (true);
+            }));
         CHECK (host.display.hasKeyboardFocus (true));
     };
     // An Icon Button, an Edge Selector and a Text Chip; the popovers' openers, opened and closed, and

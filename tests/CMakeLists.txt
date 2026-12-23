@@ -82,7 +82,10 @@ if(EQ1_BUILD_PLUGIN)
         EQ1_FACTORY_PRESETS="${PROJECT_SOURCE_DIR}/presets/factory")
     target_link_libraries(eq1_plugin_tests PRIVATE eq1 eq1::engine plugkit::editor_harness Catch2::Catch2WithMain)
     # Tests tagged [clipboard] use the system clipboard, one per machine, so they never run at once.
-    catch_discover_tests(eq1_plugin_tests TEST_SPEC "~[clipboard]")
+    # This test dismisses a native menu and immediately sends Delete. Another test's
+    # top-level editor can take foreground focus between those actions on Windows.
+    catch_discover_tests(eq1_plugin_tests TEST_SPEC "~[clipboard]~[native-menu-focus]")
+    catch_discover_tests(eq1_plugin_tests TEST_SPEC "[native-menu-focus]" PROPERTIES RUN_SERIAL TRUE)
     catch_discover_tests(eq1_plugin_tests TEST_SPEC "[clipboard]" PROPERTIES RESOURCE_LOCK system_clipboard)
 
     # Every parameter's text reads back through the CLAP, as a host converts it.
