@@ -427,13 +427,15 @@ TEST_CASE ("The output popover's controls set their parameters")
     }
 }
 
-TEST_CASE ("On mono, Pan Mode and Output Pan are disabled")
+TEST_CASE ("On mono, Pan Mode and Output Pan are hidden and disabled")
 {
     Footer host;
     const bool mono = GENERATE (true, false);
     harness::useLayout (host.processor, mono ? juce::AudioChannelSet::mono() : juce::AudioChannelSet::stereo());
     host.openPopover();
     host.settle (300);
+    CHECK (host.titled<juce::Button> ("Pan Mode").isShowing() != mono);
+    CHECK (host.popover.outputPanRing()->isShowing() != mono);
     CHECK (host.titled<juce::Button> ("Pan Mode").isEnabled() != mono);
     CHECK (host.popover.outputPanRing()->isEnabled() != mono);
     CHECK (host.titled<juce::Slider> ("Output Gain").isEnabled());
