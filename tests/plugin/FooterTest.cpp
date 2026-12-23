@@ -1,3 +1,5 @@
+#include "plugkit/ui/staple/Fonts.h"
+#include "plugkit/ui/staple/Tokens.h"
 #include "plugkit/ui/AnalyzerPopover.h"
 #include "EditorHarness.h"
 #include "FooterBar.h"
@@ -109,6 +111,8 @@ TEST_CASE ("The Gain Scale readout steps 5% on up and down, 1% with Shift, each 
 {
     Footer host;
     CHECK (host.gainScale.getTitle() == "Gain Scale");
+    CHECK (host.gainScale.getWidth() >= host.gainScale.getIdealWidth());
+    CHECK (host.gainScale.getIdealWidth() >= staple::textWidth (staple::font (staple::tokens::size::fs3), "Gain Scale  200%"));
     // What it does is in the help strip, not a Tooltip.
     CHECK (host.gainScale.getTooltip().isEmpty());
     CHECK (staple::helpAt (&host.gainScale).text.contains ("Gain"));
