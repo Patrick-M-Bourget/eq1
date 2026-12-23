@@ -36,10 +36,10 @@ eq::BandParameters bandParametersOf (PluginProcessor& processor)
         { .name = fieldOf (parameters::thresholdAutoId), .defaultValue = defaults.thresholdAuto ? 1.0 : 0.0 },
         { .name = fieldOf (parameters::attackId), .defaultValue = defaults.attack },
         { .name = fieldOf (parameters::releaseId), .defaultValue = defaults.release },
-        { .name = fieldOf (parameters::detectionSourceId), .defaultValue = static_cast<double> (defaults.detectionSource), .setOnAdd = false },
-        { .name = fieldOf (parameters::detectionRangeId), .defaultValue = static_cast<double> (defaults.detectionRange), .setOnAdd = false },
-        { .name = fieldOf (parameters::detectionLowId), .defaultValue = defaults.detectionLow, .setOnAdd = false },
-        { .name = fieldOf (parameters::detectionHighId), .defaultValue = defaults.detectionHigh, .setOnAdd = false },
+        { .name = fieldOf (parameters::detectionSourceId), .defaultValue = static_cast<double> (defaults.detectionSource) },
+        { .name = fieldOf (parameters::detectionRangeId), .defaultValue = static_cast<double> (defaults.detectionRange) },
+        { .name = fieldOf (parameters::detectionLowId), .defaultValue = defaults.detectionLow },
+        { .name = fieldOf (parameters::detectionHighId), .defaultValue = defaults.detectionHigh },
     };
     eq::BandParameters bands (processor.parameterState(), numBandSlots, eq::BandParameters::eq1Ids(), std::move (extras));
     // As the Settings reader reads it: the parameter is in %.
