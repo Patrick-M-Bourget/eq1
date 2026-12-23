@@ -106,6 +106,9 @@ struct Settings
     // It takes precedence over Solo.
     int auditionSlot = 0;
 
+    // Transient block policy. Offline output must exclude even a monitoring fade already in progress.
+    bool monitoringAllowed = true;
+
     // The Band Slot (1 to 24) whose Detection Level the Engine publishes, or 0. Like Solo, it lasts
     // while the editor holds it and is never saved. Only a Band in use, not Bypassed, whose Shape has
     // dynamics is metered, whatever its dynamics state; metering never changes the output.

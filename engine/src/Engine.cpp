@@ -209,7 +209,11 @@ struct Engine::Impl
             return valid ? &settings.bands[static_cast<size_t> (slot - 1)] : nullptr;
         };
         wanted = {};
-        if (const auto* band = bandIn (settings.auditionSlot); band != nullptr && hasDynamics (band->shape))
+        // A host can start rendering without another prepare. Drop just the audition
+        // crossfade immediately, preserving EQ, detector and output filter histories.
+        if (! settings.monitoringAllowed)
+            heldMix.reset (0.0);
+        else if (const auto* band = bandIn (settings.auditionSlot); band != nullptr && hasDynamics (band->shape))
         {
             wanted = { .slot = settings.auditionSlot, .audition = true, .placement = band->placement, .source = band->detectionSource };
         }
