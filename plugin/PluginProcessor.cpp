@@ -61,6 +61,7 @@ void PluginProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     // here computes on the audio.
     // Host Automation arrives on the audio thread, so the snapshot is taken here, once per block.
     auto settings = reader.read();
+    settings.monitoringAllowed = ! isNonRealtime();
     settings.soloSlot = heldSoloSlot.load();
     settings.auditionSlot = heldAuditionSlot.load();
     settings.meteredSlot = heldMeteredSlot.load();

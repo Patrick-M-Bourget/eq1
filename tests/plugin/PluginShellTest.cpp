@@ -10,6 +10,7 @@
 #include <catch2/generators/catch_generators.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <functional>
 #include <map>
@@ -438,6 +439,50 @@ TEST_CASE ("With the Sidechain disabled, an External Dynamic Band doesn't move")
     setParameter (processor, "band1_detection_source", 1.0f);
     CHECK_THAT (sineGainDb (processor, 1000.0), WithinAbs (0.0, 0.01));
     CHECK (processor.liveGainDb (1) == 0.0);
+}
+
+TEST_CASE ("Offline rendering excludes held Solo and Detection Audition from the first sample")
+{
+    const bool audition = GENERATE (false, true);
+    CAPTURE (audition);
+    juce::ScopedJuceInitialiser_GUI juce;
+    eq1::PluginProcessor reference, monitored;
+    for (auto* processor : { &reference, &monitored })
+    {
+        harness::useLayout (*processor, juce::AudioChannelSet::stereo(), juce::AudioChannelSet::stereo());
+        setParameter (*processor, "band3_in_use", 1.0f);
+        setParameter (*processor, "band3_frequency", 1000.0f);
+        setParameter (*processor, "band3_gain", 12.0f);
+        setParameter (*processor, "band3_detection_source", 1.0f);
+    }
+    if (audition)
+        monitored.setDetectionAudition (3);
+    else
+        monitored.setSolo (3);
+
+    juce::MidiBuffer midi;
+    const auto matchesProgramme = [&] {
+        juce::AudioBuffer<float> normal (4, blockSize);
+        normal.clear();
+        for (int i = 0; i < blockSize; ++i)
+            normal.setSample (0, i, static_cast<float> (0.1 * std::cos (2.0 * std::numbers::pi * 1000.0 * i / sampleRate)));
+        auto compared = normal;
+        reference.processBlock (normal, midi);
+        monitored.processBlock (compared, midi);
+        return std::equal (normal.getReadPointer (0), normal.getReadPointer (0) + blockSize, compared.getReadPointer (0));
+    };
+    REQUIRE_FALSE (matchesProgramme());
+    monitored.setNonRealtime (true);
+    CHECK (matchesProgramme());
+    CHECK ((audition ? monitored.detectionAuditionSlot() : monitored.soloSlot()) == 3);
+    monitored.setNonRealtime (false);
+    CHECK_FALSE (matchesProgramme());
+    // A released button can still be fading as the host starts another bounce.
+    monitored.setDetectionAudition (0);
+    monitored.setSolo (0);
+    CHECK_FALSE (matchesProgramme());
+    monitored.setNonRealtime (true);
+    CHECK (matchesProgramme());
 }
 
 TEST_CASE ("Holding Detection Audition plays the detection signal; it is not a host parameter and is not saved")
