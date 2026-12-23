@@ -213,6 +213,16 @@ TEST_CASE ("Controls a Band's Shape or the track doesn't offer are shown dimmed,
     {
         PanelEditor mono (true);
         check (mono, "Band 1 Stereo Placement", false);
+        auto& placement = mono.control<juce::ComboBox> ("Band 1 Stereo Placement");
+        mono.set (1, "placement", 4.0f);
+        REQUIRE (mono.settleUntil ([&] { return staple::helpTextOf (placement).contains ("Side has no effect"); }));
+        CHECK (placement.getText() == "Side");
+        mono.set (1, "placement", 3.0f);
+        REQUIRE (mono.settleUntil ([&] { return staple::helpTextOf (placement).contains ("processes the mono signal"); }));
+        harness::useLayout (mono.processor, juce::AudioChannelSet::stereo());
+        REQUIRE (mono.settleUntil ([&] { return placement.isEnabled(); }));
+        CHECK (placement.getText() == "Mid");
+        CHECK_FALSE (staple::helpTextOf (placement).contains ("mono"));
         PanelEditor stereo;
         check (stereo, "Band 1 Stereo Placement", true);
     }

@@ -916,7 +916,7 @@ TEST_CASE ("At its smallest, at every UI Scale and on mono, the editor fits ever
     REQUIRE (popover.isOpen());
     found = 0;
     visit (popover);
-    CHECK (found == 6);
+    CHECK (found == (layout == juce::AudioChannelSet::mono() ? 4 : 6));
     popover.close();
 
     auto* display = harness::findChild<eq1::EqDisplay> (*editor);
