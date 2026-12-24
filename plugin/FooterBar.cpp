@@ -57,8 +57,8 @@ FooterBar::FooterBar (PluginProcessor& p)
       analyzerPopover ([&p] { return p.analyzerSettings(); }, [&p] (const auto& settings) { p.setAnalyzerSettings (settings); })
 {
     auto& state = processor.parameterState();
-    analyzerPopover.attachTo (*this, analyzer, analyzerLabel);
-    analyzerPopover.onSettingsChanged = [this] { showAnalyzerSources(); };
+    analyzerPopover.attachTo (*this, analyzer);
+    analyzerPopover.onSettingsChanged = [this] { refresh(); };
 
     gainScaleAttachment = std::make_unique<SliderAttachment> (state, parameters::gainScaleId, gainScale);
     gainScale.describe (parameters::lookUp (state, parameters::gainScaleId));
@@ -81,18 +81,7 @@ bool FooterBar::tickItems (const Reading& reading)
 {
     if (reading.notApplied != gainScale.isNotApplied())
         gainScale.setNotApplied (reading.notApplied);
-    showAnalyzerSources();
-    return false;
-}
-
-void FooterBar::showAnalyzerSources()
-{
-    const auto text = plugkit::ui::analyzerButtonText (processor.analyzerSettings());
-    if (text != analyzer.getButtonText())
-    {
-        analyzer.setButtonText (text);
-        resized();
-    }
+    return analyzer.updateSources (processor.analyzerSettings());
 }
 
 } // namespace eq1

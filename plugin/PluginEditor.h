@@ -1,7 +1,7 @@
 #pragma once
 
 #include "plugkit/ui/eq/DetectionRangeBar.h"
-#include "DisplayRangeChip.h"
+#include "plugkit/ui/staple/controls/DisplayRangeChip.h"
 #include "EqBands.h"
 #include "FooterBar.h"
 #include "plugkit/ui/EditorShell.h"
@@ -42,7 +42,7 @@ private:
     eq::BandPanel panel;
     eq::DetectionRangeBar detectionRange; // over the display, under the panel
     FooterBar footer;
-    DisplayRangeChip displayRange;
+    staple::DisplayRangeChip displayRange;
     OutputMeter meter;
 
     // A mouse-up is not guaranteed when the peer or an ancestor disappears.
