@@ -14,7 +14,8 @@ namespace layout = staple::tokens::layout;
 
 PluginEditor::PluginEditor (PluginProcessor& p)
     : EditorShell (p, p.session(), { staple::wordmark, parameters::globalBypassId }), host (p), bands (bandParametersOf (p)),
-      editing (bands, p.editHistory()), display (host, editing), panel (host, editing), detectionRange (bands, panel), footer (p), displayRange (p), meter (p),
+      editing (bands, p.editHistory()), display (host, editing), panel (host, editing), detectionRange (bands, panel), footer (p),
+      displayRange ([&p] { return p.displayRangeDb(); }, [&p] (int db) { p.setDisplayRangeDb (db); }), meter (p),
       monitoring (*this, *p.parameterState().getParameter (parameters::globalBypassId))
 {
     panel.setDynamicsSection (dynamicsSectionFor (p, bands));

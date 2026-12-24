@@ -1,7 +1,7 @@
 #include "EditorHarness.h"
 #include "ClipboardBands.h"
 #include "EqBands.h"
-#include "DisplayRangeChip.h"
+#include "plugkit/ui/staple/controls/DisplayRangeChip.h"
 #include "Parameters.h"
 #include "plugkit/ui/display/DisplayFades.h"
 #include "staple/Tokens.h"
@@ -317,7 +317,7 @@ TEST_CASE ("Hovering a Band's handle lights its curve and fill, and they fade ba
 TEST_CASE ("A click on the Display Range chip with its menu open closes the menu, and picks nothing")
 {
     OpenEq1Editor host;
-    auto* chip = harness::findChild<eq1::DisplayRangeChip> (*host.editor);
+    auto* chip = harness::findChild<staple::DisplayRangeChip> (*host.editor);
     REQUIRE (chip != nullptr);
     juce::PopupMenu::dismissAllActiveMenus();
     chip->onClick();
@@ -330,7 +330,7 @@ TEST_CASE ("The Display Range chip reads the range, sets it from its menu, follo
 {
     OpenEq1Editor host;
     const juce::String pm = juce::String::charToString (0x00B1);
-    auto* chip = harness::findChild<eq1::DisplayRangeChip> (*host.editor);
+    auto* chip = harness::findChild<staple::DisplayRangeChip> (*host.editor);
     REQUIRE (chip != nullptr);
     CHECK (chip->getButtonText() == pm + "12 dB");
     auto* handler = chip->getAccessibilityHandler();

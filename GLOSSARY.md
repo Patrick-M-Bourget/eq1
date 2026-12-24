@@ -127,7 +127,7 @@ How the whole EQ trades latency against phase behavior: Zero Latency, Natural Ph
 _Avoid_: Phase mode, quality
 
 **Analyzer**:
-The real-time spectrum display behind the EQ curve, showing the signal before and after processing, and the Sidechain.
+The real-time spectrum behind the EQ curve shows the signal before and after processing and the Sidechain. Click anywhere on the Analyzer control in the footer to select sources and adjust the display.
 _Avoid_: Spectrum, FFT display, meter
 
 **Analyzer Tilt**:

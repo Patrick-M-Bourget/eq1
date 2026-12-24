@@ -25,7 +25,6 @@ target_sources(eq1 PRIVATE
     Parameters.cpp
     EqBands.cpp
     DisplayRange.cpp
-    DisplayRangeChip.cpp
     FooterBar.cpp
     PluginEditor.cpp
     PresetIdentity.cpp)

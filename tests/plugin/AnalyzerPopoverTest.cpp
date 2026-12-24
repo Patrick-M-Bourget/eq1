@@ -47,13 +47,8 @@ struct Analyzer : harness::OpenEq1Editor
 
 } // namespace
 
-TEST_CASE ("The Analyzer button reads the Pre and Post settings: Pre + Post, Pre, Post or Off")
+TEST_CASE ("The Analyzer button follows restored spectrum sources")
 {
-    CHECK (plugkit::ui::analyzerButtonText ({ .showPreEq = true, .showPostEq = true }) == "Pre + Post");
-    CHECK (plugkit::ui::analyzerButtonText ({ .showPreEq = true, .showPostEq = false }) == "Pre");
-    CHECK (plugkit::ui::analyzerButtonText ({ .showPreEq = false, .showPostEq = true }) == "Post");
-    CHECK (plugkit::ui::analyzerButtonText ({ .showPreEq = false, .showPostEq = false, .showSidechain = true }) == "Off");
-
     Analyzer host;
     host.settle();
     CHECK (host.button.getTitle() == "Analyzer");
@@ -77,13 +72,20 @@ TEST_CASE ("The Analyzer button opens its popover above it, left-aligned to it, 
     const auto card = host.editor->getLocalArea (&host.popover, host.popover.getCardBounds());
     const auto anchor = host.editor->getLocalArea (&host.button, host.button.getLocalBounds());
     CHECK (card.getBottom() < anchor.getY());
-    // Left-aligned to the "Analyzer" label before the button, as the prototype has it.
-    auto* label = harness::findChild<juce::Label> (host.footer, [] (juce::Label& l) { return l.getText() == "Analyzer"; });
-    REQUIRE (label != nullptr);
-    CHECK (label->getRight() < host.button.getX());
-    CHECK (card.getX() == host.editor->getLocalArea (label, label->getLocalBounds()).getX());
+    CHECK (card.getX() == anchor.getX());
+    CHECK (host.button.isOpen());
+    for (int x : { 2, host.button.getWidth() / 2, host.button.getWidth() - 3 })
+        CHECK (host.footer.getComponentAt (host.button.getX() + x, host.button.getBounds().getCentreY()) == &host.button);
+
+    host.editor->setSize (960, 600);
+    host.settleAnimations();
+    const auto resized = host.editor->getLocalArea (&host.popover, host.popover.getCardBounds());
+    const auto moved = host.editor->getLocalArea (&host.button, host.button.getLocalBounds());
+    CHECK (resized.getX() == moved.getX());
+    CHECK (resized.getBottom() < moved.getY());
 
     host.button.onClick();
+    CHECK_FALSE (host.button.isOpen());
     CHECK_FALSE (host.popover.isOpen());
 
     // Opened by a click, it leaves focus on the display, where Escape closes it.
@@ -109,7 +111,7 @@ TEST_CASE ("The Analyzer popover's card is the prototype's 260 x 227 px, within 
     CHECK (card.getHeight() <= 228);
 }
 
-TEST_CASE ("Pre, Post, Sidechain and Peak Hold each toggle their setting, and Pre and Post show on the button")
+TEST_CASE ("Pre, Post, Sidechain and Peak Hold each toggle their setting, and the button follows the selected sources")
 {
     Analyzer host;
     host.open();
@@ -134,6 +136,9 @@ TEST_CASE ("Pre, Post, Sidechain and Peak Hold each toggle their setting, and Pr
     CHECK_FALSE (host.settings().showSidechain);
     toggle ("Analyzer Sidechain");
     CHECK (host.settings().showSidechain);
+    CHECK (host.button.getButtonText() == "Pre + SC");
+    toggle ("Analyzer Pre-EQ");
+    CHECK (host.button.getButtonText() == "Sidechain");
     CHECK (host.titled<juce::Button> ("Analyzer Sidechain").getToggleState());
 
     CHECK (host.settings().peakHold);
@@ -300,7 +305,7 @@ TEST_CASE ("The popover shows settings restored with the session, and the sessio
     CHECK (host.titled<juce::Button> ("Analyzer Sidechain").getToggleState());
     CHECK_FALSE (host.titled<juce::Button> ("Analyzer Peak Hold").getToggleState());
     host.settle (300);
-    CHECK (host.button.getButtonText() == "Post");
+    CHECK (host.button.getButtonText() == "Post + SC");
 }
 
 // Renders the Analyzer popover for checking by hand against the prototype (harness::writeSnapshot):

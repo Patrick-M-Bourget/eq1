@@ -60,12 +60,10 @@ public:
 
 private:
     bool tickItems (const Reading& reading) override;
-    void showAnalyzerSources();
 
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
 
     PluginProcessor& processor;
-    juce::Label analyzerLabel;
     AnalyzerButton analyzer;
     GainScaleReadout gainScale;
     std::unique_ptr<SliderAttachment> gainScaleAttachment;
