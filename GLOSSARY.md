@@ -45,7 +45,7 @@ Temporarily disabling a single Band while keeping its settings.
 _Avoid_: Mute, disable, off
 
 **Solo**:
-Auditioning only the region of the spectrum a Band affects.
+Auditioning only the region of the spectrum a Band affects. Hold the button or focus it and hold Space. Release to return to the mix. Escape cancels a keyboard hold.
 _Avoid_: Listen, audition (for Bands)
 
 **Split**:
@@ -105,7 +105,7 @@ Temporarily disabling a Dynamic Band's movement while keeping its settings; its 
 _Avoid_: Bypass (unqualified) for dynamics
 
 **Detection Audition**:
-Listening to the signal a Dynamic Band's detector hears instead of the plugin's output.
+Listening to the signal a Dynamic Band's detector hears instead of the plugin's output. The helper identifies Internal or External. Hold and release as for Solo.
 _Avoid_: Sidechain solo, listen, Solo (for detection)
 
 **Detection Level**:

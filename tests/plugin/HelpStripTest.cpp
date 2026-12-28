@@ -6,6 +6,7 @@
 #include "plugkit/ui/HelpStrip.h"
 #include "plugkit/ui/OutputMeter.h"
 #include "plugkit/ui/staple/Help.h"
+#include "plugkit/ui/staple/controls/IconButton.h"
 #include "plugkit/ui/staple/controls/SlideOutPanel.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -75,6 +76,27 @@ TEST_CASE ("The help strip names the control under the pointer and says what it 
     host.settleAnimations (300);
     CHECK (host.pointAt (host.showing ("Analyzer Pre-EQ")) == staple::Help { "Pre", "Shows the spectrum before the EQ" });
     CHECK (host.pointAt (host.showing ("Analyzer Peak Hold")).title == "Peak Hold");
+}
+
+TEST_CASE ("Band listening help follows a Space hold and Escape without moving the pointer")
+{
+    HelpEditor host;
+    for (const auto* name : { "Band 1 Solo", "Band 1 Detection Audition" })
+    {
+        auto& button = host.showing<staple::IconButton> (name);
+        const auto idle = host.pointAt (button);
+        REQUIRE (idle.text.contains ("Space"));
+        REQUIRE (button.keyPressed (juce::KeyPress (juce::KeyPress::spaceKey)));
+        REQUIRE (host.settleUntil ([&] { return host.strip.shown().text.contains ("Esc"); }));
+        CHECK (button.getDescription() == host.strip.shown().text);
+        CHECK (button.getToggleState());
+        REQUIRE (button.keyPressed (juce::KeyPress (juce::KeyPress::escapeKey)));
+        CHECK_FALSE (button.getToggleState());
+        CHECK (host.processor.soloSlot() == 0);
+        CHECK (host.processor.detectionAuditionSlot() == 0);
+        REQUIRE (host.settleUntil ([&] { return host.strip.shown() == idle; }));
+        button.keyStateChanged (false);
+    }
 }
 
 TEST_CASE ("On the display the help strip names a Band's handle and its Dynamic Range Handle, and explains the display elsewhere")
