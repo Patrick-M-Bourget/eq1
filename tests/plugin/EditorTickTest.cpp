@@ -30,12 +30,20 @@ TEST_CASE ("An idle editor ticks at 10 Hz, and a parameter change wakes the tick
     CHECK (host.settleUntil ([&] { return tick.rateHz() == eq1::EditorTick::idleHz; }));
 }
 
-TEST_CASE ("The Analyzer keeps the tick at 60 Hz while it shows, and lets it idle once off")
+TEST_CASE ("A visible Analyzer settles when audio stops and wakes when blocks resume")
 {
     harness::OpenEq1Editor host;
     auto& tick = host.editorTick();
-    host.settle (100);
-    CHECK (tick.rateHz() == eq1::EditorTick::activeHz);
+    harness::useLayout (host.processor, juce::AudioChannelSet::stereo());
+    host.settle (1400);
+    REQUIRE (tick.rateHz() == eq1::EditorTick::idleHz);
+    juce::AudioBuffer<float> audio (2, 128);
+    audio.clear();
+    juce::MidiBuffer midi;
+    host.processor.processBlock (audio, midi);
+    REQUIRE (host.settleUntil ([&] { return tick.rateHz() == eq1::EditorTick::activeHz; }));
+    host.settle (1400);
+    CHECK (tick.rateHz() == eq1::EditorTick::idleHz);
     host.processor.setAnalyzerSettings ({ .showPreEq = false, .showPostEq = false });
     CHECK (host.settleUntil ([&] { return tick.rateHz() == eq1::EditorTick::idleHz; }));
 }
