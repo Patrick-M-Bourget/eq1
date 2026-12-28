@@ -214,9 +214,40 @@ def cascade_db(sections, f, fs):
 # --- Shapes (plugkit's dsp/src/ShapeDesign.cpp) ---------------------------------------------------------
 # Each returns (digital sections, target(f) in dB).
 
+def _bell_boost(fs, frequency, a, q):
+    """Stationary Bell between 0.35 and 0.91 Nyquist. See docs/dsp/filter-design.md."""
+    r = 2 * frequency / fs
+    weight = _smoothstep(min((r - 0.10) / 0.25, (0.98 - r) / 0.07))
+    if weight < 1:
+        original = match_section(Analog(1, a / q, 1, 1, 1 / (a * q), 1), frequency, fs)
+        if weight == 0:
+            return original
+    c = math.sin(PI * r / 2) ** 2
+    u = 1 - 0.5 / (1 + q)
+    h = math.sin(PI * r * u / 2) ** 2
+    b = ((1 - c) * r / (1 - r*r)) ** 2
+    d = (((c - h) * u / (1 - u*u)) ** 2 - b*h*h) / (h * (1 - h))
+
+    def power(k):
+        return c*c, (1-c)**2 + k*k*b, (k*k*(d-b) - 1)/4
+
+    n, den = power(a / q), power(1 / (a * q))
+    if weight < 1:
+        old_den = _weights(1, original.a1, original.a2)
+        old_n = _weights(original.b0, original.b1, original.b2)
+        scale = (1-weight) * den[0] / old_den[0]
+
+        def blend(old, new):
+            return tuple(scale*x + weight*y for x, y in zip(old, new))
+
+        n, den = blend(old_n, n), blend(old_den, den)
+    n, den = _factor(*n), _factor(*den)
+    return Biquad(*(v / den[0] for v in (*n, *den[1:])))
+
+
 def bell(fs, frequency, gain, q, order=None):
     a = 10 ** (abs(gain) / 40)
-    boost = match_section(Analog(1, a / q, 1, 1, 1 / (a * q), 1), frequency, fs)
+    boost = _bell_boost(fs, frequency, a, q)
 
     def target(f):
         s = 1j * f / frequency
