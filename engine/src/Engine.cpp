@@ -19,6 +19,7 @@
 #include <atomic>
 #include <cmath>
 #include <cstdint>
+#include <span>
 #include <vector>
 
 namespace eq1
@@ -278,7 +279,7 @@ struct Engine::Impl
     // Once a block: fades in the wanted Solo or Detection Audition, or fades out a different one
     // first, so moving Solo to another Band, or changing the Soloed Band's Stereo Placement,
     // crossfades through the EQ's output. An auditioned Band's detector runs until it has faded out.
-    void updateHeld()
+    std::span<const size_t> updateHeld (std::array<size_t, numBandSlots>& detectors)
     {
         if (wanted.slot != 0 && playing == wanted)
             heldMix.setTarget (1.0);
@@ -286,8 +287,16 @@ struct Engine::Impl
             heldMix.setTarget (0.0);
         else
             startWantedHeld (false);
+        // Identify the detectors that need attention once per block instead of
+        // visiting every slot twice per 16-sample run. A fade may end in this block.
+        size_t count = 0;
         for (size_t band = 0; band < dynamics.size(); ++band)
+        {
             dynamics[band].setAuditioned (playing.audition && playing.slot == static_cast<int> (band) + 1 && heldAudible());
+            if (dynamics[band].needsProcessing())
+                detectors[count++] = band;
+        }
+        return std::span (detectors).first (count);
     }
 };
 
@@ -341,7 +350,8 @@ void Engine::process (AudioBlock main, const ConstAudioBlock* sidechain)
 {
     const NoSubnormals noSubnormals;
     impl->applySettings();
-    impl->updateHeld();
+    std::array<size_t, numBandSlots> detectors;
+    const auto listening = impl->updateHeld (detectors);
     impl->updateAutoGain (main.numSamples);
 
     const int channels = std::min (main.numChannels, impl->numChannels);
@@ -379,8 +389,8 @@ void Engine::process (AudioBlock main, const ConstAudioBlock* sidechain)
         const int partChannels = holding && ! impl->playing.audition ? impl->takeSoloPart (impl->subBlock.data(), channels, count) : 0;
 
         // Detection hears the main input before the EQ (or the Sidechain), so every Band's detector runs first.
-        for (auto& dynamics : impl->dynamics)
-            dynamics.hear (impl->subBlock.data(), channels, impl->sidechainSubBlock.data(), sidechainChannels, impl->gridRun, position, count);
+        for (const auto band : listening)
+            impl->dynamics[band].hear (impl->subBlock.data(), channels, impl->sidechainSubBlock.data(), sidechainChannels, impl->gridRun, position, count);
         if (impl->meteredSlot != 0)
         {
             // An infinite input's level isn't held for the Detection Level: the detector starts afresh at the next run.
@@ -424,7 +434,7 @@ void Engine::process (AudioBlock main, const ConstAudioBlock* sidechain)
         impl->gridPosition = position + count;
         if (impl->gridPosition == runSamples)
         {
-            for (size_t band = 0; band < impl->bands.size(); ++band)
+            for (const auto band : listening)
                 impl->bands[band].setDynamicOffset (impl->dynamics[band].finishRun());
             impl->gridPosition = 0;
             ++impl->gridRun;

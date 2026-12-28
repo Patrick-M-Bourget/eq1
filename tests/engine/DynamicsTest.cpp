@@ -1012,6 +1012,26 @@ TEST_CASE ("Metering never changes the output, even of a Band metered while idle
     CHECK (metered.output == unmetered.output);
 }
 
+TEST_CASE ("A detector in the last slot follows the same audition, meter and activation as in the first")
+{
+    // Cut across the 16-sample runs. Move from an audition-only detector to a static
+    // meter, engage dynamics, then let them fade to rest with no meter.
+    const auto render = [] (int slot) {
+        Settings settings;
+        auto& band = settings.bands[static_cast<size_t> (slot - 1)];
+        band = dynamicBell (3.0, -9.0, -30.0);
+        return play (2, 0.5, settings, tone (1000.0, -12.0), [slot] (double t, Settings& s) {
+            s.auditionSlot = t < 0.05 ? slot : 0;
+            s.meteredSlot = t >= 0.10 && t < 0.25 ? slot : 0;
+            s.bands[static_cast<size_t> (slot - 1)].dynamicsBypass = t < 0.20 || t >= 0.35;
+        }, 37);
+    };
+    const auto first = render (1);
+    const auto finalSlot = render (numBandSlots);
+    CHECK (first.detectionLevel == finalSlot.detectionLevel);
+    CHECK (first.output == finalSlot.output);
+}
+
 TEST_CASE ("Metering another Band forgets the last one's level, even before it is read")
 {
     auto settings = withBand (dynamicBell (0.0, -9.0, -30.0));
