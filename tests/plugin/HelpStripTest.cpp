@@ -81,6 +81,7 @@ TEST_CASE ("The help strip names the control under the pointer and says what it 
 TEST_CASE ("Band listening help follows a Space hold and Escape without moving the pointer")
 {
     HelpEditor host;
+    host.prepareStationaryHover();
     for (const auto* name : { "Band 1 Solo", "Band 1 Detection Audition" })
     {
         auto& button = host.showing<staple::IconButton> (name);
