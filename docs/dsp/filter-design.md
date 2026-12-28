@@ -6,7 +6,8 @@ How each Shape becomes a decramped digital filter (ADR 0001), what analog curve 
 
 - **Sections:** every Shape is a cascade of matched sections, at most 16 per Band.
 - **Matching a section:**
-  - The poles are the matched z-transform of the analog poles.
+  - The poles normally follow the matched z-transform of the analog poles.
+  - **Bell** uses a stationary magnitude match from 0.35 to 0.91 × Nyquist. Both power polynomials share the same squared term at Frequency, keeping the peak or dip centred. Match the analog skirt at Nyquist and at Frequency times 1 − 0.5/(1 + Q). Blend powers on a common DC scale with a smoothstep over 0.10–0.35 and 0.91–0.98 × Nyquist. Outside those ranges use the ordinary matched design. See the [Bell audit and rerun procedure](bell-audit.md).
   - The numerator is chosen so the magnitude equals the analog section's at DC, at the reference frequency and at Nyquist.
   - A first-order section matches at DC and Nyquist only.
   - Above 0.98 × Nyquist, the pole frequency and the match point are held just below Nyquist.

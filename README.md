@@ -26,4 +26,4 @@ Run plugkit's `scripts/install-hooks.sh` from eq1's root once per clone: its pre
 
 Plugins land in `build/plugin/eq1_artefacts/Release/`. AAX is built unsigned and can only be loaded in Pro Tools Developer.
 
-Filter design notes are in `docs/dsp/filter-design.md`, with a Python lab for trying designs in `tools/filter-lab/`.
+For Bell Q conversion, treble response measurements and VST3 tests see the [Bell comparison](docs/dsp/bell-audit.md). Filter design notes are in `docs/dsp/filter-design.md`, with a Python lab for trying designs in `tools/filter-lab/`.
