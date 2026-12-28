@@ -20,14 +20,8 @@ juce_add_plugin(eq1
     AAX_CATEGORY AAX_ePlugInCategory_EQ
     COPY_PLUGIN_AFTER_BUILD FALSE)
 
-target_sources(eq1 PRIVATE
-    PluginProcessor.cpp
-    Parameters.cpp
-    EqBands.cpp
-    DisplayRange.cpp
-    FooterBar.cpp
-    PluginEditor.cpp
-    PresetIdentity.cpp)
+include(Sources.cmake)
+target_sources(eq1 PRIVATE ${plugin_sources})
 
 # The Factory Presets, bundled into the plugin: every file in presets/factory, found again at each
 # build (CONFIGURE_DEPENDS), so adding or removing one needs no edit here.
@@ -57,7 +51,7 @@ target_link_libraries(eq1
         eq1_factory_presets
         # Staple, the UI kit, with its font, and the rest of the Plugin Shell eq1 shares with the suite (#231): its
         # sources compile here, with eq1's JUCE settings, and only here (plugkit's README.md, "Linking plugkit-ui").
-        plugkit::ui
+        $<IF:$<TARGET_EXISTS:plugkit::ui_eq>,plugkit::ui_eq,plugkit::ui>
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
