@@ -36,6 +36,10 @@ public:
     // unmetered, and the Band sounds the same metered or not.
     void setMetered (bool metered);
 
+    // Activity can start only at a block boundary. Keep a partial run even if the
+    // audition just stopped, so finishRun() still clears the levels it collected.
+    bool needsProcessing() const { return running() || metered || runLevelCount != 0; }
+
     // Listens to the piece of the grid's run numbered run (Band::process) from position on,
     // numSamples long, of the main input, or of the Sidechain (sidechainChannels 0 when none is connected).
     void hear (const float* const* input, int numChannels, const float* const* sidechain, int sidechainChannels, std::uint64_t run,
