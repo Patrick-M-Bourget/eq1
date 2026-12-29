@@ -354,6 +354,13 @@ void Engine::process (AudioBlock main, const ConstAudioBlock* sidechain)
     const auto listening = impl->updateHeld (detectors);
     impl->updateAutoGain (main.numSamples);
 
+    // Dynamics still advance independently for metering, audition and pending fades.
+    std::array<Band*, numBandSlots> activeBands;
+    size_t activeCount = 0;
+    for (auto& band : impl->bands)
+        if (! band.skipIfSilent (impl->gridRun, impl->gridPosition, main.numSamples))
+            activeBands[activeCount++] = &band;
+
     const int channels = std::min (main.numChannels, impl->numChannels);
     // A Sidechain without channels, or shorter than the block, counts as none connected.
     const bool sidechainConnected = sidechain != nullptr && sidechain->numChannels > 0 && sidechain->numSamples >= main.numSamples;
@@ -398,8 +405,8 @@ void Engine::process (AudioBlock main, const ConstAudioBlock* sidechain)
             if (std::isfinite (heard))
                 loudestDetection = std::max (loudestDetection, heard);
         }
-        for (auto& band : impl->bands)
-            band.process (impl->subBlock.data(), channels, impl->gridRun, position, count);
+        for (auto* band : std::span (activeBands).first (activeCount))
+            band->process (impl->subBlock.data(), channels, impl->gridRun, position, count);
 
         if (blending)
             plugkit::crossfade (impl->dryShare, part, [&] (int ch, int i) {
