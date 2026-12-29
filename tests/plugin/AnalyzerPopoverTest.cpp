@@ -310,11 +310,14 @@ TEST_CASE ("The popover shows settings restored with the session, and the sessio
 
 TEST_CASE ("Analyzer restores all settings")
 {
+    const bool post = GENERATE (false, true);
+    CAPTURE (post);
+
     juce::MemoryBlock state;
     {
         Analyzer sender;
         sender.processor.setAnalyzerSettings ({ .showPreEq = false,
-                                                .showPostEq = true,
+                                                .showPostEq = post,
                                                 .showSidechain = true,
                                                 .rangeDb = 60,
                                                 .speed = eq1::AnalyzerSpeed::slow,
@@ -331,7 +334,7 @@ TEST_CASE ("Analyzer restores all settings")
 
     const auto restoredSettings = restored.settings();
     CHECK_FALSE (restoredSettings.showPreEq);
-    CHECK (restoredSettings.showPostEq);
+    CHECK (restoredSettings.showPostEq == post);
     CHECK (restoredSettings.showSidechain);
     CHECK (restoredSettings.rangeDb == 60);
     CHECK (restoredSettings.speed == eq1::AnalyzerSpeed::slow);
@@ -340,7 +343,7 @@ TEST_CASE ("Analyzer restores all settings")
     CHECK_FALSE (restoredSettings.peakHold);
 
     CHECK_FALSE (restored.titled<juce::Button> ("Analyzer Pre-EQ").getToggleState());
-    CHECK (restored.titled<juce::Button> ("Analyzer Post-EQ").getToggleState());
+    CHECK (restored.titled<juce::Button> ("Analyzer Post-EQ").getToggleState() == post);
     CHECK (restored.titled<juce::Button> ("Analyzer Sidechain").getToggleState());
     CHECK_FALSE (restored.titled<juce::Button> ("Analyzer Peak Hold").getToggleState());
     CHECK (restored.titled<juce::ComboBox> ("Analyzer Range").getText() == "60 dB");
@@ -348,7 +351,7 @@ TEST_CASE ("Analyzer restores all settings")
     CHECK (restored.titled<juce::ComboBox> ("Analyzer Resolution").getText() == "Maximum");
     CHECK (restored.titled<juce::ComboBox> ("Analyzer Tilt").getText() == "3 dB/oct");
     restored.settle (300);
-    CHECK (restored.button.getButtonText() == "Post + SC");
+    CHECK (restored.button.getButtonText() == (post ? "Post + SC" : "Sidechain"));
 }
 
 // Renders the Analyzer popover for checking by hand against the prototype (harness::writeSnapshot):
