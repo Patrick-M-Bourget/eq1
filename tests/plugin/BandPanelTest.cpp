@@ -1411,6 +1411,44 @@ struct FreeEditor : DynamicEditor
 };
 } // namespace
 
+TEST_CASE ("Hiding the dynamics panel while a Detection Audition is held releases it without changing settings")
+{
+    FreeEditor host;
+    host.settleAnimations (400);
+    const auto before = host.processor.hostSettings().read();
+    CHECK (before.bands[0].detectionRange == eq1::DetectionRange::Free);
+    CHECK_THAT (before.bands[0].detectionLow, WithinRel (120.0, 0.001));
+    CHECK_THAT (before.bands[0].detectionHigh, WithinRel (4500.0, 0.001));
+    const int undoSteps = host.processor.editHistory().undoSteps();
+    auto& panel = host.panel();
+    REQUIRE (panel.isDynamicsOpen());
+
+    auto& audition = host.control<staple::IconButton> ("Band 1 Detection Audition");
+    audition.grabKeyboardFocus();
+    REQUIRE (audition.hasKeyboardFocus (false));
+    audition.setState (juce::Button::buttonDown);
+    REQUIRE (host.processor.detectionAuditionSlot() == 1);
+    REQUIRE (audition.isLit());
+
+    auto& hide = host.control<juce::Button> ("Hide Band 1 dynamics");
+    hide.onClick();
+    CHECK (host.processor.detectionAuditionSlot() == 0);
+    CHECK_FALSE (audition.isLit());
+    host.settleAnimations (400);
+    CHECK_FALSE (panel.isDynamicsOpen());
+    CHECK_FALSE (audition.hasKeyboardFocus (false));
+    CHECK (host.processor.hostSettings().read() == before);
+    CHECK (host.processor.editHistory().undoSteps() == undoSteps);
+
+    host.control<juce::Button> ("Show Band 1 dynamics").onClick();
+    host.settleAnimations (400);
+    CHECK (panel.isDynamicsOpen());
+    CHECK (host.processor.detectionAuditionSlot() == 0);
+    CHECK_FALSE (audition.isLit());
+    CHECK (host.processor.hostSettings().read() == before);
+    CHECK (host.processor.editHistory().undoSteps() == undoSteps);
+}
+
 TEST_CASE ("The Detection Range bar shows on a Free Dynamic Band that isn't Bypassed, above the Band panel")
 {
     PanelEditor host;
