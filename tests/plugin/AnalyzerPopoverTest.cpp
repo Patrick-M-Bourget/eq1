@@ -308,6 +308,49 @@ TEST_CASE ("The popover shows settings restored with the session, and the sessio
     CHECK (host.button.getButtonText() == "Post + SC");
 }
 
+TEST_CASE ("Analyzer restores all settings")
+{
+    juce::MemoryBlock state;
+    {
+        Analyzer sender;
+        sender.processor.setAnalyzerSettings ({ .showPreEq = false,
+                                                .showPostEq = true,
+                                                .showSidechain = true,
+                                                .rangeDb = 60,
+                                                .speed = eq1::AnalyzerSpeed::slow,
+                                                .resolution = eq1::AnalyzerResolution::maximum,
+                                                .tiltDbPerOctave = 3.0,
+                                                .peakHold = false });
+        sender.processor.getStateInformation (state);
+    } // the sender is destroyed after saving
+
+    Analyzer restored;
+    restored.processor.setStateInformation (state.getData(), static_cast<int> (state.getSize()));
+    restored.settle();
+    restored.open();
+
+    const auto restoredSettings = restored.settings();
+    CHECK_FALSE (restoredSettings.showPreEq);
+    CHECK (restoredSettings.showPostEq);
+    CHECK (restoredSettings.showSidechain);
+    CHECK (restoredSettings.rangeDb == 60);
+    CHECK (restoredSettings.speed == eq1::AnalyzerSpeed::slow);
+    CHECK (restoredSettings.resolution == eq1::AnalyzerResolution::maximum);
+    CHECK (restoredSettings.tiltDbPerOctave == 3.0);
+    CHECK_FALSE (restoredSettings.peakHold);
+
+    CHECK_FALSE (restored.titled<juce::Button> ("Analyzer Pre-EQ").getToggleState());
+    CHECK (restored.titled<juce::Button> ("Analyzer Post-EQ").getToggleState());
+    CHECK (restored.titled<juce::Button> ("Analyzer Sidechain").getToggleState());
+    CHECK_FALSE (restored.titled<juce::Button> ("Analyzer Peak Hold").getToggleState());
+    CHECK (restored.titled<juce::ComboBox> ("Analyzer Range").getText() == "60 dB");
+    CHECK (restored.titled<juce::ComboBox> ("Analyzer Speed").getText() == "Slow");
+    CHECK (restored.titled<juce::ComboBox> ("Analyzer Resolution").getText() == "Maximum");
+    CHECK (restored.titled<juce::ComboBox> ("Analyzer Tilt").getText() == "3 dB/oct");
+    restored.settle (300);
+    CHECK (restored.button.getButtonText() == "Post + SC");
+}
+
 // Renders the Analyzer popover for checking by hand against the prototype (harness::writeSnapshot):
 // analyzer, the window's bottom left at 2x with the popover open.
 TEST_CASE ("Analyzer popover snapshot", "[.screens]")
