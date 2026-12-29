@@ -124,6 +124,13 @@ struct PanelEditor : harness::OpenEq1Editor
 
     eq1::BandPanel& panel() { return *harness::findChild<eq1::BandPanel> (*editor); }
 
+    // A panel press can already be soloing the same slot. Wait for the
+    // display to take ownership on a timer tick before testing release.
+    void waitForDisplaySolo()
+    {
+        REQUIRE (settleUntil ([this] { return processor.holdsSolo (eq1::PluginProcessor::SoloHolder::display); }));
+    }
+
     // The panel's control with this accessible title.
     template <typename T = juce::Component>
     T& control (const juce::String& title)
@@ -299,7 +306,7 @@ TEST_CASE ("Holding the Band panel's Solo button Solos its Band until it is let 
         CHECK (staple::helpTextOf (solo).contains ("hold a node"));
         const juce::ModifierKeys left (juce::ModifierKeys::leftButtonModifier);
         host.display.mouseDown (host.mouseEvent (host.at (1000.0), left, host.at (1000.0)));
-        host.settle (450);
+        host.waitForDisplaySolo();
         CHECK (host.processor.soloSlot() == 1);
         host.display.mouseDrag (host.mouseEvent (host.at (2000.0), left, host.at (1000.0)));
         CHECK (host.processor.soloSlot() == 1);
@@ -317,7 +324,7 @@ TEST_CASE ("The Band panel's Solo and the display's held handle share one Solo: 
     const auto handle = host.at (1000.0);
     const auto holdHandle = [&] {
         host.display.mouseDown (host.mouseEvent (handle, left, handle));
-        host.settle (450);
+        host.waitForDisplaySolo();
     };
     const auto letGoOfHandle = [&] { host.display.mouseUp (host.mouseEvent (handle, {}, handle)); };
 
@@ -355,10 +362,10 @@ TEST_CASE ("The Band panel's Solo button lights while its Band is Soloed by a he
     const auto handle = host.at (1000.0);
 
     host.display.mouseDown (host.mouseEvent (handle, left, handle));
-    host.settle (450);
+    host.waitForDisplaySolo();
     REQUIRE (host.processor.soloSlot() == 1);
     REQUIRE (host.panel().shownSlot() == 1);
-    CHECK (solo.isLit());
+    CHECK (host.settleUntil ([&] { return solo.isLit(); }));
 
     host.display.mouseUp (host.mouseEvent (handle, {}, handle));
     host.settle (200);
@@ -396,7 +403,7 @@ TEST_CASE ("EQ Solo releases on interruption even if normal operation resumes be
         holdNode();
         if (! pending)
         {
-            host.settle (450);
+            host.waitForDisplaySolo();
             REQUIRE (host.processor.soloSlot() == 1);
         }
         SECTION ("bypass") { bypass(); }
