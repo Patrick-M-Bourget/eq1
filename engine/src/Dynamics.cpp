@@ -236,15 +236,19 @@ void Dynamics::hear (const float* const* input, int numChannels, const float* co
     // keeps the piece's loudest power and converts it once at the end: the level is monotonic in
     // the power, so it is the loudest level, and whatever comes next starts afresh, as if never
     // metered.
+    double heard = samplesHeard, average = averageLevel, variance = levelVariance;
+    const double rise = riseCoefficient, fall = fallCoefficient;
     double loudest = nothingHeardDb, loudestPower = 0.0;
+    double left = power[0], right = power[1];
+    const auto envelope = [k = powerCoefficient] (double previous, double x) { return previous + k * (x * x - previous); };
     for (size_t i = 0; i < static_cast<size_t> (numSamples); ++i)
     {
-        double peakPower = 0.0;
-        for (size_t c = 0; c < static_cast<size_t> (detectionCount); ++c)
+        left = envelope (left, detection[0][i]);
+        double peakPower = std::max (0.0, left);
+        if (detectionCount == 2)
         {
-            const double x = detection[c][i];
-            power[c] += powerCoefficient * (x * x - power[c]);
-            peakPower = std::max (peakPower, power[c]);
+            right = envelope (right, detection[1][i]);
+            peakPower = std::max (peakPower, right);
         }
         if (! moving)
         {
@@ -259,14 +263,18 @@ void Dynamics::hear (const float* const* input, int numChannels, const float* co
         // rising over about the rise time and falling over about the fall time.
         if (level > autoThresholdGateDb)
         {
-            samplesHeard = std::min (samplesHeard + 1.0, 1.0 / riseCoefficient);
-            const double meanWeight = 1.0 / samplesHeard;
-            const auto weight = [&] (bool rising) { return std::max (rising ? riseCoefficient : fallCoefficient, meanWeight); };
-            averageLevel += weight (level > averageLevel) * (level - averageLevel);
-            const double deviation = (level - averageLevel) * (level - averageLevel);
-            levelVariance += weight (deviation > levelVariance) * (deviation - levelVariance);
+            heard = std::min (heard + 1.0, 1.0 / rise);
+            const double meanWeight = 1.0 / heard;
+            const auto weight = [&] (bool rising) { return std::max (rising ? rise : fall, meanWeight); };
+            average += weight (level > average) * (level - average);
+            const double deviation = (level - average) * (level - average);
+            variance += weight (deviation > variance) * (deviation - variance);
         }
     }
+    power = { left, right };
+    samplesHeard = heard;
+    averageLevel = average;
+    levelVariance = variance;
     loudestLevel = moving ? loudest : levelOf (loudestPower);
 }
 
