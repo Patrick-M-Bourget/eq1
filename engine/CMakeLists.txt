@@ -10,7 +10,7 @@ add_library(eq1::engine ALIAS eq1_engine)
 
 target_include_directories(eq1_engine PUBLIC include PRIVATE src)
 target_compile_features(eq1_engine PUBLIC cxx_std_20)
-# The shared Engine pieces (#231): public, as eq1/Settings.h and eq1/Engine.h name plugkit's Shape, StereoPlacement
+# The shared Engine pieces are public, as eq1/Settings.h and eq1/Engine.h name plugkit's Shape, StereoPlacement
 # and OutputLevel.
 target_link_libraries(eq1_engine PUBLIC plugkit::dsp)
 
