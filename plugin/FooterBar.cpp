@@ -18,7 +18,7 @@ namespace
 OutputPopover::Options outputPopoverOptions()
 {
     OutputPopover::Options options;
-    options.autoGainTooltip = "Auto Gain: estimates level compensation from the EQ curve. Hover over Out to see the correction.";
+    options.autoGainHelp = "Estimates level compensation from the EQ curve. Hover over Out to see the correction.";
     // Output Pan as a ring on the Output Gain knob (eq1#292), in place of the Pan slider.
     options.panRing = true;
     return options;
