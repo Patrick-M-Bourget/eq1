@@ -8,6 +8,8 @@
 #include "plugkit/ui/staple/controls/Knob.h"
 #include "plugkit/ui/staple/controls/KnobTooltip.h"
 
+#include "plugkit/ui/HelpStrip.h"
+
 #include <catch2/catch_test_macros.hpp>
 
 #include <cstdlib>
@@ -183,27 +185,26 @@ TEST_CASE ("Global Bypass shows its tooltip below the header, inside the right e
     CHECK (host.editor->getLocalBounds().contains (tip));
 }
 
-TEST_CASE ("A footer control's Tooltip sits centred above it, inside the window")
+TEST_CASE ("The footer readouts and Output Meter use the editor help strip instead of descriptive tooltips")
 {
     Tooltips host;
     auto& footer = *harness::findChild<eq1::FooterBar> (*host.editor);
-    // plugkit's controls that still have a Tooltip; eq1's own (the Analyzer button, Gain Scale) say what they do in
-    // the help strip instead (HelpStripTest.cpp).
-    juce::Component* controls[] = { &footer.inputReadout(), &footer.outputReadout(),
-                                    &host.showing<plugkit::ui::UiScaleMenu>() };
+    auto& strip = *harness::findChild<plugkit::ui::HelpStrip> (*host.editor);
+    REQUIRE (strip.isOpen());
+    juce::Component* controls[] = { &footer.inputReadout(), &footer.outputReadout(), &host.showing<plugkit::ui::OutputMeter>() };
     for (auto* control : controls)
     {
         CAPTURE (control->getTitle());
-        const auto tip = host.tooltipOf (*control);
-        const auto at = host.inEditor (*control);
-        CHECK (tip.getBottom() <= at.getY());
-        CHECK (host.editor->getLocalBounds().contains (tip));
-        if (tip.getX() > 0 && tip.getRight() < host.editor->getWidth())
-            CHECK (std::abs (tip.getCentreX() - at.getCentreX()) <= 1);
-        for (const auto& neighbour : host.neighboursOf (*control, footer))
-            CHECK_FALSE (tip.intersects (neighbour));
-        host.window.hideTip();
+        auto* client = dynamic_cast<juce::TooltipClient*> (control);
+        CHECK ((client == nullptr || client->getTooltip().isEmpty()));
+        strip.showHelpOf (control);
+        CHECK (strip.shown().title == control->getTitle());
+        CHECK (strip.shown().text.isNotEmpty());
     }
+    auto& scale = host.showing<plugkit::ui::UiScaleMenu>();
+    strip.showHelpOf (&scale);
+    CHECK (strip.shown().text.contains ("Resize"));
+    CHECK (scale.getTooltip().startsWith ("UI Scale"));
 }
 
 TEST_CASE ("A Tooltip in the output popover sits centred below its toggle")
@@ -213,19 +214,10 @@ TEST_CASE ("A Tooltip in the output popover sits centred below its toggle")
     harness::findChild<eq1::FooterBar> (*host.editor)->outputReadout().onClick();
     host.settleAnimations (300);
     auto& phaseInvert = host.showing ("Phase Invert");
+    auto& strip = *harness::findChild<plugkit::ui::HelpStrip> (*host.editor);
+    strip.showHelpOf (&host.showing ("Auto Gain"));
+    CHECK (strip.shown().text.contains ("EQ curve"));
     checkCentredBelow (host.tooltipOf (phaseInvert), host.inEditor (phaseInvert));
-}
-
-TEST_CASE ("The Output Meter's Tooltip sits left of the meter, centred on the pointer's height")
-{
-    Tooltips host;
-    auto& meter = host.showing<plugkit::ui::OutputMeter>();
-    const auto at = juce::Point<int> (meter.getWidth() / 2, meter.getHeight() / 3);
-    const auto tip = host.tooltipOf (meter, at);
-    const auto pointer = host.editor->getLocalPoint (&meter, at);
-    CHECK (tip.getRight() <= host.inEditor (meter).getX());
-    CHECK (std::abs (tip.getCentreY() - pointer.y) <= 1);
-    CHECK (host.editor->getLocalBounds().contains (tip));
 }
 
 TEST_CASE ("At 150% UI Scale a header button's Tooltip still sits centred below it")

@@ -323,7 +323,7 @@ TEST_CASE ("A double-click on the Output readout sets Output Gain to 0 dB, one u
 TEST_CASE ("The Output readout steps Output Gain on up and down as the popover's knob does, each press one undo step, and opens the popover on Return")
 {
     Footer host;
-    CHECK (host.output.getTooltip().contains ("Drag"));
+    CHECK (staple::helpAt (&host.output).text.contains ("Drag"));
     host.output.grabKeyboardFocus();
     REQUIRE (host.output.hasKeyboardFocus (false));
     const int steps = host.undoSteps();
@@ -396,7 +396,7 @@ TEST_CASE ("The output popover's controls set their parameters")
     CHECK (host.undoSteps() == steps + 1);
     host.settle();
     CHECK (panMode.getButtonText() == "M/S");
-    CHECK (panMode.getTooltip().contains ("Pan Mode"));
+    CHECK (staple::helpAt (&panMode).title == "Pan Mode");
 
     auto& pan = *host.popover.outputPanRing();
     CHECK (host.popover.panReadout() == "Centre");
